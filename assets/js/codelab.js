@@ -46,6 +46,7 @@
   var PYODIDE_CDN = "https://cdn.jsdelivr.net/pyodide/v" + PYODIDE_VERSION + "/full/";
   var SQLJS_VERSION = "1.13.0";
   var SQLJS_CDN = "https://cdn.jsdelivr.net/npm/sql.js@" + SQLJS_VERSION + "/dist/";
+  var SQL_TABS_KEY = "dslab.sql.queries.v1";
   var JUDGE0_URL = "https://ce.judge0.com";
   var WORKER_TIMEOUT_MS = 30000;
   var PYODIDE_LOAD_TIMEOUT_MS = 180000;
@@ -262,7 +263,7 @@
 
   L.javascript = {
     id: "javascript", label: "JavaScript", ext: "js", engine: "workerjs",
-    version: "ES2022", indent: 2, notebook: false,
+    version: "ES2022", indent: 2, notebook: true,
     lineComment: "//", blockComment: ["/*", "*/"],
     keywords: ["async","await","break","case","catch","class","const","continue","debugger","default","delete","do","else","export","extends","finally","for","function","if","import","in","instanceof","let","new","of","return","static","super","switch","this","throw","try","typeof","var","void","while","with","yield"],
     builtins: ["Array","Boolean","console","Date","Error","JSON","Map","Math","Number","Object","parseInt","parseFloat","Promise","RegExp","Set","String","Symbol","undefined","true","false","NaN"]
@@ -270,7 +271,7 @@
 
   L.sql = {
     id: "sql", label: "SQL", ext: "sql", engine: "sqlite",
-    version: "SQLite WebAssembly", indent: 2, notebook: false, caseInsensitive: true,
+    version: "SQLite WebAssembly", indent: 2, notebook: true, caseInsensitive: true,
     lineComment: "--", blockComment: ["/*", "*/"],
     keywords: ["SELECT","FROM","WHERE","GROUP","BY","ORDER","HAVING","LIMIT","OFFSET","INSERT","INTO","VALUES","UPDATE","SET","DELETE","CREATE","TABLE","DROP","ALTER","ADD","PRIMARY","KEY","FOREIGN","REFERENCES","UNIQUE","NOT","NULL","DEFAULT","JOIN","LEFT","RIGHT","INNER","OUTER","CROSS","ON","AS","AND","OR","IN","BETWEEN","LIKE","IS","DISTINCT","UNION","ALL","CASE","WHEN","THEN","ELSE","END","WITH","INDEX","VIEW"],
     builtins: ["COUNT","SUM","AVG","MIN","MAX","ROUND","ABS","COALESCE","UPPER","LOWER","LENGTH","GROUP_CONCAT","strftime","sqlite_master"]
@@ -278,7 +279,7 @@
 
   L.html = {
     id: "html", label: "HTML", ext: "html", engine: "web",
-    version: "HTML5", indent: 2, notebook: false, isHtml: true,
+    version: "HTML5", indent: 2, notebook: true, isHtml: true,
     lineComment: null, blockComment: ["<!--", "-->"],
     keywords: ["a","article","aside","body","button","canvas","div","footer","form","h1","h2","h3","h4","header","html","img","input","label","li","main","nav","ol","option","p","section","select","span","strong","style","table","tbody","td","th","thead","tr","ul","script"],
     builtins: []
@@ -286,7 +287,7 @@
 
   L.css = {
     id: "css", label: "CSS", ext: "css", engine: "web",
-    version: "CSS3", indent: 2, notebook: false,
+    version: "CSS3", indent: 2, notebook: true,
     lineComment: null, blockComment: ["/*", "*/"],
     keywords: ["align-items","background","background-color","border","border-radius","bottom","box-shadow","color","display","flex","flex-direction","font-family","font-size","font-weight","gap","grid","grid-template-columns","height","justify-content","left","line-height","margin","margin-top","max-width","opacity","padding","position","right","text-align","top","transform","transition","width"],
     builtins: []
@@ -297,7 +298,7 @@
     L[id] = {
       id: id, label: label, ext: ext, engine: "judge0",
       judgeId: judgeId, version: version,
-      indent: o.indent || 4, notebook: false,
+      indent: o.indent || 4, notebook: o.notebook !== false,
       lineComment: (o.lineComment === undefined) ? "//" : o.lineComment,
       blockComment: o.blockComment || null,
       keywords: o.keywords || [],
@@ -1108,6 +1109,29 @@ function safeDatabaseName(name) {
   return !!name && (/[A-Za-z_]/).test(name[0]) && Array.from(name).every(ch => /[A-Za-z0-9_]/.test(ch));
 }
 
+function collectSchemaDetails(database) {
+  const quoted = name => '"' + String(name).replace(/"/g, '""') + '"';
+  const output = [];
+  try {
+    const listing = database.exec("SELECT name, type FROM sqlite_master WHERE type IN ('table','view') AND name NOT LIKE 'sqlite_%' ORDER BY type, name;");
+    (listing.length ? listing[0].values : []).forEach(row => {
+      const item = { name: row[0], type: row[1], columns: [], rowCount: null };
+      try {
+        const info = database.exec("PRAGMA table_info(" + quoted(row[0]) + ");");
+        item.columns = info.length ? info[0].values.map(col => ({
+          name: col[1], type: col[2] || "", notnull: !!col[3], defaultValue: col[4], pk: !!col[5]
+        })) : [];
+      } catch (error) { item.columns = []; }
+      try {
+        const count = database.exec("SELECT COUNT(*) FROM " + quoted(row[0]) + ";");
+        item.rowCount = count.length ? count[0].values[0][0] : null;
+      } catch (error) { item.rowCount = null; }
+      output.push(item);
+    });
+  } catch (error) { return []; }
+  return output;
+}
+
 function runSql(message) {
   let saved = message.dump || {};
   if (typeof saved === "string") {
@@ -1134,7 +1158,7 @@ function runSql(message) {
   let failedStatement = "";
   const results = [];
   const statements = [];
-  if (message.action !== "reset") {
+  if (message.action !== "reset" && message.action !== "inspect") {
     const query = splitStatements(message.code || "");
     const explicitTransaction = query.some(s => /^(BEGIN|SAVEPOINT)\\b/i.test(stripLeadingSqlComments(s)));
     const hasDatabaseSwitch = query.some(s => /^(CREATE\\s+DATABASE|USE)\\b/i.test(stripLeadingSqlComments(s)));
@@ -1232,10 +1256,12 @@ function runSql(message) {
   const schemaOutput = db.exec("SELECT name, type FROM sqlite_master WHERE type IN ('table','view') AND name NOT LIKE 'sqlite_%' ORDER BY type, name;");
   const schema = schemaOutput.length ? schemaOutput[0].values : [];
   const version = db.exec("SELECT sqlite_version();")[0].values[0][0];
+  const schemaDetails = collectSchemaDetails(db);
   return {
     ok: !error, error: error, failedStatement: failedStatement, tables: results,
     statements: statements, dump: dumps[selectedDatabase || dbKey] || "", databases: dumps,
-    selectedDatabase: selectedDatabase || dbKey, schema: schema, engineVersion: version,
+    selectedDatabase: selectedDatabase || dbKey, schema: schema, schemaDetails: schemaDetails,
+    engineVersion: version,
     transactionOpen: Object.values(manualTransactions).some(Boolean),
     message: message.action === "reset" ? "Sample database restored." : ""
   };
@@ -1253,7 +1279,7 @@ self.onmessage = async event => {
     postMessage(result);
   } catch (error) {
     postMessage({ __id: id, ok: false, error: String(error && error.message || error),
-      tables: [], statements: [], schema: [], databases: {}, selectedDatabase: message.databaseKey || "students",
+      tables: [], statements: [], schema: [], schemaDetails: [], databases: {}, selectedDatabase: message.databaseKey || "students",
       time: (performance.now() - started) / 1000 });
   }
 };
@@ -1331,6 +1357,7 @@ self.onmessage = async event => {
           tables: result.tables || [], statements: result.statements || [],
           failedStatement: result.failedStatement || "",
           dump: result.dump || "", databases: result.databases || {}, schema: result.schema || [],
+          schemaDetails: result.schemaDetails || [],
           message: result.message || "", transactionOpen: !!result.transactionOpen,
           selectedDatabase: result.selectedDatabase || options.databaseKey || "students",
           engineVersion: result.engineVersion || "SQLite", time: result.time || 0
@@ -1382,7 +1409,53 @@ self.onmessage = async event => {
           throw err;
         });
     },
-    stop: function () {}
+    stop: function () { killJsNotebookWorker(); }
+  };
+
+  var jsNotebookWorker = null;
+  var jsNotebookUrl = null;
+
+  function killJsNotebookWorker() {
+    if (jsNotebookWorker) { try { jsNotebookWorker.terminate(); } catch (e) {} }
+    if (jsNotebookUrl) { try { URL.revokeObjectURL(jsNotebookUrl); } catch (e) {} }
+    jsNotebookWorker = null;
+    jsNotebookUrl = null;
+  }
+
+  Engines.workerjs.notebook = function (code, stdin) {
+    if (!jsNotebookWorker) {
+      var src = [
+        "let __out = [];",
+        "let __lines = [];",
+        "let __lineIndex = 0;",
+        "const __push = (a) => __out.push(a.map(String).join(' '));",
+        "const console = { log: (...a) => __push(a), info: (...a) => __push(a),",
+        "  warn: (...a) => __push(a), error: (...a) => __push(a), debug: (...a) => __push(a) };",
+        "globalThis.console = console;",
+        "globalThis.prompt = (m) => { if (m) __push([m]); return (__lines[__lineIndex++] || '').trim(); };",
+        "self.onmessage = function (e) {",
+        "  const t0 = performance.now();",
+        "  __out = [];",
+        "  __lines = String(e.data.stdin || '').split('\\n');",
+        "  __lineIndex = 0;",
+        "  let err = '';",
+        "  try {",
+        "    const result = (0, eval)(e.data.code);",
+        "    if (result !== undefined) __push([result]);",
+        "  } catch (ex) {",
+        "    err = (ex && ex.stack) ? ex.stack : String(ex);",
+        "  }",
+        "  postMessage({ __id: e.data.__id, stdout: __out.join('\\n'), stderr: err,",
+        "    time: (performance.now() - t0) / 1000 });",
+        "};"
+      ].join("\n");
+      jsNotebookUrl = URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
+      jsNotebookWorker = new Worker(jsNotebookUrl);
+    }
+    return postToWorker(jsNotebookWorker, { type: "run", code: code, stdin: stdin }, WORKER_TIMEOUT_MS)
+      .then(function (r) {
+        return { stdout: r.stdout, stderr: r.stderr, time: r.time, plots: [], ok: !r.stderr };
+      });
   };
 
   Engines.web = {
@@ -2494,7 +2567,14 @@ self.onmessage = async event => {
       notebook: null,
       notebookFileId: null,
       sqlDatabase: "students",
-      sqlCurrentDatabase: "students"
+      sqlCurrentDatabase: "students",
+      sqlTabs: null,
+      sqlTabActive: null,
+      sqlTabsFileId: null,
+      sqlSchema: [],
+      sqlSchemaLoading: false,
+      lastSqlResult: null,
+      runToken: 0
     };
 
     var editor = null;
@@ -2567,8 +2647,9 @@ self.onmessage = async event => {
         var joined = f.notebookCells.map(function (c) { return c.code; }).join("\n\n");
         if (!f.code || joined === f.code) return { cells: cloneCellList(f.notebookCells) };
       }
-      if (!f || !String(f.code || "").trim() || f.code === SAMPLES.python) {
-        return newNotebook();
+      var id = (f && f.lang) || state.langId || "python";
+      if (!f || !String(f.code || "").trim() || f.code === SAMPLES[id]) {
+        return newNotebook(id);
       }
       return { cells: [{ id: uid(), code: f.code }] };
     }
@@ -2578,6 +2659,10 @@ self.onmessage = async event => {
       var f = activeFile();
       if (!f) return;
       var code = currentCode();
+      if (state.langId === "sql" && state.mode === "code" && state.sqlTabs &&
+          state.sqlTabs[state.sqlTabActive]) {
+        state.sqlTabs[state.sqlTabActive].code = editor ? editor.value : code;
+      }
       if (state.mode === "notebook" && state.notebook) {
         f.notebookCells = cloneNotebookCells();
       } else if (f.notebookCells &&
@@ -2591,6 +2676,7 @@ self.onmessage = async event => {
       saveTimer = setTimeout(function () {
         saveTimer = null;
         persist();
+        persistSqlTabs();
         if (els.fileMeta) paintFileMeta();
       }, 320);
     }
@@ -2632,7 +2718,7 @@ self.onmessage = async event => {
           '<div class="lab2-seg" role="group" aria-label="Editor mode">' +
             '<button class="lab2-seg__btn is-on" type="button" data-mode="code" id="modeCode">Code</button>' +
             '<button class="lab2-seg__btn" type="button" data-mode="notebook" id="modeNotebook"' +
-              (lang().notebook ? "" : " disabled title=\"Notebook mode is available for Python\"") +
+              (lang().notebook ? "" : " disabled title=\"Notebook mode is unavailable for this language\"") +
             ">Notebook</button>" +
           "</div>" +
         "</div>" +
@@ -2672,8 +2758,24 @@ self.onmessage = async event => {
           '</div>' +
             '<p class="sql-example-desc" id="sqlExampleDesc">Runs against a local SQLite database. Changes stay in this browser and persist across refreshes. <span id="sqlStatus" aria-live="polite">Saved in this browser</span></p>' +
         '</section>' +
-        '<div class="lab2-grid">' +
+        '<div class="sql-schema-backdrop" id="sqlSchemaBackdrop" hidden></div>' +
+        '<div class="lab2-grid" id="lab2Grid">' +
+          '<aside class="sql-schema-panel" id="sqlSchemaPanel" aria-label="SQLite database schema" hidden>' +
+            '<div class="sql-schema__head">' +
+              '<span>Schema</span>' +
+              '<button class="lab2-mini" type="button" id="sqlSchemaRefresh" title="Reload tables and columns">Refresh</button>' +
+              '<button class="lab2-mini sql-schema__close" type="button" id="sqlSchemaClose" aria-label="Close schema panel">&#215;</button>' +
+            '</div>' +
+            '<div class="sql-schema__db" id="sqlSchemaDb">students</div>' +
+            '<div class="sql-schema__body" id="sqlSchemaBody"><p class="sql-schema__empty">Loading schema…</p></div>' +
+            '<div class="sql-schema__foot">SQLite WebAssembly · browser-local</div>' +
+          '</aside>' +
           '<section class="lab2-left">' +
+            '<div class="sql-querybar" id="sqlQuerybar" hidden>' +
+              '<div class="sql-querytabs" id="sqlQueryTabs" role="tablist" aria-label="SQL query tabs"></div>' +
+              '<button class="lab2-mini sql-newtab" type="button" id="sqlNewTab" title="Open a new query tab">' + ICON.plus + " Query</button>" +
+              '<button class="lab2-mini sql-schema-toggle" type="button" id="sqlSchemaToggle" aria-controls="sqlSchemaPanel" aria-expanded="false">Schema</button>' +
+            '</div>' +
             '<div class="lab2-panel lab2-panel--editor" id="editorPanel">' +
               '<div class="lab2-panel__head">' +
                 '<span class="lab2-panel__title" id="fileName">Untitled</span>' +
@@ -2717,6 +2819,8 @@ self.onmessage = async event => {
                 '<span class="lab2-panel__title">Output</span>' +
                 '<span class="lab2-panel__spacer"></span>' +
                 '<span class="lab2-panel__meta" id="runMeta"></span>' +
+                '<button class="lab2-mini sql-export" type="button" id="sqlExportCsv" hidden title="Download the latest result set as CSV">CSV</button>' +
+                '<button class="lab2-mini sql-export" type="button" id="sqlExportJson" hidden title="Download the latest result set as JSON">JSON</button>' +
                 '<button class="lab2-mini" type="button" id="clearOutBtn">Clear</button>' +
               "</div>" +
               '<div class="lab2-console" id="console" role="log" aria-live="polite"></div>' +
@@ -2725,6 +2829,13 @@ self.onmessage = async event => {
             "</div>" +
           "</section>" +
         "</div>" +
+        '<div class="sql-statusbar" id="sqlStatusBar" hidden>' +
+          '<span class="sql-statusbar__engine" id="sqlStatusEngine">SQLite</span>' +
+          '<span id="sqlStatusDatabase">students</span>' +
+          '<span class="sql-statusbar__spacer"></span>' +
+          '<span id="sqlStatusRows">No query executed yet</span>' +
+          '<span id="sqlStatusTime"></span>' +
+        '</div>' +
         '<div class="lab2-foot">' +
           "Nothing to install. Python, JavaScript, SQL, HTML and CSS run entirely on this device. " +
           "Compiled languages upload the source to a remote sandbox to be built and run." +
@@ -2781,14 +2892,26 @@ self.onmessage = async event => {
 
     function paintSqlTools() {
       var isSql = state.langId === "sql";
+      var workspace = isSql && state.mode === "code";
       els.sqlTools.hidden = !isSql;
       els.stdinPanel.hidden = isSql;
       els.runBtn.innerHTML = ICON.play + (isSql ? " Run Query" : " Run code");
-      if (isSql) {
-        els.sqlDatabase.value = state.sqlDatabase;
-        els.sqlStatus.textContent = "Selected database: " + state.sqlCurrentDatabase +
-          (sqlSavedDatabases()[state.sqlCurrentDatabase] ? " · Saved in this browser" : " · Local practice data");
+      if (els.lab2Grid) els.lab2Grid.classList.toggle("sql-mode", workspace);
+      if (els.sqlQuerybar) els.sqlQuerybar.hidden = !workspace;
+      if (els.sqlSchemaPanel) els.sqlSchemaPanel.hidden = !workspace;
+      if (els.sqlStatusBar) els.sqlStatusBar.hidden = !isSql;
+      if (els.sqlSchemaDb) els.sqlSchemaDb.textContent = state.sqlCurrentDatabase || state.sqlDatabase;
+      if (!isSql) {
+        setSqlSchemaOpen(false);
+        updateSqlExportButtons();
+        return;
       }
+      els.sqlDatabase.value = state.sqlDatabase;
+      els.sqlStatus.textContent = "Selected database: " + state.sqlCurrentDatabase +
+        (sqlSavedDatabases()[state.sqlCurrentDatabase] ? " · Saved in this browser" : " · Local practice data");
+      updateSqlExportButtons();
+      setSqlStatus(state.lastSqlResult ? "Last query finished" : "Ready");
+      if (workspace && !state.sqlSchema.length && !state.sqlSchemaLoading) loadSqlSchema();
     }
 
     function paintFileMeta() {
@@ -2870,6 +2993,294 @@ self.onmessage = async event => {
       if (selected) state.sqlCurrentDatabase = selected;
     }
 
+    function readSqlTabStore() {
+      try {
+        var value = JSON.parse(localStorage.getItem(SQL_TABS_KEY) || "{}");
+        return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+      } catch (e) { return {}; }
+    }
+
+    function sqlTabKey() {
+      return state.sqlTabsFileId || "scratch";
+    }
+
+    function persistSqlTabs() {
+      if (!state.sqlTabs || !state.sqlTabs.length) return;
+      var all = readSqlTabStore();
+      all[sqlTabKey()] = {
+        active: state.sqlTabActive,
+        tabs: state.sqlTabs.map(function (tab) { return { id: tab.id, name: tab.name, code: tab.code }; })
+      };
+      try { localStorage.setItem(SQL_TABS_KEY, JSON.stringify(all)); } catch (e) { /* quota */ }
+    }
+
+    function saveActiveSqlTab() {
+      if (!state.sqlTabs || !state.sqlTabs.length || state.mode !== "code" || !editor) return;
+      var tab = state.sqlTabs[state.sqlTabActive];
+      if (tab) tab.code = editor.value;
+    }
+
+    function ensureSqlTabState(f, presetCode) {
+      var key = f ? f.id : "scratch";
+      if (state.sqlTabs && state.sqlTabsFileId === key) {
+        var current = state.sqlTabs[state.sqlTabActive];
+        if (editor && current && editor.value !== current.code) {
+          editor.value = current.code;
+          editor.clearErrors();
+        }
+        paintSqlTabs();
+        return;
+      }
+      var all = readSqlTabStore();
+      var saved = all[key];
+      var tabs = [];
+      if (saved && Array.isArray(saved.tabs) && saved.tabs.length) {
+        tabs = saved.tabs.filter(function (tab) { return tab && typeof tab.code === "string"; })
+          .map(function (tab, i) {
+            return { id: tab.id || uid(), name: tab.name || "Query " + (i + 1), code: tab.code };
+          });
+      }
+      var initial = presetCode != null ? presetCode : (f && f.code) || (editor ? editor.value : "");
+      if (!tabs.length) tabs = [{ id: uid(), name: "Query 1", code: initial }];
+      state.sqlTabs = tabs;
+      state.sqlTabActive = Math.min(Math.max(0, saved && saved.active || 0), tabs.length - 1);
+      state.sqlTabsFileId = key;
+      if (editor) {
+        editor.value = tabs[state.sqlTabActive].code;
+        editor.clearErrors();
+      }
+      paintSqlTabs();
+    }
+
+    function paintSqlTabs() {
+      if (!els.sqlQueryTabs) return;
+      if (!state.sqlTabs) { els.sqlQueryTabs.innerHTML = ""; return; }
+      els.sqlQueryTabs.innerHTML = state.sqlTabs.map(function (tab, i) {
+        var active = i === state.sqlTabActive;
+        return '<div class="sql-querytab' + (active ? " is-active" : "") + '" role="presentation">' +
+          '<button class="sql-querytab__main" type="button" role="tab" aria-selected="' + active + '" ' +
+            'data-sqltab="' + i + '" title="' + esc(tab.name) + '">' + esc(tab.name) + "</button>" +
+          '<button class="sql-querytab__close" type="button" data-sqltabclose="' + i + '" ' +
+            'title="Close query" aria-label="Close ' + esc(tab.name) + '">&#215;</button>' +
+        "</div>";
+      }).join("");
+    }
+
+    function activateSqlTab(i) {
+      if (!state.sqlTabs || !state.sqlTabs[i] || i === state.sqlTabActive) return;
+      saveActiveSqlTab();
+      state.sqlTabActive = i;
+      if (editor) {
+        editor.value = state.sqlTabs[i].code;
+        editor.clearErrors();
+        editor.focus();
+      }
+      persistSqlTabs();
+      paintSqlTabs();
+      markModified();
+      setSqlStatus("Ready to run " + state.sqlTabs[i].name);
+    }
+
+    function closeSqlTab(i) {
+      if (!state.sqlTabs || !state.sqlTabs[i]) return;
+      if (state.sqlTabs.length === 1) {
+        state.sqlTabs[0].code = "";
+        if (editor) editor.value = "";
+        markModified();
+        persistSqlTabs();
+        paintSqlTabs();
+        return;
+      }
+      saveActiveSqlTab();
+      state.sqlTabs.splice(i, 1);
+      if (state.sqlTabActive > i) state.sqlTabActive -= 1;
+      else if (state.sqlTabActive === i) state.sqlTabActive = Math.min(i, state.sqlTabs.length - 1);
+      if (editor) {
+        editor.value = state.sqlTabs[state.sqlTabActive].code;
+        editor.clearErrors();
+      }
+      markModified();
+      persistSqlTabs();
+      paintSqlTabs();
+    }
+
+    function addSqlTab() {
+      if (!state.sqlTabs) return;
+      saveActiveSqlTab();
+      var n = state.sqlTabs.length + 1;
+      state.sqlTabs.push({ id: uid(), name: "Query " + n, code: "" });
+      state.sqlTabActive = state.sqlTabs.length - 1;
+      if (editor) { editor.value = ""; editor.clearErrors(); editor.focus(); }
+      markModified();
+      persistSqlTabs();
+      paintSqlTabs();
+      setSqlStatus("New query tab ready");
+    }
+
+    function onSqlTabClick(e) {
+      var close = e.target.closest("[data-sqltabclose]");
+      if (close) {
+        e.preventDefault();
+        closeSqlTab(parseInt(close.getAttribute("data-sqltabclose"), 10));
+        return;
+      }
+      var main = e.target.closest("[data-sqltab]");
+      if (main) activateSqlTab(parseInt(main.getAttribute("data-sqltab"), 10));
+    }
+
+    function sqlIdentifier(name) {
+      return '"' + String(name == null ? "" : name).replace(/"/g, '""') + '"';
+    }
+
+    function paintSqlSchema(details) {
+      if (!els.sqlSchemaBody) return;
+      if (details) state.sqlSchema = details;
+      els.sqlSchemaDb.textContent = state.sqlCurrentDatabase || state.sqlDatabase;
+      if (state.sqlSchemaLoading) {
+        els.sqlSchemaBody.innerHTML = '<p class="sql-schema__empty">Loading schema…</p>';
+        return;
+      }
+      var items = state.sqlSchema || [];
+      if (!items.length) {
+        els.sqlSchemaBody.innerHTML = '<p class="sql-schema__empty">No tables or views in this database yet. Run a CREATE TABLE statement, then refresh.</p>';
+        return;
+      }
+      els.sqlSchemaBody.innerHTML = items.map(function (item) {
+        var kind = item.type === "view" ? "view" : "table";
+        var count = item.rowCount == null ? "" : '<em>' + esc(item.rowCount) + " rows</em>";
+        return '<section class="sql-schema__object">' +
+          '<button class="sql-schema__table" type="button" data-sql-table="' + esc(item.name) + '" ' +
+            'title="Insert a SELECT for ' + esc(item.name) + '">' +
+            '<span class="sql-schema__kind">' + kind + '</span>' +
+            '<span class="sql-schema__name">' + esc(item.name) + "</span>" + count +
+          "</button>" +
+          '<ul class="sql-schema__columns">' +
+            (item.columns || []).map(function (col) {
+              return "<li>" +
+                '<span class="sql-schema__colname">' + esc(col.name) + "</span>" +
+                '<span class="sql-schema__coltype">' + esc(col.type || "ANY") +
+                  (col.pk ? " · PK" : "") + (col.notnull ? " · NOT NULL" : "") + "</span>" +
+              "</li>";
+            }).join("") +
+          "</ul>" +
+        "</section>";
+      }).join("");
+    }
+
+    function loadSqlSchema() {
+      if (state.langId !== "sql" || state.sqlSchemaLoading) return;
+      var requested = state.sqlDatabase;
+      state.sqlSchemaLoading = true;
+      paintSqlSchema();
+      Engines.sqlite.sql("", {
+        action: "inspect",
+        dump: JSON.stringify(sqlSavedDatabases()),
+        seed: state.sqlDatabase === "employees" ? SQL_EMPLOYEE_SEED : SQL_SEED,
+        databaseKey: state.sqlDatabase
+      }).then(function (r) {
+        if (requested !== state.sqlDatabase) return;
+        if (!r.ok) throw new Error(r.stderr || "Could not read the database schema.");
+        state.sqlCurrentDatabase = r.selectedDatabase || state.sqlCurrentDatabase;
+        state.sqlSchema = r.schemaDetails || [];
+        paintSqlSchema(state.sqlSchema);
+        setSqlStatus("Schema loaded · " + state.sqlSchema.length + " objects");
+      }).catch(function (err) {
+        if (requested !== state.sqlDatabase) return;
+        els.sqlSchemaBody.innerHTML = '<p class="sql-schema__empty">' +
+          esc(String((err && err.message) || err)) + "</p>";
+        setSqlStatus("Schema unavailable");
+      }).then(function () {
+        if (requested === state.sqlDatabase) {
+          state.sqlSchemaLoading = false;
+          if (state.sqlSchema.length) paintSqlSchema(state.sqlSchema);
+        }
+      });
+    }
+
+    function insertSqlFromSchema(name) {
+      if (!editor) return;
+      var statement = "SELECT *\nFROM " + sqlIdentifier(name) + "\nLIMIT 100;";
+      var current = editor.value.replace(/\s+$/, "");
+      editor.value = (current ? current + "\n\n" : "") + statement;
+      editor.clearErrors();
+      editor.focus();
+      markModified();
+      if (state.sqlTabs && state.sqlTabs[state.sqlTabActive]) {
+        state.sqlTabs[state.sqlTabActive].code = editor.value;
+        persistSqlTabs();
+      }
+      setSqlStatus("Query inserted for " + name);
+      setSqlSchemaOpen(false);
+    }
+
+    function setSqlSchemaOpen(open) {
+      if (!els.sqlSchemaPanel) return;
+      var on = !!open && state.langId === "sql" && state.mode === "code";
+      els.sqlSchemaPanel.classList.toggle("is-open", on);
+      els.sqlSchemaBackdrop.hidden = !on;
+      if (els.sqlSchemaToggle) els.sqlSchemaToggle.setAttribute("aria-expanded", String(on));
+    }
+
+    function setSqlStatus(message, time) {
+      if (!els.sqlStatusBar) return;
+      els.sqlStatusBar.hidden = state.langId !== "sql";
+      if (state.langId !== "sql") return;
+      els.sqlStatusDatabase.textContent = state.sqlCurrentDatabase || state.sqlDatabase;
+      els.sqlStatusRows.textContent = message || "Ready";
+      els.sqlStatusTime.textContent = time == null ? "" : "· " + time.toFixed(2) + " s";
+      if (els.sqlStatusEngine) {
+        els.sqlStatusEngine.textContent = "SQLite" + (state.lastSqlResult && state.lastSqlResult.engineVersion
+          ? " " + state.lastSqlResult.engineVersion : "");
+      }
+    }
+
+    function updateSqlExportButtons() {
+      var tables = state.lastSqlResult && state.lastSqlResult.tables;
+      var hasRows = !!(tables && tables.length);
+      if (els.sqlExportCsv) els.sqlExportCsv.hidden = state.langId !== "sql" || !hasRows;
+      if (els.sqlExportJson) els.sqlExportJson.hidden = state.langId !== "sql" || !hasRows;
+    }
+
+    function csvCell(value) {
+      if (value == null) return "";
+      var text = String(value);
+      return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+    }
+
+    function downloadSqlResults(kind) {
+      var tables = state.lastSqlResult && state.lastSqlResult.tables;
+      if (!tables || !tables.length) { toast("Run a query that returns rows before exporting"); return; }
+      var base = "sqlite-" + (state.sqlCurrentDatabase || state.sqlDatabase) + "-" + Date.now();
+      var text, type, ext;
+      if (kind === "json") {
+        text = JSON.stringify(tables.map(function (table) {
+          return { columns: table.columns || [], rows: table.rows || [], truncated: !!table.truncated };
+        }), null, 2);
+        type = "application/json;charset=utf-8";
+        ext = "json";
+      } else {
+        text = tables.map(function (table, index) {
+          var lines = [];
+          if (tables.length > 1) lines.push("Result set " + (index + 1));
+          lines.push((table.columns || []).map(csvCell).join(","));
+          (table.rows || []).forEach(function (row) { lines.push(row.map(csvCell).join(",")); });
+          return lines.join("\r\n");
+        }).join("\r\n\r\n");
+        type = "text/csv;charset=utf-8";
+        ext = "csv";
+      }
+      var blob = new Blob([text], { type: type });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = base + "." + ext;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      toast("Exported " + ext.toUpperCase());
+    }
+
     function setIdle(msg) {
       els.console.innerHTML = '<div class="lab2-console__idle">' + esc(msg) + "</div>";
       els.runMeta.textContent = "";
@@ -2938,6 +3349,10 @@ self.onmessage = async event => {
     function showResult(r) {
       var html = "";
       var ok = r.ok !== false;
+      if (state.langId === "sql") {
+        state.lastSqlResult = r;
+        if (r.schemaDetails) paintSqlSchema(r.schemaDetails);
+      }
 
       if (r.compile && r.compileFailed) html += consoleBlock("Compilation error", r.compile, "err");
       if (r.stderr && r.stderr.trim()) {
@@ -2991,6 +3406,16 @@ if (!html && !hasRich) html = '<div class="lab2-console__idle">Program executed 
       meta.push(ok ? (state.langId === "sql" ? "SQL executed successfully." : "Program executed successfully.") :
         (state.langId === "sql" ? "SQL execution failed." : "Program failed."));
       els.runMeta.textContent = meta.join(" | ");
+
+      if (state.langId === "sql") {
+        var sqlRows = (r.tables || []).reduce(function (total, table) {
+          return total + (table.rows ? table.rows.length : 0);
+        }, 0);
+        setSqlStatus(ok
+          ? (sqlRows ? sqlRows + " row" + (sqlRows === 1 ? "" : "s") + " returned" : "Statement completed")
+          : "Query failed", r.time);
+        updateSqlExportButtons();
+      }
 
       clearFigs();
       if (r.plots && r.plots.length) {
@@ -3057,6 +3482,11 @@ if (!html && !hasRich) html = '<div class="lab2-console__idle">Program executed 
       els.console.innerHTML = '<div class="lab2-console__idle">Running</div>';
       els.runMeta.textContent = "";
       if (editor) editor.clearErrors();
+      if (l.id === "sql") {
+        saveActiveSqlTab();
+        persistSqlTabs();
+        setSqlStatus("Executing query…");
+      }
 
       var eng = engineFor(l);
       var p = (l.id === "sql") ? eng.sql(code, {
@@ -3103,21 +3533,42 @@ if (!html && !hasRich) html = '<div class="lab2-console__idle">Program executed 
     }
 
     function stop() {
+      state.runToken += 1;
       if (state.langId === "sql") killSqlWorker();
+      else if (state.langId === "javascript" && state.mode === "notebook") killJsNotebookWorker();
       else killPythonWorker();
       setRunning(false);
       els.console.innerHTML = consoleBlock("Stopped",
         "Execution was cancelled and the runtime was shut down. " +
         "Press Run code to start a fresh one.", "err");
       els.runMeta.textContent = "Cancelled.";
+      if (state.notebook && state.mode === "notebook") {
+        state.notebook.cells.forEach(function (cell, i) {
+          if (cell.status === "running") {
+            cell.status = "error";
+            cell.output = consoleBlock("Stopped", "This cell was cancelled.", "err");
+            var out = document.getElementById("cellOut_" + i);
+            if (out) out.innerHTML = cell.output;
+            paintCellState(i);
+          }
+        });
+      }
     }
 
     /* ---------------------------------------------------------- notebook */
 
-    function newNotebook() {
+    function newNotebook(langId) {
+      var id = langId || state.langId || "python";
+      if (id === "python") {
+        return { cells: [
+          { id: uid(), code: "\"\"\"Notebook cells share Python globals. Run the cells from top to bottom.\"\"\"\nimport numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\nimport seaborn as sns\n\nprint(\"Data science stack ready\")" },
+          { id: uid(), code: "marks = [78, 85, 90, 62, 95, 88]\ndf = pd.DataFrame({\"Marks\": marks})\ndf" }
+        ]};
+      }
+      var starter = SAMPLES[id] || "";
       return { cells: [
-        { id: uid(), code: "import numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\nimport seaborn as sns\n\nprint(\"Data science stack ready\")" },
-        { id: uid(), code: "marks = [78, 85, 90, 62, 95, 88]\ndf = pd.DataFrame({\"Marks\": marks})\ndf" }
+        { id: uid(), code: starter },
+        { id: uid(), code: "" }
       ]};
     }
 
@@ -3128,8 +3579,18 @@ if (!html && !hasRich) html = '<div class="lab2-console__idle">Program executed 
       var run = e.target.closest("[data-runcell]");
       var del = e.target.closest("[data-delcell]");
       var mv = e.target.closest("[data-movecell]");
+      var clr = e.target.closest("[data-clearout]");
       if (run) {
         runCell(parseInt(run.getAttribute("data-runcell"), 10));
+      } else if (clr) {
+        var ci = parseInt(clr.getAttribute("data-clearout"), 10);
+        if (state.notebook.cells[ci]) {
+          state.notebook.cells[ci].output = "";
+          state.notebook.cells[ci].status = "";
+          var co = document.getElementById("cellOut_" + ci);
+          if (co) co.innerHTML = "";
+          paintCellState(ci);
+        }
       } else if (del) {
         state.notebook.cells.splice(parseInt(del.getAttribute("data-delcell"), 10), 1);
         if (!state.notebook.cells.length) state.notebook.cells.push({ id: uid(), code: "" });
@@ -3148,28 +3609,99 @@ if (!html && !hasRich) html = '<div class="lab2-console__idle">Program executed 
       }
     }
 
+    function notebookStateLabel(status) {
+      if (status === "running") return "running";
+      if (status === "error") return "error";
+      if (status === "ok") return "done";
+      return "";
+    }
+
+    function paintCellState(i) {
+      var cell = state.notebook && state.notebook.cells[i];
+      var tag = document.getElementById("cellState_" + i);
+      if (!cell || !tag) return;
+      var label = notebookStateLabel(cell.status);
+      tag.textContent = label;
+      tag.className = "cell__state" + (label ? " is-" + label : "");
+      tag.hidden = !label;
+      var clr = document.querySelector('[data-clearout="' + i + '"]');
+      if (clr) clr.hidden = !cell.output;
+    }
+
+    function notebookEngineNote(id) {
+      if (id === "python") return "Cells share Python globals. Run them top to bottom.";
+      if (id === "javascript") return "Cells share a persistent Web Worker; var and function declarations carry over.";
+      if (id === "sql") return "Cells share the selected browser-local SQLite database.";
+      if (id === "html" || id === "css") return "Each cell renders in its own sandboxed preview.";
+      return "Each cell is compiled and run independently on the remote sandbox, so variables do not carry over.";
+    }
+
+    function notebookResultHtml(r, langId) {
+      var html = "";
+      if (r.compile && r.compileFailed) html += consoleBlock("Compilation error", r.compile, "err");
+      if (r.stderr && r.stderr.trim()) {
+        var errorBody = r.stderr.replace(/\s+$/, "");
+        var hint = langId === "sql" ? sqlFailureHint(r) : "";
+        if (hint) errorBody += "\n\n" + hint;
+        if (langId === "sql" && r.failedStatement) errorBody += "\n\nFailed statement: " + r.failedStatement;
+        html += consoleBlock("Error", errorBody, "err");
+      }
+      if (r.stdout && r.stdout.trim()) html += consoleBlock("Output", r.stdout.replace(/\s+$/, ""), "out");
+      if (r.value) html += consoleBlock("Result", r.value, "out");
+      if (r.message) html += consoleBlock("Database", r.message, "out");
+      if (r.html && r.html.length) {
+        var safe = sanitizeHtml(r.html.join(""));
+        if (safe) html += '<div class="lab2-richtext">' + safe + "</div>";
+      }
+      html += tablesHtml(r.tables);
+      if (r.plots && r.plots.length) {
+        html += r.plots.map(function (b64) {
+          return '<figure class="lab2-fig"><img alt="Plot produced by the cell" ' +
+            'src="data:image/png;base64,' + b64 + '"></figure>';
+        }).join("");
+      }
+      if (r.preview) {
+        html += '<div class="nb-preview"><iframe sandbox="allow-scripts" title="Cell preview" ' +
+          'srcdoc="' + esc(r.preview) + '"></iframe></div>';
+      }
+      if (!html) html = '<div class="lab2-console__idle">Ran with no output.</div>';
+      var meta = [];
+      if (r.time != null) meta.push("Execution time: " + r.time.toFixed(2) + " s");
+      if (r.status) meta.push(r.status);
+      if (meta.length) html += '<div class="cell__meta">' + esc(meta.join(" · ")) + "</div>";
+      return html;
+    }
+
     function renderNotebook() {
       if (!state.notebook || state.notebookFileId !== state.fileId) {
         state.notebook = notebookFromFile(activeFile());
         state.notebookFileId = state.fileId;
       }
+      var l = lang();
       var host = els.notebookHost;
       host.innerHTML =
         '<div class="nb__bar">' +
-          '<span class="nb__title">Python Notebook</span>' +
+          '<span class="nb__title">' + esc(l.label) + " Notebook</span>" +
           '<span class="nb__spacer"></span>' +
           '<button class="btn btn--run" type="button" id="nbRunAll">' + ICON.play + " Run all</button>" +
           '<button class="btn btn--ghost" type="button" id="nbAddCell">' + ICON.plus + " Add cell</button>" +
           '<button class="btn btn--ghost" type="button" id="nbSaveNb">' + ICON.save + " Save</button>" +
           '<button class="btn btn--ghost" type="button" id="nbClearOut">Clear output</button>' +
         "</div>" +
+        '<p class="nb__note">' + esc(notebookEngineNote(l.id)) + "</p>" +
         state.notebook.cells.map(function (c, i) {
+          var stateLabel = notebookStateLabel(c.status);
           return '<div class="cell" data-cell="' + c.id + '">' +
             '<div class="cell__head">' +
               '<span class="cell__n">Cell ' + (i + 1) + "</span>" +
+              '<span class="cell__lang">' + esc(l.label) + "</span>" +
+              '<span class="cell__state' + (stateLabel ? " is-" + stateLabel : "") + '" ' +
+                'id="cellState_' + i + '"' + (stateLabel ? "" : " hidden") + ">" + stateLabel + "</span>" +
               '<span class="nb__spacer"></span>' +
               '<button class="lab2-mini lab2-mini--run" type="button" data-runcell="' + i + '">' +
                 ICON.play + " Run</button>" +
+              '<button class="lab2-mini" type="button" data-clearout="' + i + '"' +
+                (c.output ? "" : " hidden") + ">Clear output</button>" +
               '<button class="lab2-mini" type="button" data-movecell="' + i + '" data-dir="-1" ' +
                 'title="Move up" aria-label="Move cell up">&#8593;</button>' +
               '<button class="lab2-mini" type="button" data-movecell="' + i + '" data-dir="1" ' +
@@ -3178,7 +3710,7 @@ if (!html && !hasRich) html = '<div class="lab2-console__idle">Program executed 
                 'title="Delete cell" aria-label="Delete cell">&#215;</button>' +
             "</div>" +
             '<div class="cell__ed" id="cellHost_' + i + '"></div>' +
-            '<div class="cell__out" id="cellOut_' + i + '"></div>' +
+            '<div class="cell__out" id="cellOut_' + i + '">' + (c.output || "") + "</div>" +
           "</div>";
         }).join("");
 
@@ -3186,8 +3718,8 @@ if (!html && !hasRich) html = '<div class="lab2-console__idle">Program executed 
         var h = document.getElementById("cellHost_" + i);
         if (!h) return;
         var cellEditor = createEditor(h, {
-          lang: L.python,
-          ariaLabel: "Notebook cell " + (i + 1),
+          lang: L[state.langId],
+          ariaLabel: l.label + " notebook cell " + (i + 1),
           compact: true,
           onChange: function (v) { state.notebook.cells[i].code = v; markModified(); },
           onRun: function () { runCell(i); }
@@ -3201,13 +3733,17 @@ if (!html && !hasRich) html = '<div class="lab2-console__idle">Program executed 
       var addCell = document.getElementById("nbAddCell");
       if (addCell) addCell.addEventListener("click", function () {
         state.notebook.cells.push({ id: uid(), code: "" });
+        markModified();
         renderNotebook();
       });
       var clearOut = document.getElementById("nbClearOut");
       if (clearOut) clearOut.addEventListener("click", function () {
         state.notebook.cells.forEach(function (c, i) {
+          c.output = "";
+          c.status = "";
           var o = document.getElementById("cellOut_" + i);
           if (o) o.innerHTML = "";
+          paintCellState(i);
         });
       });
       var saveNb = document.getElementById("nbSaveNb");
@@ -3215,50 +3751,82 @@ if (!html && !hasRich) html = '<div class="lab2-console__idle">Program executed 
     }
 
     function runCell(i) {
-      var cell = state.notebook.cells[i];
+      var cell = state.notebook && state.notebook.cells[i];
       var out = document.getElementById("cellOut_" + i);
-      if (!out) return;
+      if (!cell || !out) return Promise.resolve();
 
-      if (state.running) { out.innerHTML = '<div class="lab2-console__idle">Wait for the current cell to finish.</div>'; return; }
-      if (!cell.code.trim()) { out.innerHTML = '<div class="lab2-console__idle">Empty cell.</div>'; return; }
+      if (state.running) {
+        out.innerHTML = '<div class="lab2-console__idle">Wait for the current cell to finish.</div>';
+        return Promise.resolve();
+      }
+      if (!cell.code.trim()) {
+        cell.output = "";
+        cell.status = "";
+        out.innerHTML = '<div class="lab2-console__idle">Empty cell.</div>';
+        paintCellState(i);
+        return Promise.resolve();
+      }
 
+      var l = lang();
+      var token = state.runToken;
       setRunning(true);
-      out.innerHTML = '<div class="lab2-console__idle">Running</div>';
+      cell.status = "running";
+      paintCellState(i);
+      out.innerHTML = '<div class="lab2-console__idle">Running ' + esc(l.label) + " cell…</div>";
 
-      Engines.pyodide.run(cell.code, els.stdinBox.value, i)
+      var p;
+      if (l.id === "sql") {
+        p = Engines.sqlite.sql(cell.code, {
+          dump: JSON.stringify(sqlSavedDatabases()),
+          seed: state.sqlDatabase === "employees" ? SQL_EMPLOYEE_SEED : SQL_SEED,
+          databaseKey: state.sqlDatabase
+        });
+      } else if (l.id === "javascript") {
+        p = Engines.workerjs.notebook(cell.code, els.stdinBox.value);
+      } else {
+        p = engineFor(l).run(cell.code, els.stdinBox.value, l.id);
+      }
+
+      return Promise.resolve(p)
         .then(function (r) {
-          var html = "";
-          if (r.stderr && r.stderr.trim()) html += consoleBlock("Error", r.stderr.replace(/\s+$/, ""), "err");
-          if (r.stdout && r.stdout.trim()) html += consoleBlock("Output", r.stdout.replace(/\s+$/, ""), "out");
-          if (r.value) html += consoleBlock("Result", r.value, "out");
-          if (!html) html = '<div class="lab2-console__idle">Ran with no output.</div>';
-          if (r.html && r.html.length) {
-            var safeHtml = sanitizeHtml(r.html.join(""));
-            if (safeHtml) html += '<div class="lab2-richtext">' + safeHtml + "</div>";
+          if (token !== state.runToken) return;
+          if (l.id === "sql" && r.ok) {
+            state.sqlCurrentDatabase = r.selectedDatabase || state.sqlCurrentDatabase;
+            if (r.databases) saveSqlDatabases(r.databases, r.selectedDatabase);
+            if (r.schemaDetails) paintSqlSchema(r.schemaDetails);
           }
-          if (r.plots && r.plots.length) {
-            html += r.plots.map(function (b64) {
-              return '<figure class="lab2-fig"><img alt="Plot" src="data:image/png;base64,' + b64 + '"></figure>';
-            }).join("");
-          }
-          var meta = "Execution time: " + (r.time != null ? r.time.toFixed(2) + " s" : "n/a");
-          out.innerHTML = html + '<div class="cell__meta">' + esc(meta) + "</div>";
+          var html = notebookResultHtml(r, l.id);
+          cell.output = html;
+          cell.status = r.ok === false ? "error" : "ok";
+          out.innerHTML = html;
+          paintCellState(i);
         })
         .catch(function (err) {
-          out.innerHTML = consoleBlock("Error", String((err && err.message) || err), "err");
+          if (token !== state.runToken) return;
+          var html = consoleBlock("Error", String((err && err.message) || err), "err");
+          cell.output = html;
+          cell.status = "error";
+          out.innerHTML = html;
+          paintCellState(i);
         })
-        .then(function () { setRunning(false); });
+        .then(function () {
+          if (token === state.runToken) setRunning(false);
+        });
     }
 
     function runAllCells() {
+      if (state.running) { toast("A cell is already running"); return; }
       var i = 0;
+      var token = state.runToken;
       function next() {
+        if (!state.notebook || token !== state.runToken) return;
+        while (i < state.notebook.cells.length && !state.notebook.cells[i].code.trim()) i++;
         if (i >= state.notebook.cells.length) return;
         var idx = i++;
-        runCell(idx);
-        var wait = setInterval(function () {
-          if (!state.running) { clearInterval(wait); next(); }
-        }, 100);
+        runCell(idx).then(function () {
+          if (token !== state.runToken) return;
+          setTimeout(next, 40);
+        });
       }
       next();
     }
@@ -3290,19 +3858,23 @@ if (!html && !hasRich) html = '<div class="lab2-console__idle">Program executed 
     function saveNotebook() {
       var f = activeFile();
       var src = state.notebook.cells.map(function (c) { return c.code; }).join("\n\n");
+      var cells = cloneNotebookCells();
       if (f) {
         pushVersion(f);
         f.code = src;
         f.savedCode = src;
+        f.notebookCells = cells;
+        f.savedNotebookCells = cloneCellList(cells);
         f.modified = Date.now();
-        if (!/\.(py|ipynb|txt)$/i.test(f.name)) f.name = f.name.replace(/\.[^.]+$/, "") + ".py";
+        var ext = (L[f.lang] || L[state.langId] || {}).ext || "txt";
+        if (f.name.indexOf(".") < 0) f.name += "." + ext;
         flushAutosave();
         persist();
         paintFileMeta();
         paintTree();
         toast("Saved " + f.name);
       } else {
-        saveAs(src, "notebook.py");
+        saveAs(src, "notebook." + ((L[state.langId] || {}).ext || "txt"));
       }
     }
 
@@ -3464,10 +4036,12 @@ if (!html && !hasRich) html = '<div class="lab2-console__idle">Program executed 
       els.notebookHost.hidden = !isNb;
       if (isNb) {
         setFullscreen(false);
+        setSqlSchemaOpen(false);
         renderNotebook();
       } else if (editor) {
         setTimeout(function () { editor.layout(); }, 40);
       }
+      paintSqlTools();
     }
 
     function openFile(id) {
@@ -3487,6 +4061,16 @@ if (!html && !hasRich) html = '<div class="lab2-console__idle">Program executed 
       }
       els.langSelect.value = state.langId;
       els.stdinBox.value = STDIN_DEFAULT[state.langId] || "";
+      if (state.langId === "sql") {
+        state.lastSqlResult = null;
+        ensureSqlTabState(hit.node, hit.node.code || "");
+      } else {
+        state.sqlTabs = null;
+        state.sqlTabActive = null;
+        state.sqlTabsFileId = null;
+        state.lastSqlResult = null;
+        setSqlSchemaOpen(false);
+      }
       paintSqlTools();
 
       els.modeNotebook.disabled = !lang().notebook;
@@ -3602,11 +4186,29 @@ if (!html && !hasRich) html = '<div class="lab2-console__idle">Program executed 
 
     els = {
       banner: host.querySelector("#lab2Banner"),
+      lab2Grid: host.querySelector("#lab2Grid"),
       sqlTools: host.querySelector("#sqlTools"),
       sqlDatabase: host.querySelector("#sqlDatabase"),
       sqlExample: host.querySelector("#sqlExample"),
       sqlExampleDesc: host.querySelector("#sqlExampleDesc"),
       sqlStatus: host.querySelector("#sqlStatus"),
+      sqlSchemaPanel: host.querySelector("#sqlSchemaPanel"),
+      sqlSchemaBody: host.querySelector("#sqlSchemaBody"),
+      sqlSchemaDb: host.querySelector("#sqlSchemaDb"),
+      sqlSchemaToggle: host.querySelector("#sqlSchemaToggle"),
+      sqlSchemaClose: host.querySelector("#sqlSchemaClose"),
+      sqlSchemaRefresh: host.querySelector("#sqlSchemaRefresh"),
+      sqlSchemaBackdrop: host.querySelector("#sqlSchemaBackdrop"),
+      sqlQuerybar: host.querySelector("#sqlQuerybar"),
+      sqlQueryTabs: host.querySelector("#sqlQueryTabs"),
+      sqlNewTab: host.querySelector("#sqlNewTab"),
+      sqlExportCsv: host.querySelector("#sqlExportCsv"),
+      sqlExportJson: host.querySelector("#sqlExportJson"),
+      sqlStatusBar: host.querySelector("#sqlStatusBar"),
+      sqlStatusEngine: host.querySelector("#sqlStatusEngine"),
+      sqlStatusDatabase: host.querySelector("#sqlStatusDatabase"),
+      sqlStatusRows: host.querySelector("#sqlStatusRows"),
+      sqlStatusTime: host.querySelector("#sqlStatusTime"),
       stdinPanel: host.querySelector("#stdinPanel"),
       langSelect: host.querySelector("#langSelect"),
       modeCode: host.querySelector("#modeCode"),
@@ -3668,6 +4270,8 @@ if (!html && !hasRich) html = '<div class="lab2-console__idle">Program executed 
     });
     els.resetBtn.addEventListener("click", resetCode);
     host.querySelector("#clearOutBtn").addEventListener("click", function () {
+      state.lastSqlResult = null;
+      updateSqlExportButtons();
       setIdle("Output cleared.");
     });
 
@@ -3678,6 +4282,11 @@ if (!html && !hasRich) html = '<div class="lab2-console__idle">Program executed 
       if (dlg && !dlg.hidden) return;
       var find = document.querySelector(".monaco-editor .find-widget");
       if (find && find.getBoundingClientRect().height > 0) return;
+      if (els.sqlSchemaToggle && els.sqlSchemaToggle.getAttribute("aria-expanded") === "true") {
+        e.preventDefault();
+        setSqlSchemaOpen(false);
+        return;
+      }
       if (els.editorPanel.classList.contains("lab2-panel--fs")) {
         e.preventDefault();
         setFullscreen(false);
@@ -3717,6 +4326,14 @@ if (!html && !hasRich) html = '<div class="lab2-console__idle">Program executed 
       }
       els.modeNotebook.disabled = !L[id].notebook;
       if (!L[id].notebook && state.mode === "notebook") setMode("code");
+      if (id === "sql") {
+        ensureSqlTabState(activeFile(), editor ? editor.value : "");
+      } else {
+        state.sqlTabs = null;
+        state.sqlTabActive = null;
+        state.sqlTabsFileId = null;
+        state.lastSqlResult = null;
+      }
       if (state.mode === "notebook") renderNotebook();
       paintBanner();
       paintSqlTools();
@@ -3732,9 +4349,48 @@ if (!html && !hasRich) html = '<div class="lab2-console__idle">Program executed 
     els.sqlDatabase.addEventListener("change", function () {
       state.sqlDatabase = els.sqlDatabase.value;
       state.sqlCurrentDatabase = state.sqlDatabase;
+      state.sqlSchema = [];
+      state.sqlSchemaLoading = false;
+      state.lastSqlResult = null;
       els.sqlStatus.textContent = "Selected database: " + state.sqlDatabase +
         (sqlSavedDatabases()[state.sqlDatabase] ? " · Saved in this browser" : " · Sample database ready");
+      setSqlStatus("Switching database…");
+      updateSqlExportButtons();
+      loadSqlSchema();
     });
+
+    if (els.sqlNewTab) els.sqlNewTab.addEventListener("click", addSqlTab);
+    if (els.sqlQueryTabs) els.sqlQueryTabs.addEventListener("click", onSqlTabClick);
+    if (els.sqlSchemaToggle) {
+      els.sqlSchemaToggle.addEventListener("click", function () {
+        setSqlSchemaOpen(els.sqlSchemaToggle.getAttribute("aria-expanded") !== "true");
+      });
+    }
+    if (els.sqlSchemaClose) {
+      els.sqlSchemaClose.addEventListener("click", function () { setSqlSchemaOpen(false); });
+    }
+    if (els.sqlSchemaBackdrop) {
+      els.sqlSchemaBackdrop.addEventListener("click", function () { setSqlSchemaOpen(false); });
+    }
+    if (els.sqlSchemaRefresh) {
+      els.sqlSchemaRefresh.addEventListener("click", function () {
+        state.sqlSchema = [];
+        state.sqlSchemaLoading = false;
+        loadSqlSchema();
+      });
+    }
+    if (els.sqlSchemaBody) {
+      els.sqlSchemaBody.addEventListener("click", function (e) {
+        var item = e.target.closest("[data-sql-table]");
+        if (item) insertSqlFromSchema(item.getAttribute("data-sql-table"));
+      });
+    }
+    if (els.sqlExportCsv) {
+      els.sqlExportCsv.addEventListener("click", function () { downloadSqlResults("csv"); });
+    }
+    if (els.sqlExportJson) {
+      els.sqlExportJson.addEventListener("click", function () { downloadSqlResults("json"); });
+    }
     els.sqlExample.addEventListener("change", function () {
       var example = SQL_EXAMPLES[parseInt(els.sqlExample.value, 10)];
       els.sqlExampleDesc.firstChild.textContent = example

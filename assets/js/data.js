@@ -25,15 +25,18 @@
    ------------------------------------------------------------------------- */
 var laboratory = {
   name: "Digital Laboratory",
+  shortMark: "SK",
+  secondary: "Student Record",
   tagline: "Digital Laboratory"
 };
 
 var labMeta = {
   subjectCode: "22DS102006",   // Digital Laboratory
   academicYear: "2025 - 2026",
-  department: "Department of Computer Science & Engineering",
+  department: "B.Tech - CSE (Data Science)",
+  college: "Mohan Babu University",
   copyrightYear: "2026",
-  footerNote: "Laboratory records are for academic use."
+  footerNote: "Coursework and experiments."
 };
 
 /* -------------------------------------------------------------------------
@@ -42,11 +45,16 @@ var labMeta = {
    ------------------------------------------------------------------------- */
 var student = {
   "photo": "assets/img/student-photo.jpg",
-  "name": "Surivi Shiva Kumar",
+  "name": "SURIVI SHIVA KUMAR",
   "idNumber": "24102A030120",
   "section": "CSE-DS-2",
   "faculty": "S. Bosu Babu",
   "profession": "Assistant Professor",
+  "degree": "B.Tech",
+  "branch": "CSE - Data Science",
+  "college": "Mohan Babu University",
+  "graduation": "2028",
+  "cgpa": "9.07",
   "email": "",
   "phone": ""
 };
@@ -956,7 +964,79 @@ var resources = [
    ------------------------------------------------------------------------- */
 var projects = [];
 
-/* Make the array available to the app, both in the browser and in Node tests. */
+/* -------------------------------------------------------------------------
+   8. CLOUD COMPUTING (CC) - COURSE HANDOUT
+   -------------------------------------------------------------------------
+   Content transcribed from the supplied B.Tech CSE (Data Science) course
+   handout. Do not invent modules here; edit only to match the official CHO.
+   ------------------------------------------------------------------------- */
+var cloudComputing = {
+  title: "Cloud Computing",
+  code: "CC",
+  description: "Course handout for Cloud Computing.",
+  subjectCode: "CC",
+  faculty: "",
+  modules: [
+    {
+      number: 1,
+      title: "Fundamental Cloud Computing and Virtualization",
+      periods: 10,
+      topics: [
+        "Cloud Computing: Origin and influences, basic concepts and terminology, goals and benefits, risks and challenges, roles and boundaries and cloud characteristics.",
+        "Introduction to Virtualization: Characteristics, taxonomy of virtualization technologies, pros and cons of virtualization.",
+        "Virtualization Technologies: Xen, VMware and Hyper-V."
+      ]
+    },
+    {
+      number: 2,
+      title: "Understanding Cloud Models and Architectures",
+      periods: 8,
+      topics: [
+        "Cloud Models: NIST model, Cloud Cube model.",
+        "Deployment models: Public, Private, Hybrid and Community.",
+        "Service models: IaaS, PaaS and SaaS.",
+        "Understanding Cloud Architecture: Exploring the cloud computing stack (composability, infrastructure, platforms, virtual appliances, communication protocols, applications).",
+        "Connecting to the Cloud: The Jolicloud Netbook OS and Chromium OS - the browser as an operating system."
+      ]
+    },
+    {
+      number: 3,
+      title: "Understanding Cloud Services, Applications and Capacity Planning",
+      periods: 9,
+      topics: [
+        "Cloud Services and Applications: Infrastructure as a Service (IaaS) workloads, pods, aggregation and silos.",
+        "Platform as a Service (PaaS), Software as a Service (SaaS): SaaS characteristics, Open SaaS and SOA, Salesforce.com and CRM SaaS.",
+        "Identity as a Service (IDaaS): Identity, networked identity service classes, identity system codes of conduct, IDaaS interoperability.",
+        "Compliance as a Service (CaaS).",
+        "Capacity Planning: Defining baseline and metrics (baseline measurements, system metrics, load testing, resource ceilings, server and instance types).",
+        "Network capacity and scaling."
+      ]
+    },
+    {
+      number: 4,
+      title: "Exploring Platform as a Service (PaaS)",
+      periods: 10,
+      topics: [
+        "PaaS Application Frameworks: Drupal, Eccentex AppBase 3.0, LongJump, Squarespace, WaveMaker and Wolf Frameworks.",
+        "Exploring PaaS using Google Web Services: Surveying the Google application portfolio, Google Toolkit and working with Google App Engine.",
+        "Exploring PaaS using Microsoft Cloud Services: Exploring Microsoft cloud services, defining the Windows Azure Platform, Windows Live (Essentials, Home and for Mobile)."
+      ]
+    },
+    {
+      number: 5,
+      title: "Exploring Infrastructure as a Service (IaaS)",
+      periods: 8,
+      topics: [
+        "Understanding Amazon Web Services: AWS components and services.",
+        "Working with Elastic Compute Cloud (EC2): Amazon Machine Images, pricing models, system images and software, creating an account and instance on EC2.",
+        "Working with Amazon Storage Systems: Amazon Simple Storage System (S3), Amazon Elastic Block Store (EBS) and CloudFront.",
+        "Understanding Amazon Database Services: Amazon SimpleDB, Amazon Relational Database Service (RDS) and choosing a database for AWS."
+      ]
+    }
+  ]
+};
+
+/* Make the arrays available to the app, both in the browser and in Node tests. */
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { laboratory, labMeta, student, social, experiments, modules, tools, resources, projects };
+  module.exports = { laboratory, labMeta, student, social, experiments, modules, tools, resources, projects, cloudComputing };
 }

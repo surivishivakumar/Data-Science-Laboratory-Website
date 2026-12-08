@@ -90,6 +90,9 @@
     home: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9.6V20h13V9.6"/><path d="M10 20v-5h4v5"/></svg>',
     code: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8.5 8-4 4 4 4"/><path d="m15.5 8 4 4-4 4"/><path d="m13.5 5-3 14"/></svg>',
     layers: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>',
+    cloud: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.6-7.95A5.5 5.5 0 0 1 17.2 8.6 4.2 4.2 0 0 1 17.5 17H7Z"/></svg>',
+    trophy: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3M9 20h6M12 14v6"/></svg>',
+    target: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg>',
     wrench: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-2.5 2-2Z"/></svg>'
   };
 
@@ -2188,26 +2191,132 @@
   /* ---------------------------------------------------------------------
      PAGE 1 - MAIN LABORATORY PAGE
      --------------------------------------------------------------------- */
+  /* ---- Home: premium landing page (subjects + pages only, no DS content) --- */
+  function homeCardHtml(href, label, title, desc, icon, tone) {
+    return (
+      '<a class="home-card card home-card--' + esc(tone || "default") + '" href="' + esc(href) + '" data-link>' +
+        '<span class="home-card__icon">' + icon + "</span>" +
+        '<span class="home-card__body">' +
+          '<span class="home-card__label">' + esc(label) + "</span>" +
+          '<span class="home-card__title">' + esc(title) + "</span>" +
+          '<span class="home-card__desc">' + esc(desc) + "</span>" +
+        "</span>" +
+        '<span class="home-card__arrow">' + ICON.arrowRight + "</span>" +
+      "</a>"
+    );
+  }
+
   function renderHome() {
+    return (
+      '<div class="page home-page">' +
+
+        '<section class="home-hero">' +
+          '<div class="home-hero__glow" aria-hidden="true"></div>' +
+          '<div class="home-hero__inner">' +
+            '<span class="home-badge">Student Record &middot; 2026</span>' +
+            '<h1 class="home-hero__title">' + esc(student.name) + "</h1>" +
+            '<p class="home-hero__sub">Coursework, experiments, projects and learning resources, organised in one place.</p>' +
+            '<div class="home-hero__meta">' +
+              '<span class="chip">' + esc(student.degree) + " &middot; " + esc(student.branch) + "</span>" +
+              '<span class="chip">' + esc(student.college) + "</span>" +
+              '<span class="chip chip--accent">CGPA ' + esc(student.cgpa) + "</span>" +
+            "</div>" +
+          "</div>" +
+        "</section>" +
+
+        '<section class="home-grid" aria-label="Subjects and pages">' +
+          homeCardHtml("#/cc", "Subject", "CC \u2014 Cloud Computing", "Course handout, modules and class material.", ICON.cloud, "cc") +
+          homeCardHtml("#/ds", "Subject", "DS \u2014 Data Science Lab", "Experiments, practicals and saved outputs.", ICON.flask, "ds") +
+          homeCardHtml("#/hackathon", "Page", "Hackathon", "Hackathons and participation.", ICON.trophy, "hackathon") +
+          homeCardHtml("#/projects", "Page", "Projects", "My technical projects and implementations.", ICON.layers, "projects") +
+          homeCardHtml("#/skills", "Page", "SkillLearn", "Technical skills and learning progress.", ICON.checkCircle, "skills") +
+          homeCardHtml("#/career", "Page", "Career", "Career goals, resume and achievements.", ICON.target, "career") +
+        "</section>" +
+
+      "</div>"
+    );
+  }
+
+  /* ---- Data Science Lab hub ------------------------------------------------ */
+  function statPillHtml(label, value) {
+    return (
+      '<div class="ds-stat">' +
+        '<span class="ds-stat__value">' + esc(String(value)) + "</span>" +
+        '<span class="ds-stat__label">' + esc(label) + "</span>" +
+      "</div>"
+    );
+  }
+
+  function dsStats() {
+    let parts = 0, cells = 0, charts = 0;
+    experiments.forEach(function (e) {
+      (e.sections || []).forEach(function (s) {
+        parts++;
+        if (s.code) cells++;
+        if (s.outputImage) charts++;
+      });
+    });
+    return { experiments: experiments.length, parts: parts, cells: cells, charts: charts };
+  }
+
+  function dsIdCardHtml() {
+    const photo = student.photo
+      ? '<div class="idcard__photo-wrap"><img class="idcard__photo" src="' + esc(student.photo) + '" alt="' + esc(student.name) + '"></div>'
+      : '<div class="idcard__photo-wrap"><div class="idcard__photo-ph"><span class="idcard__initials">SK</span></div></div>';
+    return (
+      '<div class="idcard ds-idcard">' +
+        '<div class="idcard__top">' +
+          '<div class="idcard__heading">' +
+            '<span class="ds-idcard__logo">SK</span>' +
+            '<span>Student Record</span>' +
+            '<span class="chip chip--accent ds-idcard__tag">DS</span>' +
+          "</div>" +
+          '<div class="idcard__profile">' +
+            photo +
+            '<div class="idcard__identity">' +
+              '<span class="idcard__uni">Digital Laboratory</span>' +
+              '<span class="idcard__name">' + esc(student.name) + "</span>" +
+              '<span class="idcard__roll">' + esc(student.degree) + " &middot; " + esc(student.branch) + "</span>" +
+              '<span class="idcard__minor">' + esc(student.college) + "</span>" +
+            "</div>" +
+          "</div>" +
+        "</div>" +
+        '<dl class="idcard__fields">' +
+          '<div class="idcard__field"><dt>CGPA</dt><dd>' + esc(student.cgpa) + "</dd></div>" +
+          '<div class="idcard__field"><dt>Graduation</dt><dd>' + esc(student.graduation) + "</dd></div>" +
+          '<div class="idcard__field"><dt>Subject Code</dt><dd>' + esc(labMeta.subjectCode) + "</dd></div>" +
+        "</dl>" +
+        '<div class="idcard__foot"><span>STUDENT RECORD</span><span>' + esc(labMeta.academicYear) + "</span></div>" +
+      "</div>"
+    );
+  }
+
+  function renderDS() {
+    const s = dsStats();
     const recent = experiments.slice(0, 3);
     const recentCards = recent.map(function (experiment) {
       return experimentCardHtml(experiment, "", true);
     }).join("");
 
     return (
-      '<div class="page stack">' +
+      '<div class="page stack" id="dsTop">' +
 
-        '<section class="lab-hero" id="dashboardTop">' +
+        '<section class="lab-hero ds-hero">' +
           '<div class="hero-left card">' +
             '<div class="hero-main">' +
               '<div class="hero-content">' +
-                '<div class="hero-eyebrow">Digital Laboratory Platform</div>' +
-                '<h1 class="hero-title">' + esc(laboratory.name) + "</h1>" +
-                '<p class="hero-subtitle">Explore &bull; Experiment &bull; Build</p>' +
-                '<p class="hero-desc">Learn, create, and experiment with data science through hands-on experiments, live code execution, and guided learning resources.</p>' +
+                '<div class="hero-eyebrow">Data Science</div>' +
+                '<h1 class="hero-title">Data Science Lab.</h1>' +
+                '<p class="hero-desc">Experiments, practicals and saved outputs, from data import and cleaning to analysis and visualization.</p>' +
                 '<div class="hero-actions">' +
                   '<a class="btn btn--primary" href="#/catalogue" data-link>' + ICON.play + " Explore Experiments</a>" +
-                  '<a class="btn btn--ghost" href="#/codelab" data-link>' + ICON.code + " Open Code Run</a>" +
+                  '<a class="btn btn--ghost" href="#/modules" data-link>' + ICON.book + " View Modules</a>" +
+                "</div>" +
+                '<div class="ds-stats">' +
+                  statPillHtml("Experiments", s.experiments) +
+                  statPillHtml("Parts", s.parts) +
+                  statPillHtml("Notebook cells", s.cells) +
+                  statPillHtml("Saved charts", s.charts) +
                 "</div>" +
               "</div>" +
               '<div class="hero-illustration" aria-hidden="true">' +
@@ -2225,22 +2334,15 @@
                 '<div class="particle particle--4"></div>' +
               "</div>" +
             "</div>" +
-            '<div class="feature-labels">' +
-              '<span class="feature-label">Learn Concepts</span>' +
-              '<span class="feature-label">Try Experiments</span>' +
-              '<span class="feature-label">Build Projects</span>' +
-            "</div>" +
           "</div>" +
-          '<div class="hero-right">' +
-            studentCardHtml() +
-          "</div>" +
+          '<div class="hero-right">' + dsIdCardHtml() + "</div>" +
         "</section>" +
 
-        '<section class="home-recent card card--pad" id="recent-experiments" aria-label="Recent experiments">' +
+        '<section class="home-recent card card--pad" aria-label="Recent experiments">' +
           '<div class="exp-head section-title-row">' +
             '<div class="recent-heading">' +
               '<h2 class="exp-head__title"><span class="section-icon">' + ICON.flask + "</span>Recent Experiments</h2>" +
-              '<p class="recent-heading__desc">Explore the latest hands-on data science practicals.</p>' +
+              '<p class="recent-heading__desc">The latest hands-on data science practicals.</p>' +
             "</div>" +
             '<span class="exp-head__spacer"></span>' +
             '<a class="btn btn--sm btn--ghost" href="#/catalogue" data-link>View All Experiments' + ICON.arrowRight + "</a>" +
@@ -2248,29 +2350,97 @@
           '<div class="exp-grid" id="recentGrid">' + (recentCards || emptyStateHtml()) + "</div>" +
         "</section>" +
 
-        '<section class="home-categories" aria-label="Laboratory sections">' +
+        '<section class="home-categories" aria-label="Data Science sections">' +
+          '<a class="home-category card" href="#/catalogue" data-link>' +
+            '<span class="home-category__icon">' + ICON.flask + "</span>" +
+            '<span><strong>Experiments</strong><small>Practicals and outputs.</small></span>' +
+            '<span class="home-category__arrow">' + ICON.arrowRight + "</span>" +
+          "</a>" +
           '<a class="home-category card" href="#/modules" data-link>' +
             '<span class="home-category__icon">' + ICON.book + "</span>" +
             '<span><strong>Modules</strong><small>Learn step by step.</small></span>' +
             '<span class="home-category__arrow">' + ICON.arrowRight + "</span>" +
           "</a>" +
-          '<a class="home-category card" href="#/resources" data-link>' +
-            '<span class="home-category__icon">' + ICON.doc + "</span>" +
-            '<span><strong>Resources</strong><small>Notes &amp; materials.</small></span>' +
-            '<span class="home-category__arrow">' + ICON.arrowRight + "</span>" +
-          "</a>" +
-          '<a class="home-category card" href="#/projects" data-link>' +
-            '<span class="home-category__icon">' + ICON.layers + "</span>" +
-            '<span><strong>Projects</strong><small>Build your ideas.</small></span>' +
-            '<span class="home-category__arrow">' + ICON.arrowRight + "</span>" +
-          "</a>" +
           '<a class="home-category card" href="#/tools" data-link>' +
             '<span class="home-category__icon">' + ICON.wrench + "</span>" +
-            '<span><strong>Tools</strong><small>Useful utilities.</small></span>' +
+            '<span><strong>Tools</strong><small>Libraries and utilities.</small></span>' +
+            '<span class="home-category__arrow">' + ICON.arrowRight + "</span>" +
+          "</a>" +
+          '<a class="home-category card" href="#/resources" data-link>' +
+            '<span class="home-category__icon">' + ICON.doc + "</span>" +
+            '<span><strong>Resources</strong><small>Notes and materials.</small></span>' +
             '<span class="home-category__arrow">' + ICON.arrowRight + "</span>" +
           "</a>" +
         "</section>" +
 
+      "</div>"
+    );
+  }
+
+  /* ---- Cloud Computing page ------------------------------------------------ */
+  function renderCC() {
+    const cc = window.cloudComputing || { modules: [] };
+    const mods = cc.modules || [];
+    const totalPeriods = mods.reduce(function (sum, m) { return sum + (Number(m.periods) || 0); }, 0);
+
+    const modCards = mods.map(function (m) {
+      const num = String(m.number);
+      const padded = num.length < 2 ? "0" + num : num;
+      const topics = (m.topics || []).map(function (t) {
+        return "<p>" + esc(t) + "</p>";
+      }).join("");
+      return (
+        '<article class="cc-module">' +
+          '<div class="cc-module__head">' +
+            '<span class="cc-module__num">' + esc(padded) + "</span>" +
+            '<h3 class="cc-module__title">' + esc(m.title) + "</h3>" +
+            '<span class="cc-module__periods">' + esc(String(m.periods)) + " periods</span>" +
+          "</div>" +
+          '<div class="cc-module__topics">' + topics + "</div>" +
+        "</article>"
+      );
+    }).join("");
+
+    return (
+      '<div class="page stack">' +
+        crumb([{ label: "Home", href: "#/" }, { label: "Subjects" }, { label: "CC" }]) +
+
+        '<section class="cc-hero card card--pad">' +
+          '<p class="eyebrow">Course handout</p>' +
+          '<h1 class="preview-title"><span class="hl">Cloud Computing (CC)</span></h1>' +
+          '<p class="sec-sub">' + esc(cc.description || "Course handout for Cloud Computing.") + "</p>" +
+          '<div class="meta-row" style="margin-top:16px">' +
+            '<span class="chip chip--accent">' + esc(String(mods.length)) + " modules</span>" +
+            '<span class="chip">' + esc(String(totalPeriods)) + " periods</span>" +
+            (cc.subjectCode ? '<span class="chip">' + esc(cc.subjectCode) + "</span>" : "") +
+          "</div>" +
+        "</section>" +
+
+        '<section class="card card--pad cc-cho">' +
+          '<div class="exp-head section-title-row">' +
+            '<h2 class="exp-head__title"><span class="section-icon">' + ICON.book + "</span>Course Handout (CHO)</h2>" +
+          "</div>" +
+          '<div class="cc-modules">' + modCards + "</div>" +
+        "</section>" +
+      "</div>"
+    );
+  }
+
+  /* ---- Simple placeholder pages ------------------------------------------- */
+  function renderPlaceholder(opts) {
+    return (
+      '<div class="page stack">' +
+        crumb([{ label: "Home", href: "#/" }, { label: opts.title }]) +
+        '<section class="card card--pad placeholder-page">' +
+          '<p class="eyebrow">' + esc(opts.eyebrow || "Digital Laboratory") + "</p>" +
+          '<h1 class="preview-title"><span class="hl">' + esc(opts.title) + "</span></h1>" +
+          '<p class="sec-sub">This page is not published yet.</p>' +
+          '<div class="placeholder-card">' +
+            '<span class="chip chip--gold">Soon</span>' +
+            '<p class="muted">' + esc(opts.desc || "Content is being prepared.") + "</p>" +
+            '<a class="btn btn--primary" href="#/" data-link>' + ICON.arrowLeft + " Back home</a>" +
+          "</div>" +
+        "</section>" +
       "</div>"
     );
   }
@@ -3344,9 +3514,45 @@
       case "home":
       case "dashboard":
         view.innerHTML = renderHome();
-        wireHome();
         pageTitle = "Home - " + laboratory.name;
-        scrollToBlock("#dashboardTop");
+        break;
+
+      case "cc":
+        view.innerHTML = renderCC();
+        pageTitle = "Cloud Computing (CC) - " + laboratory.name;
+        break;
+
+      case "ds":
+        view.innerHTML = renderDS();
+        wireHome();
+        pageTitle = "Data Science Lab - " + laboratory.name;
+        break;
+
+      case "hackathon":
+        view.innerHTML = renderPlaceholder({
+          title: "Hackathon",
+          eyebrow: "Student Record",
+          desc: "Hackathons, events and participation will be listed here."
+        });
+        pageTitle = "Hackathon - " + laboratory.name;
+        break;
+
+      case "skills":
+        view.innerHTML = renderPlaceholder({
+          title: "Skills",
+          eyebrow: "Student Record",
+          desc: "Technical skills and learning progress will be listed here."
+        });
+        pageTitle = "Skills - " + laboratory.name;
+        break;
+
+      case "career":
+        view.innerHTML = renderPlaceholder({
+          title: "Career",
+          eyebrow: "Student Record",
+          desc: "Career goals, resume and achievements will be listed here."
+        });
+        pageTitle = "Career - " + laboratory.name;
         break;
 
       /* Top-bar navigation targets. These reuse the main page so the
@@ -3471,30 +3677,39 @@
     });
   }
 
-  /* Highlights whichever top-bar link matches the current route. */
+  /* Records the current page on <html> for page-specific styling without
+     touching data-theme, which now belongs to the light/dark mode and the
+     user-selected colour theme. */
   function applyPageTheme(route) {
     var root = document.documentElement;
     var name = typeof route === "string" ? route : (route && route.name) || "";
-    if (name === "codelab" || name === "compiler") root.setAttribute("data-theme", "code");
-    else if (name === "catalogue" || name === "experiment" || name === "overview" || name === "section") root.setAttribute("data-theme", "experiments");
-    else if (name === "modules" || name === "tools") root.setAttribute("data-theme", "modules");
-    else if (name === "resources") root.setAttribute("data-theme", "resources");
-    else if (name === "projects") root.setAttribute("data-theme", "projects");
-    else if (name === "profile" || name === "student") root.setAttribute("data-theme", "profile");
-    else root.setAttribute("data-theme", "home");
+    var page = "home";
+    if (name === "codelab" || name === "compiler") page = "code";
+    else if (name === "catalogue" || name === "experiment" || name === "overview" || name === "section") page = "experiments";
+    else if (name === "modules" || name === "tools") page = "modules";
+    else if (name === "resources") page = "resources";
+    else if (name === "projects") page = "projects";
+    else if (name === "cc") page = "cc";
+    else if (name === "ds") page = "ds";
+    else if (name === "hackathon") page = "hackathon";
+    else if (name === "skills") page = "skills";
+    else if (name === "career") page = "career";
+    else if (name === "profile" || name === "student") page = "profile";
+    root.setAttribute("data-page", page);
   }
 
 function paintNav() {
     const route = parseRoute();
-    let active = "dashboard";
-    if (route.name === "catalogue") active = "catalogue";
-    else if (route.name === "student") active = "student";
-    else if (route.name === "codelab" || route.name === "compiler") active = "compiler";
-    else if (route.name === "modules") active = "modules";
-    else if (route.name === "tools") active = "tools";
-    else if (route.name === "resources") active = "resources";
+    let active = "home";
+    if (route.name === "cc") active = "cc";
+    else if (route.name === "ds" || route.name === "catalogue" || route.name === "experiment" ||
+             route.name === "overview" || route.name === "section" || route.name === "modules" ||
+             route.name === "tools") active = "subjects";
+    else if (route.name === "hackathon") active = "hackathon";
     else if (route.name === "projects") active = "projects";
-    else if (route.name === "experiment" || route.name === "overview" || route.name === "section") active = "catalogue";
+    else if (route.name === "skills") active = "skills";
+    else if (route.name === "career") active = "career";
+    else if (route.name === "codelab" || route.name === "compiler") active = "";
     $$(".topnav__link").forEach(function (link) {
       const on = link.getAttribute("data-nav") === active;
       link.classList.toggle("is-active", on);
@@ -3606,6 +3821,167 @@ function paintNav() {
   }
 
   /* ---------------------------------------------------------------------
+     7b. COLOUR THEMES + THEME SELECTOR PANEL
+     --------------------------------------------------------------------- */
+  const COLOR_KEY = "dsl-color-theme";
+  const COLOR_THEMES = [
+    { id: "default", name: "Default", note: "Orange + Black" },
+    { id: "ocean",   name: "Ocean",   note: "Blue + Navy" },
+    { id: "aurora",  name: "Aurora",  note: "Purple + Violet" },
+    { id: "forest",  name: "Forest",  note: "Green + Dark" },
+    { id: "sunset",  name: "Sunset",  note: "Gold + Dark Brown" },
+    { id: "rose",    name: "Rose",    note: "Pink + Dark" }
+  ];
+  const THEME_SWATCH = {
+    default: ["#ff8a3d", "#ff5e3a", "#ffb35c", "#0b0a09"],
+    ocean:   ["#38bdf8", "#2563eb", "#22d3ee", "#0a1024"],
+    aurora:  ["#a855f7", "#8b5cf6", "#c084fc", "#120a24"],
+    forest:  ["#22c55e", "#16a34a", "#4ade80", "#07150c"],
+    sunset:  ["#f59e0b", "#d97706", "#fbbf24", "#1a1206"],
+    rose:    ["#f472b6", "#ec4899", "#fb7185", "#1e0a14"]
+  };
+
+  function currentColorTheme() {
+    return document.documentElement.getAttribute("data-color-theme") || "default";
+  }
+
+  function applyColorTheme(id, persist) {
+    if (!COLOR_THEMES.some(function (t) { return t.id === id; })) id = "default";
+    document.documentElement.setAttribute("data-color-theme", id);
+    if (persist !== false) {
+      try { localStorage.setItem(COLOR_KEY, id); } catch (e) { /* ignore */ }
+    }
+    paintThemeSelection();
+  }
+
+  function initColorTheme() {
+    var saved = null;
+    try { saved = localStorage.getItem(COLOR_KEY); } catch (e) { /* ignore */ }
+    if (!saved || !COLOR_THEMES.some(function (t) { return t.id === saved; })) saved = "default";
+    document.documentElement.setAttribute("data-color-theme", saved);
+  }
+
+  function themeCardHtml(t) {
+    var sw = THEME_SWATCH[t.id] || THEME_SWATCH.default;
+    return (
+      '<button class="theme-card" type="button" data-theme-id="' + t.id + '" role="option" aria-selected="false">' +
+        '<span class="theme-card__preview" aria-hidden="true">' +
+          '<span class="theme-card__bg" style="background:' + sw[3] + '"></span>' +
+          '<span class="theme-card__dot" style="background:' + sw[0] + '"></span>' +
+          '<span class="theme-card__dot" style="background:' + sw[1] + '"></span>' +
+          '<span class="theme-card__dot" style="background:' + sw[2] + '"></span>' +
+        "</span>" +
+        '<span class="theme-card__body">' +
+          '<span class="theme-card__name">' + esc(t.name) + "</span>" +
+          '<span class="theme-card__note">' + esc(t.note) + "</span>" +
+        "</span>" +
+        '<span class="theme-card__check" aria-hidden="true">' + ICON.check + "</span>" +
+      "</button>"
+    );
+  }
+
+  let themePanel = null;
+
+  function ensureThemePanel() {
+    if (themePanel) return themePanel;
+    var wrap = document.createElement("div");
+    wrap.className = "theme-panel";
+    wrap.id = "themePanel";
+    wrap.hidden = true;
+    wrap.innerHTML =
+      '<div class="theme-panel__backdrop" data-theme-close></div>' +
+      '<div class="theme-panel__dialog" role="dialog" aria-modal="true" aria-labelledby="themePanelTitle">' +
+        '<div class="theme-panel__head">' +
+          "<div>" +
+            '<h3 class="theme-panel__title" id="themePanelTitle">Theme</h3>' +
+            '<p class="theme-panel__sub">Choose a colour theme. The layout stays the same.</p>' +
+          "</div>" +
+          '<button class="cm__x" type="button" aria-label="Close" data-theme-close>' + ICON.close + "</button>" +
+        "</div>" +
+        '<div class="theme-panel__grid" role="listbox" aria-label="Colour themes">' +
+          COLOR_THEMES.map(themeCardHtml).join("") +
+        "</div>" +
+        '<div class="theme-panel__foot">' +
+          '<button class="btn btn--sm" type="button" data-theme-close>Close</button>' +
+          '<button class="btn btn--sm btn--primary" type="button" id="themeApplyBtn">Apply Theme</button>' +
+        "</div>" +
+      "</div>";
+    document.body.appendChild(wrap);
+    themePanel = wrap;
+
+    wrap.addEventListener("click", function (event) {
+      var pick = event.target.closest("[data-theme-id]");
+      if (pick) { applyColorTheme(pick.getAttribute("data-theme-id"), true); return; }
+      if (event.target.closest("[data-theme-close]")) closeThemePanel();
+    });
+    var applyBtn = $("#themeApplyBtn", wrap);
+    if (applyBtn) applyBtn.addEventListener("click", function () { closeThemePanel(); });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && themePanel && !themePanel.hidden) closeThemePanel();
+    });
+    return wrap;
+  }
+
+  function paintThemeSelection() {
+    if (!themePanel) return;
+    var current = currentColorTheme();
+    $$("[data-theme-id]", themePanel).forEach(function (btn) {
+      var on = btn.getAttribute("data-theme-id") === current;
+      btn.classList.toggle("is-selected", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+    });
+  }
+
+  function openThemePanel() {
+    ensureThemePanel();
+    paintThemeSelection();
+    themePanel.hidden = false;
+    document.body.classList.add("cm-open");
+  }
+
+  function closeThemePanel() {
+    if (!themePanel || themePanel.hidden) return;
+    themePanel.hidden = true;
+    document.body.classList.remove("cm-open");
+    var btn = $("#themePanelBtn");
+    if (btn) btn.focus();
+  }
+
+  function wireThemePanel() {
+    var btn = $("#themePanelBtn");
+    if (btn) btn.addEventListener("click", openThemePanel);
+  }
+
+  /* ---- Subjects dropdown (click to open, outside click / Escape closes) --- */
+  function wireNavDropdown() {
+    var drop = $("[data-drop]");
+    if (!drop) return;
+    var btn = $(".topnav__drop-btn", drop);
+    if (!btn) return;
+    function close() {
+      drop.classList.remove("is-open");
+      btn.setAttribute("aria-expanded", "false");
+    }
+    function open() {
+      drop.classList.add("is-open");
+      btn.setAttribute("aria-expanded", "true");
+    }
+    btn.addEventListener("click", function (event) {
+      event.stopPropagation();
+      if (drop.classList.contains("is-open")) close(); else open();
+    });
+    $$(".topnav__menu a", drop).forEach(function (a) {
+      a.addEventListener("click", function () { close(); });
+    });
+    document.addEventListener("click", function (event) {
+      if (!drop.contains(event.target)) close();
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") close();
+    });
+  }
+
+  /* ---------------------------------------------------------------------
      8. BOOT
      --------------------------------------------------------------------- */
   document.addEventListener("click", function (event) {
@@ -3640,7 +4016,10 @@ function paintNav() {
   restoreStudentCard();
   rebuildExperiments();
   paintBranding();
+  initColorTheme();
   initTheme();
+  wireThemePanel();
+  wireNavDropdown();
   render();
   syncTopbarHeight();
 })();
