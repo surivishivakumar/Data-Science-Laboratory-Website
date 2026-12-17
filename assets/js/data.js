@@ -1036,7 +1036,1391 @@ var cloudComputing = {
   ]
 };
 
-/* Make the arrays available to the app, both in the browser and in Node tests. */
+/* -------------------------------------------------------------------------
+   9. LEARNING PLATFORM DATA
+   -------------------------------------------------------------------------
+   Official syllabus content is kept separate from additional learning
+   resources. Module names, topic lists and period counts match the existing
+   cloudComputing and modules arrays exactly - no new syllabus claims are
+   invented here.
+
+   Topics with detailed explanations, FAQs, practice questions, skills,
+   learning paths, careers, projects and interview content follow below.
+   ------------------------------------------------------------------------- */
+
+/* ---- DS topics derived from existing DS modules (official syllabus) ---- */
+var dsModules = [
+  {
+    number: 1,
+    title: "Types of Data Analysis",
+    periods: null,
+    description: "Building a DataFrame from a Python dictionary, inspecting it with head() and shape, then persisting it three ways - CSV, JSON and Excel - and reading each format back.",
+    topics: [
+      { id: "ds-m1-t1", title: "Data Analysis Fundamentals", type: "official" },
+      { id: "ds-m1-t2", title: "Pandas DataFrame Basics", type: "official" },
+      { id: "ds-m1-t3", title: "CSV, JSON and Excel Persistence", type: "official" }
+    ]
+  },
+  {
+    number: 2,
+    title: "Extracting Meaning from Data",
+    periods: null,
+    description: "Calling a REST API with requests and parsing JSON into a DataFrame, and creating, querying and updating a SQLite database from Python.",
+    topics: [
+      { id: "ds-m2-t1", title: "REST APIs and JSON", type: "official" },
+      { id: "ds-m2-t2", title: "SQLite Database Basics", type: "official" }
+    ]
+  },
+  {
+    number: 3,
+    title: "Feature Selection and Decision Tree Foundations",
+    periods: null,
+    description: "Cleaning data - missing values, categorical encoding, outlier detection with 1.5 x IQR rule, and text extraction with regular expressions.",
+    topics: [
+      { id: "ds-m3-t1", title: "Data Cleaning and Missing Values", type: "official" },
+      { id: "ds-m3-t2", title: "Categorical Encoding", type: "official" },
+      { id: "ds-m3-t3", title: "Outlier Detection (IQR)", type: "official" },
+      { id: "ds-m3-t4", title: "Regular Expressions", type: "official" }
+    ]
+  },
+  {
+    number: 4,
+    title: "Ensemble Learning",
+    periods: null,
+    description: "Hierarchical MultiIndex lookups, stack() and unstack() reshaping, and merging datasets with pd.merge() and combine_first().",
+    topics: [
+      { id: "ds-m4-t1", title: "MultiIndex and Hierarchical Indexing", type: "official" },
+      { id: "ds-m4-t2", title: "Reshaping: Stack and Unstack", type: "official" },
+      { id: "ds-m4-t3", title: "Merging and Combining DataFrames", type: "official" }
+    ]
+  },
+  {
+    number: 5,
+    title: "Dimensionality Reduction",
+    periods: null,
+    description: "Plotting workflow - line, scatter, histogram, KDE, box, pair plots, subplots and PNG export over Iris and custom datasets.",
+    topics: [
+      { id: "ds-m5-t1", title: "Data Visualization Fundamentals", type: "official" },
+      { id: "ds-m5-t2", title: "Matplotlib and Seaborn Plots", type: "official" },
+      { id: "ds-m5-t3", title: "Subplots and Figure Export", type: "official" }
+    ]
+  }
+];
+
+/* Additional DS learning resources mapped to existing experiments (not official syllabus) */
+var dsResources = {
+  "ds-m1-t1": {
+    subject: "ds",
+    moduleNumber: 1,
+    moduleTitle: "Types of Data Analysis",
+    explanation: {
+      definition: "Data analysis is the process of inspecting, cleaning, transforming and modelling data to discover useful information and support decision-making.",
+      whyNeeded: "Raw data is rarely ready to use. Analysis turns numbers and text into insights that guide decisions.",
+      howItWorks: "Collect data, clean it, explore it with summary statistics, visualise patterns, and draw conclusions.",
+      realWorldExample: "A retail store analyses daily sales to decide which products to restock.",
+      technicalExample: "Using pandas to load a CSV and compute mean, median and standard deviation of a column.",
+      advantages: ["Evidence-based decisions", "Reveals hidden patterns", "Repeatable process"],
+      limitations: ["Quality depends on input data", "Can be misinterpreted without context"],
+      keyTerms: ["Dataset", "DataFrame", "Column", "Row", "Missing value", "Outlier"],
+      examDefinition: "Data analysis is the process of inspecting, cleansing, transforming and modelling data to discover useful information, inform conclusions and support decision-making.",
+      faqs: [
+        { q: "What is data analysis?", a: "Data analysis is the process of inspecting, cleaning, transforming and modelling data to discover useful information and support decision-making." },
+        { q: "Why is data cleaning important?", a: "Dirty data leads to wrong conclusions. Cleaning removes errors, fills missing values and fixes formats before analysis." }
+      ],
+      practice: {
+        twoMark: [{ q: "Define data analysis.", a: "Data analysis is the process of inspecting, cleansing, transforming and modelling data to discover useful information and support decision-making." }],
+        fourMark: [{ q: "List the steps of data analysis.", a: "1) Collect data, 2) Clean data, 3) Explore data, 4) Visualise patterns, 5) Draw conclusions and report findings." }],
+        eightMark: [{ q: "Explain the complete data analysis process with an example.", a: "Data analysis follows these steps: (1) Define the question - what decision needs data support? (2) Collect data from relevant sources such as databases, APIs or files. (3) Clean the data - handle missing values, remove duplicates, fix formats. (4) Explore the data with summary statistics and visualisations to find patterns. (5) Analyse using appropriate methods - comparisons, correlations, or models. (6) Interpret results and communicate findings through charts and reports. Example: a retailer analyses daily sales - collects transaction data, cleans missing entries, finds that weekend sales are 30% higher, and recommends extra staffing on weekends." }],
+        mcq: [{ q: "Which of the following is a goal of data analysis?", options: ["Delete data", "Discover useful information", "Ignore outliers", "Store files only"], answer: "Discover useful information", explanation: "Data analysis aims to turn raw data into useful information for decisions." }]
+      },
+      relatedSkills: ["python", "pandas"],
+      relatedTopics: ["ds-m1-t2", "ds-m1-t3"]
+    }
+  },
+  "ds-m1-t2": {
+    subject: "ds",
+    moduleNumber: 1,
+    moduleTitle: "Types of Data Analysis",
+    explanation: {
+      definition: "A pandas DataFrame is a two-dimensional, size-mutable, potentially heterogeneous tabular data structure with labelled axes (rows and columns).",
+      whyNeeded: "DataFrames let you store and manipulate structured data with column names and row labels, just like a spreadsheet or SQL table.",
+      howItWorks: "Create a DataFrame from a dictionary, list or file. Each column is a Series; each row has an index label. Use head(), shape, info() and describe() to inspect it.",
+      realWorldExample: "A student marks table with columns Name, Roll Number, Department and Marks stored as a DataFrame.",
+      technicalExample: "df = pd.DataFrame({\"Name\":[\"shiva\",\"jai\"], \"Marks\":[85,90]}); print(df.head())",
+      advantages: ["Easy column access", "Built-in statistics", "Handles missing data"],
+      limitations: ["Memory use grows with data size", "Not ideal for very large datasets"],
+      keyTerms: ["DataFrame", "Series", "Index", "Column", "head()", "shape"],
+      examDefinition: "A pandas DataFrame is a two-dimensional labelled data structure with columns of potentially different types, used for data manipulation and analysis.",
+      faqs: [
+        { q: "What is a DataFrame?", a: "A two-dimensional labelled data structure with columns of potentially different types." },
+        { q: "How do you inspect a DataFrame?", a: "Use head() for first rows, shape for dimensions, info() for data types and describe() for statistics." }
+      ],
+      practice: {
+        twoMark: [{ q: "What is a DataFrame in pandas?", a: "A two-dimensional labelled data structure with columns of potentially different types." }],
+        fourMark: [{ q: "How do you create and inspect a DataFrame?", a: "Create with pd.DataFrame(dict). Inspect with head(), shape, info() and describe()." }],
+        eightMark: [{ q: "Explain pandas DataFrames with a complete code example and expected output.", a: "A pandas DataFrame is a two-dimensional labelled data structure. Create one from a dictionary:\n\nimport pandas as pd\ndata = {\"Name\":[\"shiva\",\"jai\",\"harsha\"], \"Marks\":[85,90,78]}\ndf = pd.DataFrame(data)\nprint(df)\nprint(df.shape)\nprint(df.describe())\n\nExpected output:\n     Name  Marks\n0   shiva     85\n1     jai     90\n2  harsha     78\n(3, 2)\n       Marks\ncount   3.0\nmean   84.33\nstd     6.03\nmin    78.00\n25%    81.50\n50%    85.00\n75%    87.50\nmax    90.00\n\nThis shows the table, its dimensions (3 rows, 2 columns), and summary statistics (count, mean, std, min, quartiles, max)." }],
+        mcq: [{ q: "Which function shows the first 5 rows of a DataFrame?", options: ["head()", "tail()", "info()", "describe()"], answer: "head()", explanation: "head() displays the first n rows (default 5)." }]
+      },
+      relatedSkills: ["pandas", "python"],
+      relatedTopics: ["ds-m1-t1", "ds-m1-t3"]
+    }
+  },
+  "ds-m1-t3": {
+    subject: "ds",
+    moduleNumber: 1,
+    moduleTitle: "Types of Data Analysis",
+    explanation: {
+      definition: "Persistence is saving a DataFrame to disk in a file format and reading it back later without losing structure.",
+      whyNeeded: "Analysis results must be saved so they can be reused, shared or loaded in another session.",
+      howItWorks: "Use to_csv(), to_json() and to_excel() to write files; use read_csv(), read_json() and read_excel() to read them back.",
+      realWorldExample: "Saving cleaned student data to CSV so another analyst can load it without re-running the cleaning code.",
+      technicalExample: "df.to_csv(\"output.csv\", index=False); df2 = pd.read_csv(\"output.csv\")",
+      advantages: ["Data survives program restarts", "Shareable across tools", "Multiple format support"],
+      limitations: ["File I/O is slower than in-memory", "Large files need chunking"],
+      keyTerms: ["to_csv()", "read_csv()", "to_json()", "read_json()", "to_excel()", "read_excel()", "index=False"],
+      examDefinition: "Persistence is the process of saving a DataFrame to a file (CSV, JSON or Excel) and reading it back into memory later.",
+      faqs: [
+        { q: "Which pandas function saves a DataFrame to CSV?", a: "to_csv() saves a DataFrame to a CSV file." },
+        { q: "What does index=False do in to_csv()?", a: "It prevents pandas from writing row numbers as an extra column in the file." }
+      ],
+      practice: {
+        twoMark: [{ q: "Write the syntax to save a DataFrame to CSV.", a: "df.to_csv(\"filename.csv\", index=False)" }],
+        fourMark: [{ q: "Compare CSV, JSON and Excel for saving DataFrames.", a: "CSV is simple and widely supported. JSON is good for web APIs. Excel preserves formatting and multiple sheets but needs an engine." }],
+        eightMark: [{ q: "Explain how to persist a pandas DataFrame to CSV, JSON and Excel with code examples.", a: "Saving a DataFrame to disk:\n\nimport pandas as pd\ndf = pd.DataFrame({\"Name\":[\"shiva\",\"jai\"], \"Marks\":[85,90]})\n\n# CSV\ndf.to_csv(\"data.csv\", index=False)\ndf2 = pd.read_csv(\"data.csv\")\n\n# JSON\ndf.to_json(\"data.json\", orient=\"records\", indent=4)\ndf3 = pd.read_json(\"data.json\")\n\n# Excel\ndf.to_excel(\"data.xlsx\", sheet_name=\"Sheet1\", index=False)\ndf4 = pd.read_excel(\"data.xlsx\", sheet_name=\"Sheet1\")\n\nUse CSV for simple tabular exchange, JSON for web APIs, and Excel when you need formatting or multiple sheets. Always use index=False to avoid writing row numbers as an extra column." }],
+        mcq: [{ q: "Which function reads an Excel file into a DataFrame?", options: ["read_csv()", "read_excel()", "read_json()", "read_sql()"], answer: "read_excel()", explanation: "read_excel() loads an .xlsx workbook into a DataFrame." }]
+      },
+      relatedSkills: ["pandas"],
+      relatedTopics: ["ds-m1-t2"]
+    }
+  },
+  "ds-m2-t1": {
+    subject: "ds",
+    moduleNumber: 2,
+    moduleTitle: "Extracting Meaning from Data",
+    explanation: {
+      definition: "A REST API is a web service that returns data (often JSON) over HTTP using standard methods like GET and POST.",
+      whyNeeded: "Live data from websites, servers and applications must be fetched programmatically for analysis.",
+      howItWorks: "Send an HTTP request to a URL, receive a JSON response, parse it with response.json() and load it into a DataFrame.",
+      realWorldExample: "Fetching the latest stock prices from a finance API to analyse trends.",
+      technicalExample: "import requests; r = requests.get(url); df = pd.DataFrame(r.json())",
+      advantages: ["Real-time data", "No manual copying", "Automatable"],
+      limitations: ["Needs internet", "Rate limits may apply", "APIs can change"],
+      keyTerms: ["REST", "API", "HTTP", "GET", "JSON", "endpoint", "status code"],
+      examDefinition: "A REST API is an HTTP-based web service that exposes data, typically in JSON format, which clients can request using standard methods such as GET.",
+      faqs: [
+        { q: "What does response.status_code tell you?", a: "It shows whether the request succeeded (200) or failed (404, 500, etc.)." },
+        { q: "How do you parse a JSON API response?", a: "Call response.json() on the Response object to convert JSON text into Python lists or dictionaries." }
+      ],
+      practice: {
+        twoMark: [{ q: "What is a REST API?", a: "An HTTP-based web service that returns data, typically in JSON, using methods like GET and POST." }],
+        fourMark: [{ q: "How do you fetch API data into pandas?", a: "Use requests.get(url), check status_code, parse with .json(), then pass to pd.DataFrame()." }],
+        eightMark: [{ q: "Explain how to fetch data from a REST API and load it into a pandas DataFrame, with code and expected output.", a: "Steps: (1) Import requests. (2) Send GET request to the API endpoint. (3) Check the status code (200 = success). (4) Parse the JSON response with response.json(). (5) Load into a DataFrame with pd.DataFrame().\n\nimport requests\nimport pandas as pd\n\nresponse = requests.get(\"https://api.example.com/data\")\nif response.status_code == 200:\n    data = response.json()\n    df = pd.DataFrame(data)\n    print(df.head())\nelse:\n    print(\"Request failed:\", response.status_code)\n\nExpected output: a DataFrame with the API data printed, or an error status code if the request failed." }],
+        mcq: [{ q: "Which HTTP status code means success?", options: ["200", "404", "500", "403"], answer: "200", explanation: "200 OK means the request succeeded." }]
+      },
+      relatedSkills: ["python", "sql"],
+      relatedTopics: ["ds-m2-t2"]
+    }
+  },
+  "ds-m2-t2": {
+    subject: "ds",
+    moduleNumber: 2,
+    moduleTitle: "Extracting Meaning from Data",
+    explanation: {
+      definition: "SQLite is a lightweight, file-based relational database that requires no separate server process.",
+      whyNeeded: "Structured data often needs to be stored, queried and updated reliably, and SQLite works entirely inside Python.",
+      howItWorks: "Connect with sqlite3.connect(), create a cursor, run SQL with CREATE/INSERT/SELECT/UPDATE/DELETE, then commit changes.",
+      realWorldExample: "Storing student records in Engineer.db and querying them back into a pandas DataFrame.",
+      technicalExample: "conn = sqlite3.connect(\"Engineer.db\"); curr.execute(\"SELECT * FROM Engineers\"); rows = curr.fetchall()",
+      advantages: ["Serverless", "Single file", "Standard SQL"],
+      limitations: ["Not for high-concurrency writes", "Limited user management"],
+      keyTerms: ["sqlite3.connect()", "cursor", "execute()", "commit()", "fetchall()", "CREATE TABLE", "SELECT"],
+      examDefinition: "SQLite is a serverless, file-based relational database engine that lets Python programs store and query structured data using SQL.",
+      faqs: [
+        { q: "Why is conn.commit() required?", a: "It saves the changes made by INSERT, UPDATE or DELETE to the database file." },
+        { q: "What does curr.fetchall() return?", a: "A list of tuples, one tuple per row returned by the SELECT query." }
+      ],
+      practice: {
+        twoMark: [{ q: "Which Python module is used for SQLite?", a: "sqlite3" }],
+        fourMark: [{ q: "List the steps to query a SQLite database from Python.", a: "1) Connect, 2) Create cursor, 3) Execute SQL, 4) Fetch results, 5) Commit if changes were made." }],
+        eightMark: [{ q: "Explain how to query a SQLite database from Python with code and expected output.", a: "Steps: (1) Connect with sqlite3.connect(). (2) Create a cursor with conn.cursor(). (3) Execute SQL with curr.execute(). (4) Fetch results with curr.fetchall(). (5) Commit changes with conn.commit(). Close the connection.\n\nimport sqlite3\nconn = sqlite3.connect(\"Engineer.db\")\ncurr = conn.cursor()\ncurr.execute(\"SELECT name, marks FROM students WHERE marks > 80\")\nrows = curr.fetchall()\nfor row in rows:\n    print(row)\nconn.close()\n\nExpected output: one line per matching student, e.g. ('shiva', 85) ('jai', 90). Each row is a tuple of the selected columns." }],
+        mcq: [{ q: "Which method retrieves all rows from a query?", options: ["fetchone()", "fetchall()", "fetchmany()", "getall()"], answer: "fetchall()", explanation: "fetchall() returns every row as a list of tuples." }]
+      },
+      relatedSkills: ["sql", "python"],
+      relatedTopics: ["ds-m2-t1"]
+    }
+  },
+  "ds-m3-t1": {
+    subject: "ds",
+    moduleNumber: 3,
+    moduleTitle: "Feature Selection and Decision Tree Foundations",
+    explanation: {
+      definition: "Missing values are empty or NaN entries in a dataset that must be handled before analysis.",
+      whyNeeded: "Missing data can break calculations, bias results and cause models to fail.",
+      howItWorks: "Detect with isna(), remove with dropna(), or fill with fillna() using a constant, mean or median.",
+      realWorldExample: "A survey form where some respondents skipped the age question; those rows must be handled before computing average age.",
+      technicalExample: "df.isna().sum(); df.dropna(); df.fillna(0)",
+      advantages: ["Cleaner data", "Reliable statistics", "Model-ready"],
+      limitations: ["dropna() can lose useful rows", "fillna() can invent data"],
+      keyTerms: ["NaN", "isna()", "notna()", "dropna()", "fillna()", "null"],
+      examDefinition: "Missing values are absent or not-a-number (NaN) entries in a dataset, detected with isna() and handled with dropna() or fillna().",
+      faqs: [
+        { q: "What is NaN in pandas?", a: "NaN means Not a Number and represents missing or undefined numeric data." },
+        { q: "When should you use dropna() vs fillna()?", a: "Use dropna() when missing rows are few and not important; use fillna() when you want to keep all rows and replace gaps with a sensible value." }
+      ],
+      practice: {
+        twoMark: [{ q: "How do you count missing values in a DataFrame?", a: "df.isna().sum() returns the count of missing values per column." }],
+        fourMark: [{ q: "Explain dropna() and fillna().", a: "dropna() removes rows or columns containing missing values. fillna(value) replaces missing values with the specified value." }],
+        eightMark: [{ q: "Explain missing value handling in pandas with code examples for detection, removal and imputation.", a: "Detect missing values: df.isna() returns True/False for each cell; df.isna().sum() counts missing per column.\n\nRemove missing values:\n- df.dropna() drops any row with a missing value.\n- df.dropna(axis=1) drops columns with missing values.\n- df.dropna(thresh=2) keeps rows with at least 2 non-missing values.\n\nFill missing values:\n- df.fillna(0) replaces all missing with 0.\n- df[\"Age\"].fillna(df[\"Age\"].median()) fills with median.\n- df.fillna({\"Age\": 0, \"City\": \"Unknown\"}) fills different columns differently.\n\nExample output of df.isna().sum():\nName      0\nAge       2\nCity      1\ndtype: int64\nThis shows Age has 2 missing values and City has 1." }],
+        mcq: [{ q: "Which method removes rows with missing values?", options: ["fillna()", "dropna()", "isna()", "notna()"], answer: "dropna()", explanation: "dropna() drops rows/columns that contain missing values." }]
+      },
+      relatedSkills: ["pandas", "data-cleaning"],
+      relatedTopics: ["ds-m3-t2", "ds-m3-t3"]
+    }
+  },
+  "ds-m3-t2": {
+    subject: "ds",
+    moduleNumber: 3,
+    moduleTitle: "Feature Selection and Decision Tree Foundations",
+    explanation: {
+      definition: "Categorical encoding converts text categories (male/female, CSE/ECE) into numbers so machine-learning models can use them.",
+      whyNeeded: "Most models only accept numeric input, so text labels must be mapped to numbers.",
+      howItWorks: "Use map() or replace() with a dictionary to convert each text value to a number.",
+      realWorldExample: "Converting a Gender column with male/female to 1/0 for a model.",
+      technicalExample: "df[\"Gender\"] = df[\"Gender\"].map({\"male\": 1, \"female\": 0})",
+      advantages: ["Model-ready data", "Simple to apply", "Reversible"],
+      limitations: ["map() returns NaN for unseen values", "Encoded numbers are labels, not rankings"],
+      keyTerms: ["map()", "replace()", "encoding", "categorical", "label"],
+      examDefinition: "Categorical encoding converts text categories into numeric values using map() or replace() so they can be used by machine-learning models.",
+      faqs: [
+        { q: "What is the difference between map() and replace()?", a: "Both convert values using a dict, but map() returns NaN for values not in the dict, while replace() leaves them unchanged." },
+        { q: "Is 0/1 encoding a ranking?", a: "No. It is a label encoding; 0 and 1 do not imply magnitude." }
+      ],
+      practice: {
+        twoMark: [{ q: "Write code to encode male=1, female=0.", a: "df[\"Gender\"] = df[\"Gender\"].map({\"male\": 1, \"female\": 0})" }],
+        fourMark: [{ q: "Why must text be encoded before modelling?", a: "Machine-learning models operate on numbers, so text categories must be converted to numeric codes." }],
+        eightMark: [{ q: "Explain categorical encoding in pandas with map() and replace(), including code examples and differences.", a: "Categorical encoding converts text labels into numbers so models can use them.\n\nUsing map():\ndf[\"Gender\"] = df[\"Gender\"].map({\"male\": 1, \"female\": 0})\n- map() uses a dictionary to convert each value.\n- Values not in the dictionary become NaN.\n\nUsing replace():\ndf[\"Department\"] = df[\"Department\"].replace({\"CSE\": 1, \"ECE\": 2, \"IT\": 3})\n- replace() also uses a dictionary.\n- Values not in the dictionary are left unchanged (not NaN).\n\nExample:\nBefore: Gender = [\"male\", \"female\", \"male\"]\nAfter:  Gender = [1, 0, 1]\n\nKey difference: map() returns NaN for unseen values; replace() leaves them unchanged." }],
+        mcq: [{ q: "Which method silently returns NaN for values not in the dictionary?", options: ["replace()", "map()", "fillna()", "dropna()"], answer: "map()", explanation: "map() returns NaN for any value not present in the mapping dictionary." }]
+      },
+      relatedSkills: ["pandas", "data-cleaning"],
+      relatedTopics: ["ds-m3-t1", "ds-m3-t4"]
+    }
+  },
+  "ds-m3-t3": {
+    subject: "ds",
+    moduleNumber: 3,
+    moduleTitle: "Feature Selection and Decision Tree Foundations",
+    explanation: {
+      definition: "An outlier is a data point that differs significantly from other observations, often detected using the interquartile range (IQR).",
+      whyNeeded: "Outliers can skew averages, distort models and hide real patterns.",
+      howItWorks: "Compute Q1 (25th percentile) and Q3 (75th percentile), IQR = Q3 - Q1. Points below Q1 - 1.5*IQR or above Q3 + 1.5*IQR are outliers.",
+      realWorldExample: "A class where most students score 60-90 but one scores 200 - that score is an outlier.",
+      technicalExample: "Q1 = df[\"Marks\"].quantile(0.25); Q3 = df[\"Marks\"].quantile(0.75); IQR = Q3 - Q1",
+      advantages: ["Finds unusual values", "Protects models from skew", "Objective rule"],
+      limitations: ["1.5*IQR is a convention, not a law", "Some outliers are valid data"],
+      keyTerms: ["outlier", "IQR", "Q1", "Q3", "quantile()", "1.5*IQR rule"],
+      examDefinition: "Outliers are values beyond Q1 - 1.5*IQR or Q3 + 1.5*IQR, where Q1 and Q3 are the 25th and 75th percentiles.",
+      faqs: [
+        { q: "What is IQR?", a: "IQR (interquartile range) = Q3 - Q1, the spread of the middle 50% of data." },
+        { q: "Which values are outliers by the 1.5*IQR rule?", a: "Values below Q1 - 1.5*IQR or above Q3 + 1.5*IQR." }
+      ],
+      practice: {
+        twoMark: [{ q: "Write the IQR formula.", a: "IQR = Q3 - Q1" }],
+        fourMark: [{ q: "How do you find outliers using IQR?", a: "Compute Q1 and Q3, then IQR = Q3 - Q1. Values below Q1 - 1.5*IQR or above Q3 + 1.5*IQR are outliers." }],
+        eightMark: [{ q: "Explain outlier detection using the 1.5 * IQR rule with code and a worked example.", a: "The IQR rule identifies outliers as values far from the middle 50% of data.\n\nSteps:\n1. Sort the data.\n2. Find Q1 (25th percentile) and Q3 (75th percentile).\n3. Compute IQR = Q3 - Q1.\n4. Lower bound = Q1 - 1.5 * IQR; Upper bound = Q3 + 1.5 * IQR.\n5. Values outside these bounds are outliers.\n\nimport pandas as pd\ndf = pd.DataFrame({\"Marks\":[55,60,65,70,75,80,85,90,95,200]})\nQ1 = df[\"Marks\"].quantile(0.25)   # 65\nQ3 = df[\"Marks\"].quantile(0.75)   # 90\nIQR = Q3 - Q1                     # 25\nlower = Q1 - 1.5*IQR              # 27.5\nupper = Q3 + 1.5*IQR              # 127.5\noutliers = df[(df[\"Marks\"] < lower) | (df[\"Marks\"] > upper)]\nprint(outliers)\n\nExpected output: the row with Marks = 200 is flagged as an outlier because 200 > 127.5." }],
+        mcq: [{ q: "What does Q1 represent?", options: ["25th percentile", "50th percentile", "75th percentile", "100th percentile"], answer: "25th percentile", explanation: "Q1 is the first quartile, the 25th percentile." }]
+      },
+      relatedSkills: ["statistics", "data-cleaning"],
+      relatedTopics: ["ds-m3-t1", "ds-m3-t2"]
+    }
+  },
+  "ds-m3-t4": {
+    subject: "ds",
+    moduleNumber: 3,
+    moduleTitle: "Feature Selection and Decision Tree Foundations",
+    explanation: {
+      definition: "Regular expressions (regex) are patterns used to match, search and extract text from strings.",
+      whyNeeded: "Free-form text such as emails, phone numbers and roll numbers must be extracted or validated programmatically.",
+      howItWorks: "Use re.findall() for all matches, re.search() for the first match, re.sub() to replace, and re.split() to divide text.",
+      realWorldExample: "Extracting all email addresses from a block of customer feedback.",
+      technicalExample: "import re; re.findall(r\"\\d{10}\", \"My number is 8919952311\")",
+      advantages: ["Powerful text matching", "Concise", "Standard across languages"],
+      limitations: ["Hard to read for complex patterns", "Easy to make mistakes"],
+      keyTerms: ["re.findall()", "re.search()", "re.sub()", "re.split()", "pattern", "raw string"],
+      examDefinition: "Regular expressions are character patterns used to search, match, extract and replace text using functions such as re.findall(), re.search() and re.sub().",
+      faqs: [
+        { q: "What does re.findall() return?", a: "A list of all non-overlapping matches of the pattern in the string." },
+        { q: "What is a raw string in regex?", a: "An r\"...\" string keeps backslashes literal so \\d is not treated as an escape sequence." }
+      ],
+      practice: {
+        twoMark: [{ q: "Which function finds all phone numbers in text?", a: "re.findall(r\"\\d{10}\", text)" }],
+        fourMark: [{ q: "Compare re.search() and re.findall().", a: "re.search() returns the first match as an object; re.findall() returns all matches as a list." }],
+        eightMark: [{ q: "Explain regular expressions in Python with re.findall(), re.search(), re.sub() and re.split(), including code examples.", a: "Regular expressions are patterns for matching text.\n\nimport re\ntext = \"Contact: 8919952311 or email me@test.com\"\n\n# Find all matches\nphones = re.findall(r\"\\d{10}\", text)   # ['8919952311']\n\n# First match only\nm = re.search(r\"\\d{10}\", text)\nprint(m.group() if m else None)         # 8919952311\n\n# Replace\nclean = re.sub(r\"\\d{10}\", \"[HIDDEN]\", text)\nprint(clean)                             # Contact: [HIDDEN] or email me@test.com\n\n# Split\nparts = re.split(r\"\\s+\", \"a  b   c\")   # ['a', 'b', 'c']\n\nUse raw strings (r\"...\") so backslashes stay literal. \\d matches any digit, {10} means exactly 10." }],
+        mcq: [{ q: "What does \\d{10} match?", options: ["Exactly 10 digits", "10 or more digits", "Any digit", "10 letters"], answer: "Exactly 10 digits", explanation: "\\d{10} matches exactly ten digit characters." }]
+      },
+      relatedSkills: ["python", "data-cleaning"],
+      relatedTopics: ["ds-m3-t1"]
+    }
+  },
+  "ds-m4-t1": {
+    subject: "ds",
+    moduleNumber: 4,
+    moduleTitle: "Ensemble Learning",
+    explanation: {
+      definition: "A MultiIndex is a DataFrame index with multiple levels, allowing hierarchical grouping such as Department then Name.",
+      whyNeeded: "When data has natural hierarchy, a single-level index is not enough; multiple index levels preserve relationships.",
+      howItWorks: "Create with index=[[level1],[level2]], name levels with index.names, and access with .loc[label] or .loc[(l1,l2)].",
+      realWorldExample: "Student marks grouped by Department, then by student name within each department.",
+      technicalExample: "df = pd.DataFrame({\"Marks\":[...]}, index=[[\"CSE\",\"CSE\"],[\"shiva\",\"jai\"]]); df.index.names = [\"Department\",\"Name\"]",
+      advantages: ["Hierarchical access", "Compact storage", "Group-based queries"],
+      limitations: ["Harder to reset to flat", "Can be confusing for beginners"],
+      keyTerms: ["MultiIndex", "index.names", ".loc[]", "reset_index()", "hierarchical"],
+      examDefinition: "A MultiIndex is a multi-level row index that allows hierarchical access to data using multiple labels per row.",
+      faqs: [
+        { q: "How do you access one row in a MultiIndex?", a: "Use df.loc[(\"level1\",\"level2\")] with a tuple of labels." },
+        { q: "How do you turn a MultiIndex back into columns?", a: "Call df.reset_index() to move index levels into regular columns." }
+      ],
+      practice: {
+        twoMark: [{ q: "What is a MultiIndex?", a: "A row index with multiple levels for hierarchical data access." }],
+        fourMark: [{ q: "How do you select data from a MultiIndex?", a: "Use .loc[label] for one level or .loc[(l1,l2)] for a specific row across levels." }],
+        eightMark: [{ q: "Explain MultiIndex hierarchical indexing in pandas with creation, access and reset examples.", a: "A MultiIndex lets you index rows by multiple levels, such as Department then Name.\n\nimport pandas as pd\ndf = pd.DataFrame(\n    {\"Marks\":[85,90,78,88]},\n    index=[[\"CSE\",\"CSE\",\"ECE\",\"ECE\"],[\"shiva\",\"jai\",\"harsha\",\"rita\"]]\ndf.index.names = [\"Department\",\"Name\"]\nprint(df)\n\n# Access one level\nprint(df.loc[\"CSE\"])          # all CSE students\n# Access specific row\nprint(df.loc[(\"ECE\",\"harsha\")])  # 78\n# Reset to flat\nprint(df.reset_index())\n\nExpected output shows a hierarchical table where you can drill down by department, then by name, then flatten back to columns." }],
+        mcq: [{ q: "Which method converts a MultiIndex back to columns?", options: ["set_index()", "reset_index()", "loc[]", "iloc[]"], answer: "reset_index()", explanation: "reset_index() moves index levels into regular columns." }]
+      },
+      relatedSkills: ["pandas"],
+      relatedTopics: ["ds-m4-t2", "ds-m4-t3"]
+    }
+  },
+  "ds-m4-t2": {
+    subject: "ds",
+    moduleNumber: 4,
+    moduleTitle: "Ensemble Learning",
+    explanation: {
+      definition: "stack() folds columns into the row index (wide to long); unstack() spreads the index back into columns (long to wide).",
+      whyNeeded: "Different analyses need different layouts: wide for comparing categories side by side, long for plotting and modelling.",
+      howItWorks: "df.stack() moves each column value down into the index; stacked.unstack() restores the original wide layout.",
+      realWorldExample: "Converting a subject-wise marks table (columns = subjects) into a long list of (student, subject, marks) rows.",
+      technicalExample: "stacked = df.stack(); original = stacked.unstack()",
+      advantages: ["Flexible layout", "Reversible", "Good for plotting"],
+      limitations: ["stack() drops NaN by default", "Returns a Series, not a DataFrame"],
+      keyTerms: ["stack()", "unstack()", "wide format", "long format", "Series"],
+      examDefinition: "stack() converts wide-format data to long format by moving columns into the row index; unstack() reverses the process.",
+      faqs: [
+        { q: "What does stack() return?", a: "A Series with a MultiIndex (column values moved into the index)." },
+        { q: "Is stack() the inverse of unstack()?", a: "Yes, stacked.unstack() restores the original DataFrame shape." }
+      ],
+      practice: {
+        twoMark: [{ q: "What does stack() do?", a: "It folds columns down into the row index, converting wide to long format." }],
+        fourMark: [{ q: "When would you use unstack()?", a: "Use unstack() to convert long-format data back to wide format, spreading the index back into columns." }],
+        eightMark: [{ q: "Explain stack() and unstack() in pandas with wide-to-long and long-to-wide examples.", a: "stack() converts wide-format data to long format by moving column names into the row index. unstack() reverses the process.\n\nimport pandas as pd\ndf = pd.DataFrame(\n    {\"Math\":[85,90], \"Science\":[78,88]},\n    index=[\"shiva\",\"jai\"]\nprint(\"Wide:\")\nprint(df)\n\nstacked = df.stack()\nprint(\"Long (stacked):\")\nprint(stacked)\n\noriginal = stacked.unstack()\nprint(\"Back to wide:\")\nprint(original)\n\nExpected output:\nWide:\n       Math  Science\nshiva    85      78\njai      90      88\n\nLong (stacked):\nshiva  Math      85\n       Science   78\njai    Math      90\n       Science   88\ndtype: int64\n\nstack() returns a Series with a MultiIndex; unstack() restores the DataFrame." }],
+        mcq: [{ q: "stack() returns which type?", options: ["DataFrame", "Series", "list", "dict"], answer: "Series", explanation: "stack() returns a Series with a MultiIndex." }]
+      },
+      relatedSkills: ["pandas"],
+      relatedTopics: ["ds-m4-t1", "ds-m4-t3"]
+    }
+  },
+  "ds-m4-t3": {
+    subject: "ds",
+    moduleNumber: 4,
+    moduleTitle: "Ensemble Learning",
+    explanation: {
+      definition: "Merging combines two DataFrames on a shared key column using join types: inner, outer, left and right.",
+      whyNeeded: "Real data is split across tables; merging brings related information together for analysis.",
+      howItWorks: "pd.merge(df1, df2, on=\"ID\", how=\"inner\") matches rows where the key exists in both tables; left keeps all left rows; outer keeps everything.",
+      realWorldExample: "Joining a students table with a marks table on student ID.",
+      technicalExample: "df3 = pd.merge(df1, df2, on=\"ID\", how=\"inner\")",
+      advantages: ["Combines related data", "Four join types", "Key-based matching"],
+      limitations: ["NaN appears in outer/left joins", "Duplicate keys can multiply rows"],
+      keyTerms: ["pd.merge()", "inner", "outer", "left", "right", "join key"],
+      examDefinition: "pd.merge() joins two DataFrames on a shared column using inner, outer, left or right join types.",
+      faqs: [
+        { q: "What does an inner join keep?", a: "Only rows where the key exists in both tables." },
+        { q: "What does a left join keep?", a: "Every row from the left table, with NaN where the right table has no match." }
+      ],
+      practice: {
+        twoMark: [{ q: "Write syntax for an inner merge on ID.", a: "pd.merge(df1, df2, on=\"ID\", how=\"inner\")" }],
+        fourMark: [{ q: "Compare inner and outer joins.", a: "Inner keeps only matching keys in both tables. Outer keeps all keys from both tables, padding missing values with NaN." }],
+        eightMark: [{ q: "Explain DataFrame merging in pandas with inner, outer, left and right joins, including code examples.", a: "pd.merge() combines two DataFrames on a shared key column.\n\nimport pandas as pd\ndf1 = pd.DataFrame({\"ID\":[1,2,3], \"Name\":[\"shiva\",\"jai\",\"harsha\"]})\ndf2 = pd.DataFrame({\"ID\":[1,2,4], \"Marks\":[85,90,78]})\n\ninner = pd.merge(df1, df2, on=\"ID\", how=\"inner\")   # IDs 1, 2 only\nleft  = pd.merge(df1, df2, on=\"ID\", how=\"left\")    # all df1 rows, NaN where no match\nouter = pd.merge(df1, df2, on=\"ID\", how=\"outer\")   # all IDs from both\nright = pd.merge(df1, df2, on=\"ID\", how=\"right\")   # all df2 rows\n\nprint(inner)\n\nExpected inner output:\n   ID     Name  Marks\n0   1   shiva     85\n1   2     jai     90\n\nID 3 (harsha) appears only in df1, ID 4 appears only in df2; they show in outer/left/right accordingly." }],
+        mcq: [{ q: "Which join keeps every row from the left table?", options: ["inner", "outer", "left", "right"], answer: "left", explanation: "A left join keeps all rows from the left table." }]
+      },
+      relatedSkills: ["pandas"],
+      relatedTopics: ["ds-m4-t1"]
+    }
+  },
+  "ds-m5-t1": {
+    subject: "ds",
+    moduleNumber: 5,
+    moduleTitle: "Dimensionality Reduction",
+    explanation: {
+      definition: "Data visualization turns numbers into charts so patterns, trends and outliers become visible at a glance.",
+      whyNeeded: "Humans grasp patterns faster from charts than from tables of numbers.",
+      howItWorks: "Choose a chart type for the question (line for trends, scatter for relationships, box for distributions), plot with matplotlib/seaborn, then annotate and save.",
+      realWorldExample: "A line chart of monthly sales shows which months grew or declined.",
+      technicalExample: "plt.plot(df.index, df[\"sepal_length\"]); plt.show()",
+      advantages: ["Quick insight", "Easy to share", "Reveals outliers"],
+      limitations: ["Can mislead if axes are truncated", "Summary charts hide detail"],
+      keyTerms: ["matplotlib", "seaborn", "line plot", "scatter", "box plot", "figure"],
+      examDefinition: "Data visualization represents data graphically using charts such as line, scatter, histogram and box plots to reveal patterns and outliers.",
+      faqs: [
+        { q: "When use a scatter plot?", a: "Use a scatter plot to show the relationship between two numeric variables." },
+        { q: "Which library is built on matplotlib?", a: "Seaborn is a statistical plotting library built on top of matplotlib." }
+      ],
+      practice: {
+        twoMark: [{ q: "Name two Python plotting libraries.", a: "matplotlib and seaborn" }],
+        fourMark: [{ q: "When use a box plot vs a histogram?", a: "A histogram shows the distribution of one variable. A box plot compares distributions across categories and shows outliers." }],
+        eightMark: [{ q: "Explain data visualization in Python with matplotlib and seaborn, including chart selection and code examples.", a: "Choose the chart based on the question:\n- Line chart: trends over time\n- Scatter plot: relationship between two numeric variables\n- Histogram: distribution of one variable\n- Box plot: compare distributions across groups, show outliers\n- Pair plot: relationships across many variables\n\nimport matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\ndf = pd.DataFrame({\"Month\":[\"Jan\",\"Feb\",\"Mar\"], \"Sales\":[100,120,90]})\nsns.lineplot(data=df, x=\"Month\", y=\"Sales\", marker=\"o\")\nplt.title(\"Monthly Sales\")\nplt.show()\n\nExpected output: a line chart showing sales rising from Jan to Feb, then dropping in Mar. Seaborn adds attractive defaults; matplotlib provides the base plotting functions." }],
+        mcq: [{ q: "Which plot shows the relationship between two numeric variables?", options: ["Histogram", "Scatter", "Box plot", "Bar"], answer: "Scatter", explanation: "A scatter plot shows how two numeric variables relate to each other." }]
+      },
+      relatedSkills: ["data-visualization", "matplotlib", "seaborn"],
+      relatedTopics: ["ds-m5-t2", "ds-m5-t3"]
+    }
+  },
+  "ds-m5-t2": {
+    subject: "ds",
+    moduleNumber: 5,
+    moduleTitle: "Dimensionality Reduction",
+    explanation: {
+      definition: "Matplotlib is the base plotting library; Seaborn adds statistical charts and attractive defaults on top of it.",
+      whyNeeded: "Different charts answer different questions: scatter for correlation, box for group comparison, histogram for distribution.",
+      howItWorks: "Call plt.figure(), then plt.plot()/sns.scatterplot()/sns.boxplot(), add labels and titles, then plt.show() or savefig().",
+      realWorldExample: "A Seaborn scatter plot of Iris sepal vs petal length, coloured by species, shows species clustering.",
+      technicalExample: "sns.scatterplot(data=df, x=\"sepal_length\", y=\"petal_length\", hue=\"species\")",
+      advantages: ["Beautiful defaults", "Statistical charts", "Integrates with pandas"],
+      limitations: ["Seaborn needs matplotlib", "Large datasets can be slow"],
+      keyTerms: ["plt.plot()", "sns.scatterplot()", "sns.boxplot()", "hue", "savefig()"],
+      examDefinition: "Matplotlib provides basic plotting; Seaborn builds on it to create statistical charts such as scatter, box and pair plots.",
+      faqs: [
+        { q: "What does hue= do in Seaborn?", a: "It colours points by a categorical column, such as species." },
+        { q: "How do you save a plot as PNG?", a: "Call plt.savefig(\"filename.png\", dpi=300) before plt.show()." }
+      ],
+      practice: {
+        twoMark: [{ q: "Which function creates a scatter plot in Seaborn?", a: "sns.scatterplot()" }],
+        fourMark: [{ q: "How do you add a title and save a plot?", a: "Use plt.title(\"Title\") then plt.savefig(\"file.png\", dpi=300)." }],
+        eightMark: [{ q: "Explain matplotlib and seaborn plotting with code, including scatter, box, hue and saving figures.", a: "Matplotlib is the base plotting library. Seaborn builds on it with statistical charts and better defaults.\n\nimport matplotlib.pyplot as plt\nimport seaborn as sns\nimport pandas as pd\ndf = pd.DataFrame({\"Species\":[\"setosa\",\"setosa\",\"versicolor\"], \"Sepal\":[5.1,4.9,7.0], \"Petal\":[1.4,1.4,4.7]})\n\n# Scatter with hue (colour by category)\nsns.scatterplot(data=df, x=\"Sepal\", y=\"Petal\", hue=\"Species\")\nplt.title(\"Iris Sepal vs Petal\")\nplt.show()\n\n# Box plot\nsns.boxplot(data=df, x=\"Species\", y=\"Sepal\")\nplt.show()\n\n# Save as PNG\nplt.savefig(\"plot.png\", dpi=300)\n\nExpected output: a scatter plot with points coloured by species, and a box plot comparing sepal length across species. The saved PNG is print-quality at 300 DPI." }],
+        mcq: [{ q: "Which function saves a figure to PNG?", options: ["plt.show()", "plt.savefig()", "plt.title()", "plt.plot()"], answer: "plt.savefig()", explanation: "plt.savefig() writes the figure to an image file." }]
+      },
+      relatedSkills: ["data-visualization", "matplotlib", "seaborn"],
+      relatedTopics: ["ds-m5-t1", "ds-m5-t3"]
+    }
+  },
+  "ds-m5-t3": {
+    subject: "ds",
+    moduleNumber: 5,
+    moduleTitle: "Dimensionality Reduction",
+    explanation: {
+      definition: "Subplots place multiple charts in one figure; PNG export saves the figure at high resolution for reports.",
+      whyNeeded: "Comparing several charts side by side is easier than opening separate windows, and reports need image files.",
+      howItWorks: "Use plt.subplots(rows, cols) to create axes, plot on ax[0], ax[1], etc., then plt.tight_layout() and plt.savefig().",
+      realWorldExample: "A two-panel figure with sales on top and expenses below, saved as a 300 DPI PNG.",
+      technicalExample: "fig, ax = plt.subplots(2, 1); ax[0].plot(months, sales); fig.savefig(\"out.png\", dpi=300)",
+      advantages: ["Side-by-side comparison", "Print-quality export", "One file for many charts"],
+      limitations: ["More code than single plots", "Layout can crowd"],
+      keyTerms: ["plt.subplots()", "tight_layout()", "savefig()", "DPI", "subplot"],
+      examDefinition: "plt.subplots() creates multiple axes in one figure; savefig() exports the figure as an image file such as PNG.",
+      faqs: [
+        { q: "What does plt.subplots(2,1) return?", a: "A figure object and an array of two axes (top and bottom)." },
+        { q: "What does dpi=300 mean?", a: "300 dots per inch - a print-quality resolution." }
+      ],
+      practice: {
+        twoMark: [{ q: "Which function creates multiple axes in one figure?", a: "plt.subplots()" }],
+        fourMark: [{ q: "How do you export a plot as a high-quality PNG?", a: "Call plt.tight_layout() then plt.savefig(\"file.png\", dpi=300)." }],
+        eightMark: [{ q: "Explain subplots and figure export in matplotlib with code examples.", a: "plt.subplots() creates multiple axes in one figure for side-by-side comparison. savefig() exports the figure as an image file.\n\nimport matplotlib.pyplot as plt\nimport pandas as pd\nmonths = [\"Jan\",\"Feb\",\"Mar\"]\nsales = [100,120,90]\nexpenses = [60,70,65]\n\nfig, ax = plt.subplots(2, 1, figsize=(8,6))\nax[0].plot(months, sales, marker=\"o\")\nax[0].set_title(\"Monthly Sales\")\nax[1].plot(months, expenses, marker=\"s\", color=\"orange\")\nax[1].set_title(\"Monthly Expenses\")\nplt.tight_layout()\nplt.savefig(\"report.png\", dpi=300)\nplt.show()\n\nExpected output: a figure with two panels - sales on top, expenses below - saved as a 300 DPI PNG suitable for reports. tight_layout() prevents labels from being cut off." }],
+        mcq: [{ q: "What does tight_layout() do?", options: ["Saves the figure", "Prevents label clipping", "Changes colours", "Adds a title"], answer: "Prevents label clipping", explanation: "tight_layout() adjusts spacing so labels and titles are not cut off." }]
+      },
+      relatedSkills: ["data-visualization", "matplotlib"],
+      relatedTopics: ["ds-m5-t2"]
+    }
+  }
+};
+
+/* ---- CC topics derived from existing cloudComputing syllabus ---- */
+var ccTopics = [
+  { module: 1, id: "cc-m1-t1", title: "Cloud Computing: Concepts and Characteristics", periods: null },
+  { module: 1, id: "cc-m1-t2", title: "Virtualization: Characteristics and Technologies", periods: null },
+  { module: 2, id: "cc-m2-t1", title: "Cloud Models: NIST and Cloud Cube", periods: null },
+  { module: 2, id: "cc-m2-t2", title: "Deployment Models: Public, Private, Hybrid, Community", periods: null },
+  { module: 2, id: "cc-m2-t3", title: "Service Models: IaaS, PaaS, SaaS", periods: null },
+  { module: 2, id: "cc-m2-t4", title: "Cloud Architecture Stack", periods: null },
+  { module: 2, id: "cc-m2-t5", title: "Connecting to the Cloud: Jolicloud and Chromium OS", periods: null },
+  { module: 3, id: "cc-m3-t1", title: "Cloud Services: IaaS, PaaS, SaaS Workloads", periods: null },
+  { module: 3, id: "cc-m3-t2", title: "IDaaS and CaaS", periods: null },
+  { module: 3, id: "cc-m3-t3", title: "Capacity Planning", periods: null },
+  { module: 4, id: "cc-m4-t1", title: "PaaS Application Frameworks", periods: null },
+  { module: 4, id: "cc-m4-t2", title: "Google App Engine", periods: null },
+  { module: 4, id: "cc-m4-t3", title: "Microsoft Windows Azure Platform", periods: null },
+  { module: 5, id: "cc-m5-t1", title: "Amazon Web Services (AWS)", periods: null },
+  { module: 5, id: "cc-m5-t2", title: "Amazon EC2", periods: null },
+  { module: 5, id: "cc-m5-t3", title: "Amazon Storage: S3, EBS, CloudFront", periods: null },
+  { module: 5, id: "cc-m5-t4", title: "Amazon Database Services: SimpleDB, RDS", periods: null }
+];
+
+/* CC topic explanations */
+var ccTopicDetails = {
+  "cc-m1-t1": {
+    subject: "cc",
+    moduleNumber: 1,
+    moduleTitle: "Fundamental Cloud Computing and Virtualization",
+    explanation: {
+      definition: "Cloud computing is the on-demand delivery of computing resources - servers, storage, databases, networking, software - over the internet, usually with pay-as-you-go pricing.",
+      whyNeeded: "Organizations avoid buying and maintaining physical hardware; they rent capacity only when needed and scale up or down instantly.",
+      howItWorks: "A cloud provider owns large data centres. Users connect over the internet, provision resources through a console or API, and pay for what they use.",
+      realWorldExample: "A startup hosts its website on AWS instead of buying servers, paying only for the traffic it actually receives.",
+      technicalExample: "Launch an EC2 instance, attach an S3 bucket, and access both over the internet without owning hardware.",
+      advantages: ["No upfront hardware cost", "Elastic scalability", "Pay-per-use", "Global reach"],
+      limitations: ["Internet dependency", "Vendor lock-in risk", "Shared security responsibility"],
+      keyTerms: ["On-demand", "Pay-as-you-go", "Elasticity", "Multi-tenancy", "Broad network access"],
+      examDefinition: "Cloud computing is the on-demand availability of computing resources over the internet, typically with pay-as-you-go pricing and elastic scaling.",
+      faqs: [
+        { q: "What is cloud computing?", a: "The on-demand delivery of IT resources over the internet with pay-as-you-go pricing." },
+        { q: "Name two benefits of cloud computing.", a: "No upfront hardware cost and elastic scalability (scale up or down as needed)." }
+      ],
+      practice: {
+        twoMark: [{ q: "Define cloud computing.", a: "On-demand delivery of computing resources over the internet with pay-as-you-go pricing." }],
+        fourMark: [{ q: "List four characteristics of cloud computing.", a: "On-demand self-service, broad network access, resource pooling, rapid elasticity and measured service." }],
+        eightMark: [{ q: "Explain cloud computing in detail: definition, characteristics, benefits, risks, and a real-world example.", a: "Cloud computing is the on-demand delivery of computing resources - servers, storage, databases, networking, software, analytics - over the internet, usually with pay-as-you-go pricing.\n\nKey characteristics (NIST):\n1. On-demand self-service: provision resources without human interaction.\n2. Broad network access: access over the internet from any device.\n3. Resource pooling: provider's resources serve multiple customers.\n4. Rapid elasticity: scale up or down quickly.\n5. Measured service: usage is monitored, controlled and billed.\n\nBenefits: no upfront hardware cost, elastic scalability, pay-per-use, global reach.\nRisks/challenges: internet dependency, vendor lock-in, shared security responsibility.\n\nReal-world example: a startup hosts its website on AWS. It launches an EC2 instance, attaches an S3 bucket for images, and pays only for the traffic and storage it actually uses - no need to buy servers upfront." }],
+        mcq: [{ q: "Which pricing model is typical for cloud computing?", options: ["Pay-as-you-go", "Fixed annual only", "Perpetual license", "Cash on delivery"], answer: "Pay-as-you-go", explanation: "Cloud customers pay for the resources they actually consume." }]
+      },
+      relatedSkills: ["cloud-fundamentals"],
+      relatedTopics: ["cc-m1-t2", "cc-m2-t3"]
+    }
+  },
+  "cc-m1-t2": {
+    subject: "cc",
+    moduleNumber: 1,
+    moduleTitle: "Fundamental Cloud Computing and Virtualization",
+    explanation: {
+      definition: "Virtualization creates a virtual version of hardware - CPU, memory, storage, network - so multiple virtual machines run on one physical machine.",
+      whyNeeded: "It lets one server host many isolated workloads, improving hardware utilization and flexibility.",
+      howItWorks: "A hypervisor sits between hardware and guest operating systems, allocating CPU, memory and disk to each virtual machine.",
+      realWorldExample: "One physical server runs three virtual machines: one Linux web server, one Windows database, one testing sandbox.",
+      technicalExample: "Hypervisors include Xen, VMware ESXi and Microsoft Hyper-V.",
+      advantages: ["Better hardware use", "Isolation between VMs", "Fast provisioning", "Easy backup/migration"],
+      limitations: ["Hypervisor overhead", "VM escape security risk", "Complexity"],
+      keyTerms: ["Hypervisor", "Virtual machine", "Host", "Guest", "Xen", "VMware", "Hyper-V"],
+      examDefinition: "Virtualization is the creation of virtual (rather than actual) versions of computing hardware, allowing multiple isolated operating systems to run on one physical machine.",
+      faqs: [
+        { q: "What is a hypervisor?", a: "Software that creates and manages virtual machines by sharing physical hardware among them." },
+        { q: "Name three virtualization technologies from the syllabus.", a: "Xen, VMware and Microsoft Hyper-V." }
+      ],
+      practice: {
+        twoMark: [{ q: "What is virtualization?", a: "Creating virtual versions of hardware so multiple operating systems run on one physical machine." }],
+        fourMark: [{ q: "Name three virtualization technologies and their role.", a: "Xen, VMware and Hyper-V are hypervisors that manage virtual machines on physical hosts." }],
+        eightMark: [{ q: "Explain virtualization in detail: hypervisors, types, characteristics, pros and cons, with examples from the syllabus.", a: "Virtualization creates a virtual (rather than actual) version of computing hardware - CPU, memory, storage, network - so multiple isolated operating systems can run on one physical machine.\n\nHow it works: a hypervisor sits between the physical hardware and the guest operating systems, allocating CPU, memory and disk to each virtual machine (VM).\n\nTypes of hypervisors:\n- Type 1 (bare-metal): runs directly on hardware. Examples: Xen, VMware ESXi, Microsoft Hyper-V.\n- Type 2 (hosted): runs on top of an operating system. Examples: VirtualBox, VMware Workstation.\n\nCharacteristics: isolation between VMs, hardware abstraction, encapsulation, hardware independence.\n\nPros: better hardware utilization, isolation, fast provisioning, easy backup and migration.\nCons: hypervisor overhead, VM escape security risk, increased complexity.\n\nSyllabus technologies: Xen, VMware and Hyper-V.\n\nReal-world example: one physical server runs three VMs - a Linux web server, a Windows database server, and a testing sandbox - all isolated from each other." }],
+        mcq: [{ q: "Which of these is a hypervisor?", options: ["Xen", "Linux", "Windows", "MySQL"], answer: "Xen", explanation: "Xen is a virtualization hypervisor." }]
+      },
+      relatedSkills: ["virtualization"],
+      relatedTopics: ["cc-m1-t1"]
+    }
+  },
+  "cc-m2-t3": {
+    subject: "cc",
+    moduleNumber: 2,
+    moduleTitle: "Understanding Cloud Models and Architectures",
+    explanation: {
+      definition: "Cloud service models define what the provider manages versus what the customer manages: IaaS (infrastructure), PaaS (platform), SaaS (software).",
+      whyNeeded: "Different teams need different levels of control; service models let customers choose how much to manage themselves.",
+      howItWorks: "IaaS provides virtual machines and storage (customer manages OS and apps). PaaS provides a development platform (customer manages code only). SaaS provides ready-to-use applications.",
+      realWorldExample: "IaaS: AWS EC2. PaaS: Google App Engine. SaaS: Salesforce CRM.",
+      technicalExample: "EC2 = IaaS (you manage the OS), App Engine = PaaS (you deploy code), Gmail = SaaS (you just use it).",
+      advantages: ["Choice of control level", "Faster development with PaaS/SaaS", "No hardware purchase"],
+      limitations: ["Shared responsibility model can confuse", "SaaS offers least customization"],
+      keyTerms: ["IaaS", "PaaS", "SaaS", "shared responsibility", "provider", "customer"],
+      examDefinition: "IaaS provides virtualized infrastructure, PaaS provides a development and deployment platform, and SaaS provides ready-to-use software over the internet.",
+      faqs: [
+        { q: "What does IaaS stand for?", a: "Infrastructure as a Service." },
+        { q: "In PaaS, what does the customer manage?", a: "The application code and data; the provider manages the runtime, operating system and infrastructure." }
+      ],
+      practice: {
+        twoMark: [{ q: "Expand IaaS, PaaS and SaaS.", a: "Infrastructure as a Service, Platform as a Service, Software as a Service." }],
+        fourMark: [{ q: "Distinguish IaaS, PaaS and SaaS with one example each.", a: "IaaS: AWS EC2 (virtual machines). PaaS: Google App Engine (application platform). SaaS: Salesforce (ready CRM software)." }],
+        eightMark: [{ q: "Explain cloud service models IaaS, PaaS and SaaS with examples, and the shared responsibility model.", a: "Cloud service models define what the provider manages versus what the customer manages:\n\n1. IaaS (Infrastructure as a Service): provider gives virtual machines, storage, networking. Customer manages OS, middleware, applications. Example: AWS EC2. You control the OS but the provider manages the physical hardware.\n\n2. PaaS (Platform as a Service): provider gives a development and deployment platform. Customer manages only the application code and data. Example: Google App Engine. You deploy code; the provider manages runtime, OS and infrastructure.\n\n3. SaaS (Software as a Service): provider gives ready-to-use applications. Customer only configures and uses them. Example: Salesforce CRM, Gmail.\n\nShared responsibility model: the provider secures the cloud infrastructure (physical, hardware, virtualization); the customer secures what they put in the cloud (data, identities, configurations, applications).\n\nPros: choice of control level, faster development with PaaS/SaaS, no hardware purchase.\nCons: shared responsibility can be confusing, SaaS offers least customization." }],
+        mcq: [{ q: "Which model gives the customer the least control?", options: ["IaaS", "PaaS", "SaaS", "All equal"], answer: "SaaS", explanation: "SaaS provides a complete application; the customer only configures and uses it." }]
+      },
+      relatedSkills: ["cloud-fundamentals"],
+      relatedTopics: ["cc-m2-t1", "cc-m2-t2"]
+    }
+  }
+};
+
+/* Skills data */
+var ccSkills = [
+  { id: "cc-skill-cloud-fundamentals", title: "Cloud Computing Fundamentals", subject: "cc", level: "Beginner",
+    description: "Understanding cloud concepts, characteristics, deployment and service models.",
+    whyImportant: "Forms the foundation for every cloud role and certification.",
+    relatedModules: [1, 2, 3], relatedTopics: ["cc-m1-t1", "cc-m2-t3"],
+    prerequisites: ["Basic computer knowledge", "Internet basics"],
+    learn: ["Cloud characteristics (NIST)", "Deployment models", "Service models (IaaS/PaaS/SaaS)", "Cloud benefits and risks"],
+    exercises: ["Compare public vs private cloud", "Draw the cloud computing stack", "List pros and cons of each service model"],
+    tools: ["AWS Free Tier", "Azure Portal", "Google Cloud Console"],
+    miniProjects: ["Deploy a static website on a cloud free tier", "Create a cloud account and launch a VM"],
+    progression: ["Cloud fundamentals -> Virtualization -> Service models -> Deployment -> Security"],
+    assessment: "Explain cloud computing in your own words; list the three service models with examples."
+  },
+  { id: "cc-skill-linux", title: "Linux Fundamentals", subject: "cc", level: "Beginner",
+    description: "Command-line navigation, file permissions, package management and shell scripting on Linux.",
+    whyImportant: "Most cloud servers run Linux; you need the CLI to manage instances.",
+    relatedModules: [1], relatedTopics: ["cc-m1-t2"],
+    prerequisites: ["Cloud fundamentals"],
+    learn: ["File system navigation", "Permissions (chmod/chown)", "Package managers (apt/yum)", "SSH access"],
+    exercises: ["Create, copy, move and delete files via terminal", "Change file permissions", "Connect to an EC2 instance over SSH"],
+    tools: ["Terminal", "PuTTY", "VS Code Remote SSH"],
+    miniProjects: ["Set up a Linux VM and configure a web server", "Automate a backup with a shell script"],
+    progression: ["Linux basics -> Shell scripting -> SSH -> Cloud instance management"],
+    assessment: "Demonstrate SSH into a Linux instance and list running processes."
+  },
+  { id: "cc-skill-networking", title: "Computer Networking", subject: "cc", level: "Beginner",
+    description: "IP addressing, subnets, DNS, TCP/IP, VPNs and network security basics.",
+    whyImportant: "Cloud resources communicate over networks; you must configure VPCs, subnets and security groups.",
+    relatedModules: [2], relatedTopics: ["cc-m2-t4"],
+    prerequisites: ["Cloud fundamentals"],
+    learn: ["IPv4/IPv6", "Subnets and CIDR", "DNS and DHCP", "TCP/UDP", "Firewalls and security groups"],
+    exercises: ["Calculate subnet ranges", "Configure a security group", "Trace a network path with ping/traceroute"],
+    tools: ["Cisco Packet Tracer", "AWS VPC", "Azure Virtual Network"],
+    miniProjects: ["Create a VPC with public and private subnets", "Set up DNS records for a cloud domain"],
+    progression: ["Network basics -> Subnets -> Cloud networking -> Load balancing"],
+    assessment: "Explain the difference between a public and private subnet."
+  },
+  { id: "cc-skill-virtualization", title: "Virtualization", subject: "cc", level: "Beginner",
+    description: "Hypervisors, virtual machines, templates and snapshots.",
+    whyImportant: "Cloud infrastructure is built on virtualization; you need to provision and manage VMs.",
+    relatedModules: [1], relatedTopics: ["cc-m1-t2"],
+    prerequisites: ["Cloud fundamentals"],
+    learn: ["Type 1 vs Type 2 hypervisors", "VM creation and sizing", "Snapshots and cloning", "Resource allocation"],
+    exercises: ["Launch a VM on a hypervisor", "Take a snapshot and restore it", "Clone a VM template"],
+    tools: ["VirtualBox", "VMware Workstation", "Hyper-V"],
+    miniProjects: ["Build a three-tier lab using VMs", "Clone a base image and customize three instances"],
+    progression: ["Virtualization basics -> VM management -> Cloud instances -> Containers"],
+    assessment: "Create a VM, take a snapshot, make a change, then restore the snapshot."
+  },
+  { id: "cc-skill-cloud-storage", title: "Cloud Storage", subject: "cc", level: "Beginner",
+    description: "Object storage, block storage, file storage and content delivery networks.",
+    whyImportant: "Applications need durable storage; choosing the right storage service affects cost and performance.",
+    relatedModules: [3, 5], relatedTopics: ["cc-m3-t1", "cc-m5-t3"],
+    prerequisites: ["Cloud fundamentals"],
+    learn: ["Object storage (S3)", "Block storage (EBS)", "File storage (EFS)", "CDN (CloudFront)", "Lifecycle policies"],
+    exercises: ["Create an S3 bucket and upload objects", "Attach an EBS volume to an EC2 instance", "Set a lifecycle rule to move objects to Glacier"],
+    tools: ["Amazon S3", "Amazon EBS", "Azure Blob Storage", "Google Cloud Storage"],
+    miniProjects: ["Host a static website from an S3 bucket", "Set up object lifecycle management"],
+    progression: ["Storage basics -> Object/block/file -> CDN -> Lifecycle and archival"],
+    assessment: "Create an S3 bucket, upload a file, and make it publicly readable."
+  },
+  { id: "cc-skill-cloud-security", title: "Cloud Security", subject: "cc", level: "Intermediate",
+    description: "Identity and access management, encryption, security groups and compliance.",
+    whyImportant: "Cloud security is a shared responsibility; misconfigurations cause most cloud breaches.",
+    relatedModules: [2, 3], relatedTopics: ["cc-m2-t5", "cc-m3-t2"],
+    prerequisites: ["Cloud fundamentals", "Networking"],
+    learn: ["IAM users, roles and policies", "Encryption at rest and in transit", "Security groups and NACLs", "MFA and least privilege"],
+    exercises: ["Create an IAM user with restricted permissions", "Enable MFA on the root account", "Encrypt an EBS volume"],
+    tools: ["AWS IAM", "Azure AD", "Google Cloud IAM", "AWS KMS"],
+    miniProjects: ["Apply least-privilege policies to a project team", "Encrypt a storage bucket and verify access"],
+    progression: ["Identity -> Encryption -> Network security -> Compliance and auditing"],
+    assessment: "Create an IAM policy that allows read-only access to one S3 bucket."
+  },
+  { id: "cc-skill-aws", title: "AWS Fundamentals", subject: "cc", level: "Beginner",
+    description: "Core AWS services: EC2, S3, IAM, VPC, RDS and CloudWatch.",
+    whyImportant: "AWS is the most widely adopted cloud platform; fundamental skills are required for cloud roles.",
+    relatedModules: [5], relatedTopics: ["cc-m5-t1", "cc-m5-t2", "cc-m5-t3", "cc-m5-t4"],
+    prerequisites: ["Cloud fundamentals", "Networking"],
+    learn: ["EC2 instances and pricing", "S3 buckets and objects", "IAM users and roles", "VPC and subnets", "RDS databases"],
+    exercises: ["Launch an EC2 instance", "Create an S3 bucket", "Set up an RDS database", "View CloudWatch metrics"],
+    tools: ["AWS Management Console", "AWS CLI", "AWS CloudFormation"],
+    miniProjects: ["Deploy a web server on EC2 with an S3 backend", "Create a multi-tier architecture diagram"],
+    progression: ["AWS core services -> Architecture -> Security -> DevOps integration"],
+    assessment: "Launch an EC2 instance and connect to it over SSH."
+  },
+  { id: "cc-skill-azure", title: "Microsoft Azure Fundamentals", subject: "cc", level: "Beginner",
+    description: "Core Azure services: virtual machines, storage, virtual networks and Active Directory.",
+    whyImportant: "Azure is widely used in enterprises; knowing it broadens job opportunities.",
+    relatedModules: [4], relatedTopics: ["cc-m4-t3"],
+    prerequisites: ["Cloud fundamentals", "Networking"],
+    learn: ["Azure virtual machines", "Azure Storage (Blob, File)", "Azure Virtual Network", "Azure Active Directory", "Azure Resource Manager"],
+    exercises: ["Create an Azure VM", "Set up a storage account", "Configure a virtual network"],
+    tools: ["Azure Portal", "Azure CLI", "ARM templates"],
+    miniProjects: ["Deploy an application on Azure App Service", "Set up Azure AD for a small team"],
+    progression: ["Azure core services -> Identity -> Networking -> DevOps"],
+    assessment: "Create an Azure storage account and upload a blob."
+  },
+  { id: "cc-skill-gcp", title: "Google Cloud Fundamentals", subject: "cc", level: "Beginner",
+    description: "Core Google Cloud services: Compute Engine, Cloud Storage, VPC and IAM.",
+    whyImportant: "Google Cloud is strong in data and AI workloads; useful for data-science-oriented cloud roles.",
+    relatedModules: [4], relatedTopics: ["cc-m4-t2"],
+    prerequisites: ["Cloud fundamentals", "Networking"],
+    learn: ["Compute Engine instances", "Cloud Storage buckets", "Google Cloud VPC", "Cloud IAM", "BigQuery basics"],
+    exercises: ["Launch a Compute Engine VM", "Create a Cloud Storage bucket", "Set up IAM roles"],
+    tools: ["Google Cloud Console", "gcloud CLI"],
+    miniProjects: ["Deploy a container on Cloud Run", "Analyze a public dataset with BigQuery"],
+    progression: ["GCP core services -> Data and AI -> Serverless -> Security"],
+    assessment: "Create a Cloud Storage bucket and upload a file."
+  },
+  { id: "cc-skill-docker", title: "Docker Fundamentals", subject: "cc", level: "Intermediate",
+    description: "Container images, containers, Dockerfiles and container registries.",
+    whyImportant: "Containers package applications with dependencies, making cloud deployment consistent.",
+    relatedModules: [4, 5], relatedTopics: ["cc-m4-t1"],
+    prerequisites: ["Linux fundamentals", "Virtualization"],
+    learn: ["Images vs containers", "Writing Dockerfiles", "Building and running containers", "Docker Hub"],
+    exercises: ["Write a Dockerfile for a web app", "Build and run a container", "Push an image to Docker Hub"],
+    tools: ["Docker Desktop", "Docker Hub", "Docker Compose"],
+    miniProjects: ["Containerize a Python Flask app", "Run a multi-container app with Docker Compose"],
+    progression: ["Docker basics -> Images -> Registries -> Compose -> Orchestration"],
+    assessment: "Build a Docker image from a Dockerfile and run it as a container."
+  },
+  { id: "cc-skill-devops", title: "DevOps Basics", subject: "cc", level: "Intermediate",
+    description: "CI/CD pipelines, infrastructure as code, monitoring and automation.",
+    whyImportant: "Cloud teams deliver software continuously; DevOps practices automate build, test and deploy.",
+    relatedModules: [4, 5], relatedTopics: ["cc-m4-t1"],
+    prerequisites: ["Docker fundamentals", "Cloud fundamentals"],
+    learn: ["CI/CD concepts", "Infrastructure as Code", "Automated testing", "Monitoring and logging"],
+    exercises: ["Create a simple CI pipeline", "Write a Terraform or CloudFormation template", "Set up basic monitoring"],
+    tools: ["GitHub Actions", "Jenkins", "Terraform", "AWS CloudFormation", "Prometheus"],
+    miniProjects: ["Automate deployment of a containerized app", "Provision a VPC with infrastructure as code"],
+    progression: ["CI/CD basics -> IaC -> Automated testing -> Monitoring -> GitOps"],
+    assessment: "Explain the CI/CD pipeline stages and write a simple IaC snippet."
+  },
+  { id: "cc-skill-deployment", title: "Cloud Deployment", subject: "cc", level: "Intermediate",
+    description: "Deploying applications to cloud platforms, configuring load balancers and autoscaling.",
+    whyImportant: "Deployment is the final step that makes an application available to users.",
+    relatedModules: [4, 5], relatedTopics: ["cc-m4-t1", "cc-m5-t2"],
+    prerequisites: ["Docker fundamentals", "AWS fundamentals", "Networking"],
+    learn: ["Deployment strategies", "Load balancers", "Autoscaling groups", "Blue-green vs rolling deployment"],
+    exercises: ["Deploy an app behind a load balancer", "Configure an autoscaling group", "Perform a rolling update"],
+    tools: ["AWS Elastic Beanstalk", "Azure App Service", "Google Cloud Run", "Kubernetes"],
+    miniProjects: ["Deploy a containerized app with autoscaling", "Set up a load-balanced web tier"],
+    progression: ["Single-instance deployment -> Load balancing -> Autoscaling -> Zero-downtime deployment"],
+    assessment: "Deploy a simple application to a cloud platform and verify it responds to requests."
+  }
+];
+
+var dsSkills = [
+  { id: "ds-skill-python", title: "Python Programming", subject: "ds", level: "Beginner",
+    description: "Python syntax, data types, functions, loops and modules.",
+    whyImportant: "Python is the primary language for data science and machine learning.",
+    relatedModules: [1, 2, 3, 4, 5], relatedTopics: ["ds-m1-t2", "ds-m2-t1"],
+    prerequisites: ["Basic computer literacy"],
+    learn: ["Variables and data types", "Lists, dictionaries, tuples", "Functions and modules", "File handling", "Exceptions"],
+    exercises: ["Write a function to compute the mean of a list", "Read a file line by line", "Handle a divide-by-zero exception"],
+    tools: ["Python 3", "VS Code", "Jupyter Notebook"],
+    miniProjects: ["Build a command-line expense calculator", "Create a quiz game with file-based questions"],
+    progression: ["Python basics -> Data structures -> Functions -> Modules -> OOP basics"],
+    assessment: "Write a Python script that reads a CSV and prints column averages."
+  },
+  { id: "ds-skill-sql", title: "SQL", subject: "ds", level: "Beginner",
+    description: "Structured Query Language for relational databases.",
+    whyImportant: "Most business data lives in databases; SQL is the language to retrieve and combine it.",
+    relatedModules: [2], relatedTopics: ["ds-m2-t2"],
+    prerequisites: ["Python basics"],
+    learn: ["SELECT, WHERE, ORDER BY", "JOINs (INNER, LEFT, RIGHT)", "GROUP BY and aggregation", "INSERT, UPDATE, DELETE", "CREATE TABLE"],
+    exercises: ["Write a query to find top 5 students by marks", "Join students and marks tables", "Group data by department and compute averages"],
+    tools: ["SQLite", "pgAdmin", "DBeaver", "Code Run SQL engine"],
+    miniProjects: ["Build a small student database and run reports", "Write queries to answer business questions"],
+    progression: ["Basic SELECT -> Joins -> Aggregation -> Subqueries -> Window functions"],
+    assessment: "Write a SQL query that joins two tables and groups by a category."
+  },
+  { id: "ds-skill-numpy", title: "NumPy", subject: "ds", level: "Beginner",
+    description: "Numerical computing with arrays and vectorized operations.",
+    whyImportant: "NumPy arrays are the foundation of pandas, scikit-learn and most data-science tools.",
+    relatedModules: [1], relatedTopics: ["ds-m1-t2"],
+    prerequisites: ["Python basics"],
+    learn: ["Array creation", "Array indexing and slicing", "Vectorized math", "Broadcasting", "Linear algebra basics"],
+    exercises: ["Create a 2D array and compute row means", "Multiply two matrices", "Use boolean indexing to filter values"],
+    tools: ["NumPy", "Jupyter Notebook"],
+    miniProjects: ["Implement a simple image blur with array operations", "Build a grade calculator using vectorized math"],
+    progression: ["NumPy arrays -> Indexing -> Vectorization -> Linear algebra -> Random numbers"],
+    assessment: "Create a NumPy array and perform element-wise operations on it."
+  },
+  { id: "ds-skill-pandas", title: "Pandas", subject: "ds", level: "Beginner",
+    description: "Data manipulation with DataFrames and Series.",
+    whyImportant: "Pandas is the main tool for cleaning, transforming and exploring tabular data.",
+    relatedModules: [1, 3, 4], relatedTopics: ["ds-m1-t2", "ds-m3-t1"],
+    prerequisites: ["Python basics", "NumPy"],
+    learn: ["DataFrame creation", "Indexing and selection", "Filtering and sorting", "GroupBy and aggregation", "Merging DataFrames"],
+    exercises: ["Load a CSV and show the first 5 rows", "Filter rows where marks > 80", "Group by department and compute mean"],
+    tools: ["pandas", "Jupyter Notebook"],
+    miniProjects: ["Clean a messy dataset and produce summary statistics", "Merge sales and customer data into one report"],
+    progression: ["DataFrame basics -> Selection -> Cleaning -> Aggregation -> Time series"],
+    assessment: "Load a dataset, clean missing values, and produce a grouped summary."
+  },
+  { id: "ds-skill-statistics", title: "Statistics", subject: "ds", level: "Beginner",
+    description: "Descriptive statistics, distributions, hypothesis testing basics.",
+    whyImportant: "Statistics lets you distinguish signal from noise and support conclusions with evidence.",
+    relatedModules: [3], relatedTopics: ["ds-m3-t3"],
+    prerequisites: ["High-school mathematics"],
+    learn: ["Mean, median, mode", "Variance and standard deviation", "Percentiles and quartiles", "Probability distributions", "Hypothesis testing basics"],
+    exercises: ["Compute mean and standard deviation of a dataset", "Find Q1, median and Q3", "Interpret a p-value"],
+    tools: ["Python statistics module", "NumPy", "SciPy"],
+    miniProjects: ["Analyze a class marks dataset and summarize it", "Test whether two groups differ significantly"],
+    progression: ["Descriptive stats -> Probability -> Distributions -> Inferential stats"],
+    assessment: "Calculate mean, median, standard deviation and quartiles for a sample dataset."
+  },
+  { id: "ds-skill-probability", title: "Probability", subject: "ds", level: "Beginner",
+    description: "Probability theory, conditional probability, Bayes' theorem, random variables.",
+    whyImportant: "Machine-learning models are built on probability; you must understand uncertainty.",
+    relatedModules: [3], relatedTopics: ["ds-m3-t3"],
+    prerequisites: ["Statistics basics"],
+    learn: ["Sample space and events", "Independent and dependent events", "Conditional probability", "Bayes' theorem", "Random variables and distributions"],
+    exercises: ["Compute the probability of drawing a red card", "Apply Bayes' theorem to a medical test example", "List outcomes of rolling two dice"],
+    tools: ["Python", "NumPy random", "SciPy stats"],
+    miniProjects: ["Simulate dice rolls and compare to theoretical probability", "Build a simple spam-detection probability example"],
+    progression: ["Basic probability -> Conditional probability -> Distributions -> Bayesian inference"],
+    assessment: "Explain conditional probability with a real-world example."
+  },
+  { id: "ds-skill-data-cleaning", title: "Data Cleaning", subject: "ds", level: "Beginner",
+    description: "Handling missing values, duplicates, outliers and inconsistent formats.",
+    whyImportant: "Real-world data is dirty; cleaning is usually the largest part of any data-science project.",
+    relatedModules: [3], relatedTopics: ["ds-m3-t1", "ds-m3-t2", "ds-m3-t3"],
+    prerequisites: ["Pandas"],
+    learn: ["Detect missing values", "Drop or fill missing data", "Remove duplicates", "Fix data types", "Detect and handle outliers"],
+    exercises: ["Fill missing ages with the median", "Remove duplicate rows", "Cap outliers using the IQR rule"],
+    tools: ["pandas", "NumPy"],
+    miniProjects: ["Clean a customer dataset with missing values and duplicates", "Prepare raw sensor data for analysis"],
+    progression: ["Missing values -> Duplicates -> Outliers -> Data types -> Validation"],
+    assessment: "Demonstrate handling missing values and outliers in a pandas DataFrame."
+  },
+  { id: "ds-skill-data-viz", title: "Data Visualization", subject: "ds", level: "Beginner",
+    description: "Creating charts and plots to explore and communicate data.",
+    whyImportant: "Charts reveal patterns faster than tables; visualization is essential for exploration and reporting.",
+    relatedModules: [5], relatedTopics: ["ds-m5-t1", "ds-m5-t2", "ds-m5-t3"],
+    prerequisites: ["Pandas", "Python"],
+    learn: ["Line charts", "Bar charts", "Scatter plots", "Histograms", "Box plots", "Heatmaps"],
+    exercises: ["Plot monthly sales as a line chart", "Draw a histogram of student marks", "Create a box plot by department"],
+    tools: ["matplotlib", "seaborn"],
+    miniProjects: ["Build a dashboard of four charts for a dataset", "Create a correlation heatmap"],
+    progression: ["Basic charts -> Statistical plots -> Multi-panel figures -> Interactive plots"],
+    assessment: "Create three different chart types for one dataset and explain what each shows."
+  },
+  { id: "ds-skill-eda", title: "Exploratory Data Analysis (EDA)", subject: "ds", level: "Intermediate",
+    description: "Summarizing and visualizing data to understand structure, relationships and anomalies.",
+    whyImportant: "EDA guides every later step - cleaning, modelling and interpretation - by revealing what the data actually contains.",
+    relatedModules: [1, 3, 5], relatedTopics: ["ds-m1-t1", "ds-m3-t1", "ds-m5-t1"],
+    prerequisites: ["Pandas", "Data visualization"],
+    learn: ["Univariate analysis", "Bivariate analysis", "Correlation analysis", "Missing-data patterns", "Outlier screening"],
+    exercises: ["Produce summary statistics for all columns", "Plot pairwise relationships", "Identify highly correlated columns"],
+    tools: ["pandas", "matplotlib", "seaborn"],
+    miniProjects: ["Perform full EDA on the Iris dataset", "Profile a retail sales dataset"],
+    progression: ["Univariate -> Bivariate -> Correlation -> Hypothesis generation"],
+    assessment: "Present an EDA report with summary statistics and at least three charts."
+  },
+  { id: "ds-skill-machine-learning", title: "Machine Learning", subject: "ds", level: "Intermediate",
+    description: "Supervised and unsupervised learning algorithms, training and prediction.",
+    whyImportant: "ML enables predictions and decisions from data without explicit programming for every case.",
+    relatedModules: [4], relatedTopics: ["ds-m4-t3"],
+    prerequisites: ["Python", "Pandas", "Statistics"],
+    learn: ["Regression", "Classification", "Clustering", "Train/test split", "Overfitting and underfitting"],
+    exercises: ["Train a linear regression model", "Classify iris species with logistic regression", "Cluster data with k-means"],
+    tools: ["scikit-learn"],
+    miniProjects: ["Predict house prices with regression", "Classify customer churn with logistic regression"],
+    progression: ["Regression -> Classification -> Clustering -> Model evaluation -> Feature engineering"],
+    assessment: "Train and evaluate a classification model on a tabular dataset."
+  },
+  { id: "ds-skill-scikit-learn", title: "scikit-learn", subject: "ds", level: "Intermediate",
+    description: "Python library for machine learning with a consistent fit/predict API.",
+    whyImportant: "scikit-learn provides ready-to-use implementations of most classical ML algorithms.",
+    relatedModules: [4], relatedTopics: ["ds-m4-t3"],
+    prerequisites: ["NumPy", "Pandas", "Machine Learning basics"],
+    learn: ["Estimator API (fit/predict)", "Preprocessing", "Pipeline", "Model selection", "Metrics"],
+    exercises: ["Build a scikit-learn pipeline", "Use GridSearchCV for hyperparameters", "Compute accuracy and F1 score"],
+    tools: ["scikit-learn"],
+    miniProjects: ["Build a classification pipeline with preprocessing", "Compare three classifiers on one dataset"],
+    progression: ["fit/predict API -> Pipelines -> Cross-validation -> Model tuning"],
+    assessment: "Build a scikit-learn pipeline and report cross-validation accuracy."
+  },
+  { id: "ds-skill-feature-engineering", title: "Feature Engineering", subject: "ds", level: "Intermediate",
+    description: "Creating, transforming and selecting features to improve model performance.",
+    whyImportant: "Good features often matter more than the choice of algorithm.",
+    relatedModules: [3, 4], relatedTopics: ["ds-m3-t2", "ds-m4-t1"],
+    prerequisites: ["Pandas", "Machine Learning basics"],
+    learn: ["Handling categorical features", "Scaling and normalization", "Polynomial features", "Feature selection", "Domain-specific features"],
+    exercises: ["One-hot encode a city column", "Standardize numeric features", "Select top features with SelectKBest"],
+    tools: ["pandas", "scikit-learn"],
+    miniProjects: ["Engineer features from a raw date column", "Compare model performance before and after feature engineering"],
+    progression: ["Categorical encoding -> Scaling -> Feature creation -> Feature selection"],
+    assessment: "Transform a categorical column into numeric features and show improved model results."
+  },
+  { id: "ds-skill-model-evaluation", title: "Model Evaluation", subject: "ds", level: "Intermediate",
+    description: "Measuring model performance with accuracy, precision, recall, F1, RMSE and confusion matrices.",
+    whyImportant: "A model is only useful if you know how well it performs on unseen data.",
+    relatedModules: [4], relatedTopics: ["ds-m4-t3"],
+    prerequisites: ["Machine Learning", "scikit-learn"],
+    learn: ["Confusion matrix", "Accuracy, precision, recall, F1", "ROC-AUC", "RMSE and MAE", "Cross-validation"],
+    exercises: ["Print a confusion matrix", "Compute precision and recall", "Plot an ROC curve"],
+    tools: ["scikit-learn", "matplotlib"],
+    miniProjects: ["Evaluate three models on the same dataset", "Compare cross-validation scores"],
+    progression: ["Classification metrics -> Regression metrics -> Cross-validation -> Model selection"],
+    assessment: "Produce a full evaluation report (confusion matrix, precision, recall, F1) for a classifier."
+  }
+];
+
+/* Learning paths */
+var ccPath = {
+  subject: "cc",
+  title: "Cloud Computing Learning Path",
+  stages: [
+    { id: "cc-path-1", title: "Computer Fundamentals", order: 1, concepts: ["Hardware, software and operating systems", "Files, folders and networking basics"], prerequisites: ["None"], tasks: ["Identify parts of a computer", "Practise file management"], topics: [], skills: [], miniProjects: ["Set up a home network and share a folder"], checklist: ["Explain hardware vs software", "Describe an IP address"] },
+    { id: "cc-path-2", title: "Networking Basics", order: 2, concepts: ["IP addressing, subnets, DNS, TCP/IP"], prerequisites: ["Computer fundamentals"], tasks: ["Calculate a subnet", "Use ping and traceroute"], topics: ["cc-m2-t4"], skills: ["cc-skill-networking"], miniProjects: ["Draw a small network with router and switches"], checklist: ["Explain IPv4 addressing", "Describe DNS resolution"] },
+    { id: "cc-path-3", title: "Linux Basics", order: 3, concepts: ["Command line, permissions, SSH"], prerequisites: ["Networking basics"], tasks: ["Navigate the Linux file system", "Connect to a server over SSH"], topics: ["cc-m1-t2"], skills: ["cc-skill-linux"], miniProjects: ["Launch a Linux VM and configure users"], checklist: ["Change file permissions", "Edit a file with nano or vim"] },
+    { id: "cc-path-4", title: "Cloud Computing Fundamentals", order: 4, concepts: ["On-demand self-service, elasticity, pay-as-you-go"], prerequisites: ["Linux basics"], tasks: ["Compare cloud providers", "Create a cloud account"], topics: ["cc-m1-t1"], skills: ["cc-skill-cloud-fundamentals"], miniProjects: ["Create a free-tier cloud account"], checklist: ["Define cloud computing", "List service models"] },
+    { id: "cc-path-5", title: "Virtualization", order: 5, concepts: ["Hypervisors, virtual machines, snapshots"], prerequisites: ["Cloud fundamentals"], tasks: ["Create a VM", "Take and restore a snapshot"], topics: ["cc-m1-t2"], skills: ["cc-skill-virtualization"], miniProjects: ["Run three VMs on one host"], checklist: ["Explain a hypervisor", "Clone a VM"] },
+    { id: "cc-path-6", title: "Cloud Service Models", order: 6, concepts: ["IaaS, PaaS, SaaS and shared responsibility"], prerequisites: ["Virtualization"], tasks: ["Classify services by model"], topics: ["cc-m2-t3"], skills: ["cc-skill-cloud-fundamentals"], miniProjects: ["Deploy the same app on IaaS and PaaS"], checklist: ["Distinguish IaaS, PaaS, SaaS"] },
+    { id: "cc-path-7", title: "Cloud Deployment and Storage", order: 7, concepts: ["Object, block and file storage; deployment regions"], prerequisites: ["Service models"], tasks: ["Create a storage bucket", "Deploy a static site"], topics: ["cc-m5-t3", "cc-m5-t2"], skills: ["cc-skill-cloud-storage"], miniProjects: ["Host a website from cloud storage"], checklist: ["Create an S3 bucket", "Enable static website hosting"] },
+    { id: "cc-path-8", title: "Cloud Platforms: AWS / Azure / GCP", order: 8, concepts: ["Core services of each platform"], prerequisites: ["Deployment and storage"], tasks: ["Launch a VM on one platform", "Compare pricing"], topics: ["cc-m5-t1", "cc-m4-t2", "cc-m4-t3"], skills: ["cc-skill-aws", "cc-skill-azure", "cc-skill-gcp"], miniProjects: ["Deploy an app on AWS and Azure"], checklist: ["Launch an EC2 instance", "Create an Azure VM"] },
+    { id: "cc-path-9", title: "Cloud Security", order: 9, concepts: ["IAM, encryption, security groups, least privilege"], prerequisites: ["Cloud platforms"], tasks: ["Create an IAM user", "Enable MFA"], topics: ["cc-m3-t2"], skills: ["cc-skill-cloud-security"], miniProjects: ["Apply least-privilege policies"], checklist: ["Create an IAM role", "Encrypt a storage bucket"] },
+    { id: "cc-path-10", title: "Docker and DevOps Fundamentals", order: 10, concepts: ["Container images, CI/CD, infrastructure as code"], prerequisites: ["Cloud security"], tasks: ["Build a Docker image", "Create a CI pipeline"], topics: ["cc-m4-t1"], skills: ["cc-skill-docker", "cc-skill-devops"], miniProjects: ["Containerize and deploy a web app"], checklist: ["Write a Dockerfile", "Run a CI pipeline"] },
+    { id: "cc-path-11", title: "Practical Cloud Projects", order: 11, concepts: ["End-to-end cloud architecture"], prerequisites: ["DevOps fundamentals"], tasks: ["Build a multi-tier project", "Document the architecture"], topics: [], skills: [], miniProjects: ["Build a cloud-hosted application with database and storage"], checklist: ["Deploy a full-stack cloud app", "Write a project report"] }
+  ]
+};
+
+var dsPath = {
+  subject: "ds",
+  title: "Data Science Learning Path",
+  stages: [
+    { id: "ds-path-1", title: "Python Fundamentals", order: 1, concepts: ["Syntax, data types, functions"], prerequisites: ["None"], tasks: ["Write a Python script", "Use lists and dictionaries"], topics: ["ds-m1-t2"], skills: ["ds-skill-python"], miniProjects: ["Command-line calculator"], checklist: ["Use variables and loops", "Define and call a function"] },
+    { id: "ds-path-2", title: "SQL", order: 2, concepts: ["SELECT, JOINs, aggregation"], prerequisites: ["Python fundamentals"], tasks: ["Query a SQLite database", "Join two tables"], topics: ["ds-m2-t2"], skills: ["ds-skill-sql"], miniProjects: ["Student database report"], checklist: ["Write a JOIN query", "Use GROUP BY"] },
+    { id: "ds-path-3", title: "NumPy", order: 3, concepts: ["Arrays, vectorized math"], prerequisites: ["SQL"], tasks: ["Create and reshape arrays", "Matrix multiplication"], topics: [], skills: ["ds-skill-numpy"], miniProjects: ["Grade calculator with NumPy"], checklist: ["Index a 2D array", "Broadcast an operation"] },
+    { id: "ds-path-4", title: "Pandas", order: 4, concepts: ["DataFrames, selection, cleaning"], prerequisites: ["NumPy"], tasks: ["Load a CSV", "Filter and group data"], topics: ["ds-m1-t2", "ds-m3-t1"], skills: ["ds-skill-pandas"], miniProjects: ["Clean a dataset and summarise"], checklist: ["Handle missing values", "Group by category"] },
+    { id: "ds-path-5", title: "Statistics and Probability", order: 5, concepts: ["Distributions, hypothesis testing"], prerequisites: ["Pandas"], tasks: ["Compute mean and standard deviation", "Apply Bayes' theorem"], topics: ["ds-m3-t3"], skills: ["ds-skill-statistics", "ds-skill-probability"], miniProjects: ["Summarize a class marks dataset"], checklist: ["Calculate quartiles", "Interpret a p-value"] },
+    { id: "ds-path-6", title: "Data Cleaning", order: 6, concepts: ["Missing values, duplicates, outliers"], prerequisites: ["Statistics"], tasks: ["Fill missing values", "Remove duplicates"], topics: ["ds-m3-t1", "ds-m3-t2", "ds-m3-t3"], skills: ["ds-skill-data-cleaning"], miniProjects: ["Clean a real-world dataset"], checklist: ["Cap outliers with IQR", "Standardize text fields"] },
+    { id: "ds-path-7", title: "Data Visualization", order: 7, concepts: ["Charts for exploration"], prerequisites: ["Data cleaning"], tasks: ["Draw line and bar charts", "Create a scatter plot"], topics: ["ds-m5-t1", "ds-m5-t2"], skills: ["ds-skill-data-viz"], miniProjects: ["Four-chart dataset dashboard"], checklist: ["Choose the right chart type", "Add titles and labels"] },
+    { id: "ds-path-8", title: "Exploratory Data Analysis", order: 8, concepts: ["Univariate, bivariate, correlation"], prerequisites: ["Visualization"], tasks: ["Profile a dataset", "Find correlated columns"], topics: ["ds-m1-t1"], skills: ["ds-skill-eda"], miniProjects: ["EDA on Iris dataset"], checklist: ["Produce summary statistics", "Draw a correlation heatmap"] },
+    { id: "ds-path-9", title: "Machine Learning", order: 9, concepts: ["Regression, classification, clustering"], prerequisites: ["EDA"], tasks: ["Train a model", "Split train/test data"], topics: ["ds-m4-t3"], skills: ["ds-skill-machine-learning"], miniProjects: ["Predict house prices"], checklist: ["Explain overfitting", "Train a classifier"] },
+    { id: "ds-path-10", title: "Model Evaluation", order: 10, concepts: ["Accuracy, precision, recall, F1, ROC"], prerequisites: ["Machine Learning"], tasks: ["Print a confusion matrix", "Compare models"], topics: [], skills: ["ds-skill-model-evaluation"], miniProjects: ["Compare three classifiers"], checklist: ["Compute F1 score", "Plot an ROC curve"] },
+    { id: "ds-path-11", title: "Practical Data Science Projects", order: 11, concepts: ["End-to-end data projects"], prerequisites: ["Model evaluation"], tasks: ["Complete an end-to-end project", "Present findings"], topics: [], skills: ["ds-skill-feature-engineering"], miniProjects: ["Expense tracker analysis", "Iris classification"], checklist: ["Clean and explore data", "Train and evaluate a model", "Present results"] }
+  ]
+};
+
+/* Careers */
+var ccCareers = [
+  { id: "cc-career-cloud-support", title: "Cloud Support Associate", subject: "cc",
+    overview: "First point of contact for cloud customers; troubleshoots billing, access and basic service issues.",
+    responsibilities: ["Respond to support tickets", "Diagnose access and billing problems", "Escalate complex issues to engineers"],
+    skills: ["cc-skill-cloud-fundamentals", "cc-skill-linux", "cc-skill-networking"],
+    path: ["cc-path-1", "cc-path-2", "cc-path-3", "cc-path-4"],
+    certifications: ["AWS Cloud Practitioner", "Azure Fundamentals (AZ-900)"],
+    projects: ["Deploy a static website on a cloud free tier", "Create a cloud account and launch a VM"],
+    interviews: ["Cloud fundamentals", "Troubleshooting scenarios", "Basic Linux commands"],
+    resume: ["Cloud fundamentals", "Linux basics", "Ticketing systems"],
+    checklist: ["Complete cloud fundamentals path", "Earn a foundational cloud certification"]
+  },
+  { id: "cc-career-cloud-engineer", title: "Cloud Engineer", subject: "cc",
+    overview: "Designs, builds and maintains cloud infrastructure and services.",
+    responsibilities: ["Provision cloud resources", "Automate infrastructure", "Monitor performance and cost"],
+    skills: ["cc-skill-cloud-fundamentals", "cc-skill-aws", "cc-skill-networking", "cc-skill-devops"],
+    path: ["cc-path-4", "cc-path-5", "cc-path-6", "cc-path-7", "cc-path-8", "cc-path-10"],
+    certifications: ["AWS Solutions Architect Associate", "Azure Administrator (AZ-104)"],
+    projects: ["Deploy a multi-tier application", "Automate deployment with CI/CD"],
+    interviews: ["VPC design", "EC2 and S3", "Infrastructure as Code"],
+    resume: ["AWS", "Terraform or CloudFormation", "CI/CD pipelines"],
+    checklist: ["Deploy a production-like architecture", "Automate one deployment pipeline"]
+  },
+  { id: "cc-career-cloud-admin", title: "Cloud Administrator", subject: "cc",
+    overview: "Manages day-to-day cloud operations, access control and cost optimization.",
+    responsibilities: ["Manage user identities", "Monitor spend and usage", "Apply security patches"],
+    skills: ["cc-skill-cloud-security", "cc-skill-aws", "cc-skill-azure"],
+    path: ["cc-path-4", "cc-path-7", "cc-path-8", "cc-path-9"],
+    certifications: ["Azure Administrator (AZ-104)", "AWS SysOps Administrator"],
+    projects: ["Set up IAM roles and policies", "Configure cost alerts and budgets"],
+    interviews: ["IAM policies", "Cost optimization", "Backup and disaster recovery"],
+    resume: ["Identity management", "Cost monitoring", "Backup strategies"],
+    checklist: ["Apply least-privilege access", "Set up billing alerts"]
+  },
+  { id: "cc-career-cloud-dev", title: "Cloud Developer", subject: "cc",
+    overview: "Builds applications that run on cloud platforms using cloud-native services.",
+    responsibilities: ["Write cloud-native code", "Integrate APIs and storage", "Deploy via containers"],
+    skills: ["cc-skill-aws", "cc-skill-docker", "cc-skill-devops"],
+    path: ["cc-path-7", "cc-path-8", "cc-path-10"],
+    certifications: ["AWS Developer Associate", "Azure Developer (AZ-204)"],
+    projects: ["Containerize a Python web app", "Deploy on AWS Elastic Beanstalk"],
+    interviews: ["Serverless computing", "Container orchestration", "REST APIs"],
+    resume: ["Docker", "Serverless functions", "Cloud SDKs"],
+    checklist: ["Deploy a containerized app", "Use a cloud SDK in code"]
+  },
+  { id: "cc-career-devops", title: "DevOps Engineer", subject: "cc",
+    overview: "Bridges development and operations with automation, CI/CD and monitoring.",
+    responsibilities: ["Build CI/CD pipelines", "Manage infrastructure as code", "Monitor application health"],
+    skills: ["cc-skill-devops", "cc-skill-docker", "cc-skill-cloud-security"],
+    path: ["cc-path-8", "cc-path-9", "cc-path-10"],
+    certifications: ["AWS DevOps Engineer Professional", "Certified Kubernetes Administrator"],
+    projects: ["Automate deployment of a containerized app", "Provision infrastructure with Terraform"],
+    interviews: ["Pipeline design", "Container orchestration", "Monitoring tools"],
+    resume: ["GitHub Actions", "Terraform", "Kubernetes"],
+    checklist: ["Run a CI/CD pipeline", "Provision infrastructure as code"]
+  },
+  { id: "cc-career-cloud-security", title: "Cloud Security Engineer", subject: "cc",
+    overview: "Protects cloud environments from threats and ensures compliance.",
+    responsibilities: ["Configure identity and access policies", "Encrypt data at rest and in transit", "Respond to security incidents"],
+    skills: ["cc-skill-cloud-security", "cc-skill-networking", "cc-skill-aws"],
+    path: ["cc-path-8", "cc-path-9"],
+    certifications: ["AWS Security Specialty", "CCSK (Certificate of Cloud Security Knowledge)"],
+    projects: ["Apply least-privilege IAM policies", "Encrypt all storage buckets"],
+    interviews: ["Shared responsibility model", "Incident response", "Encryption standards"],
+    resume: ["IAM", "Encryption", "Security monitoring"],
+    checklist: ["Audit one cloud account for misconfigurations", "Implement MFA everywhere"]
+  },
+  { id: "cc-career-sre", title: "Site Reliability Engineer", subject: "cc",
+    overview: "Ensures cloud services are reliable, scalable and available using software engineering practices.",
+    responsibilities: ["Define service-level objectives", "Automate incident response", "Improve system observability"],
+    skills: ["cc-skill-devops", "cc-skill-aws", "cc-skill-networking"],
+    path: ["cc-path-8", "cc-path-10", "cc-path-11"],
+    certifications: ["AWS DevOps Engineer Professional", "Google Cloud Professional Cloud DevOps Engineer"],
+    projects: ["Set up autoscaling and load balancing", "Build a monitoring dashboard"],
+    interviews: ["SLOs and SLIs", "Chaos engineering", "Capacity planning"],
+    resume: ["Observability", "Autoscaling", "Incident management"],
+    checklist: ["Define an SLO for a service", "Build a health dashboard"]
+  }
+];
+
+var dsCareers = [
+  { id: "ds-career-data-analyst", title: "Data Analyst", subject: "ds",
+    overview: "Collects, cleans and analyses data to produce reports and dashboards for business decisions.",
+    responsibilities: ["Build dashboards", "Write SQL queries", "Present findings to stakeholders"],
+    skills: ["ds-skill-sql", "ds-skill-pandas", "ds-skill-data-viz", "ds-skill-eda"],
+    path: ["ds-path-1", "ds-path-2", "ds-path-4", "ds-path-7", "ds-path-8"],
+    certifications: ["Google Data Analytics", "Microsoft PL-300"],
+    projects: ["Expense Tracker Analysis", "Student Performance Analysis"],
+    interviews: ["SQL", "Pandas", "Chart selection", "Business case studies"],
+    resume: ["SQL", "pandas", "Tableau or Power BI", "Excel"],
+    checklist: ["Build one dashboard", "Write complex SQL queries"]
+  },
+  { id: "ds-career-junior-ds", title: "Junior Data Scientist", subject: "ds",
+    overview: "Assists senior scientists with data preparation, modelling and experiment tracking.",
+    responsibilities: ["Clean and prepare data", "Train baseline models", "Document experiments"],
+    skills: ["ds-skill-python", "ds-skill-pandas", "ds-skill-statistics", "ds-skill-machine-learning"],
+    path: ["ds-path-1", "ds-path-4", "ds-path-5", "ds-path-6", "ds-path-9"],
+    certifications: ["IBM Data Science", "Microsoft Azure Data Scientist"],
+    projects: ["Iris Flower Classification", "Expense Tracker Analysis"],
+    interviews: ["Python", "Statistics", "Supervised learning", "Model evaluation"],
+    resume: ["Python", "pandas", "scikit-learn", "Jupyter"],
+    checklist: ["Train and evaluate one classifier", "Document an experiment end to end"]
+  },
+  { id: "ds-career-ml-engineer", title: "Machine Learning Engineer", subject: "ds",
+    overview: "Deploys and scales machine-learning models in production.",
+    responsibilities: ["Package models as APIs", "Monitor model performance", "Automate retraining"],
+    skills: ["ds-skill-scikit-learn", "ds-skill-model-evaluation", "ds-skill-feature-engineering"],
+    path: ["ds-path-9", "ds-path-10", "ds-path-11"],
+    certifications: ["AWS Machine Learning Specialty", "TensorFlow Developer"],
+    projects: ["Machine Learning Prediction Project"],
+    interviews: ["Model deployment", "ML pipelines", "Feature stores"],
+    resume: ["scikit-learn", "MLOps", "Docker", "FastAPI or Flask"],
+    checklist: ["Deploy a model as an API", "Monitor prediction drift"]
+  },
+  { id: "ds-career-bi-analyst", title: "Business Intelligence Analyst", subject: "ds",
+    overview: "Turns business data into dashboards and reports that guide strategy.",
+    responsibilities: ["Design data models", "Build KPI dashboards", "Support executive decisions"],
+    skills: ["ds-skill-sql", "ds-skill-data-viz", "ds-skill-eda"],
+    path: ["ds-path-2", "ds-path-4", "ds-path-7", "ds-path-8"],
+    certifications: ["Microsoft PL-300", "Tableau Desktop Specialist"],
+    projects: ["Data Visualization Dashboard"],
+    interviews: ["DAX or Power Query", "Data modelling", "KPI design"],
+    resume: ["Power BI", "Tableau", "SQL", "Data modelling"],
+    checklist: ["Publish a KPI dashboard", "Model a star-schema dataset"]
+  },
+  { id: "ds-career-data-engineer", title: "Data Engineer", subject: "ds",
+    overview: "Builds and maintains pipelines that move and store data for analysts and scientists.",
+    responsibilities: ["Design ETL pipelines", "Manage data warehouses", "Ensure data quality"],
+    skills: ["ds-skill-sql", "ds-skill-python", "ds-skill-pandas"],
+    path: ["ds-path-2", "ds-path-4", "ds-path-11"],
+    certifications: ["Google Cloud Data Engineer", "AWS Data Analytics Specialty"],
+    projects: ["Student Performance Analysis"],
+    interviews: ["ETL design", "Data modelling", "Spark or SQL tuning"],
+    resume: ["SQL", "Python", "Airflow", "Data warehousing"],
+    checklist: ["Build one ETL pipeline", "Design a data model"]
+  },
+  { id: "ds-career-python-dev", title: "Python Developer", subject: "ds",
+    overview: "Writes Python applications and libraries, often supporting data pipelines and APIs.",
+    responsibilities: ["Write clean Python code", "Build APIs", "Test and debug applications"],
+    skills: ["ds-skill-python", "ds-skill-pandas"],
+    path: ["ds-path-1", "ds-path-2"],
+    certifications: ["PCAP", "PCPP"],
+    projects: ["Expense Tracker Analysis"],
+    interviews: ["Python OOP", "Decorators and generators", "Unit testing"],
+    resume: ["Python", "Django or Flask", "REST APIs", "pytest"],
+    checklist: ["Publish a Python package", "Write unit tests for a module"]
+  },
+  { id: "ds-career-ai-ml", title: "AI/ML Associate", subject: "ds",
+    overview: "Supports AI and machine-learning projects by preparing data, running experiments and documenting results.",
+    responsibilities: ["Label and prepare data", "Run training experiments", "Track model metrics"],
+    skills: ["ds-skill-machine-learning", "ds-skill-scikit-learn", "ds-skill-data-cleaning"],
+    path: ["ds-path-6", "ds-path-9", "ds-path-10"],
+    certifications: ["Microsoft Azure AI Fundamentals", "Google Cloud ML Engineer"],
+    projects: ["Iris Flower Classification", "Machine Learning Prediction Project"],
+    interviews: ["Supervised vs unsupervised", "Training vs inference", "Bias in data"],
+    resume: ["scikit-learn", "pandas", "Jupyter", "Model evaluation"],
+    checklist: ["Complete an ML experiment end to end", "Report model metrics clearly"]
+  }
+];
+
+/* Projects */
+var ccProjects = [
+  { id: "cc-proj-1", title: "Cloud-Hosted Website", subject: "cc", category: "Cloud Hosting", difficulty: "Beginner",
+    objective: "Host a static website on cloud storage with a custom domain and HTTPS.",
+    requiredSkills: ["cc-skill-cloud-fundamentals", "cc-skill-cloud-storage"],
+    prerequisites: ["Cloud account", "Basic HTML"],
+    technologies: ["Amazon S3", "CloudFront", "Route 53"],
+    steps: ["Create an S3 bucket", "Upload website files", "Enable static website hosting", "Configure CloudFront and custom domain"],
+    expectedOutput: "Website accessible over HTTPS via a custom domain.",
+    outcomes: ["Understand object storage", "Configure a CDN", "Manage DNS records"],
+    relatedModules: [2, 3, 5], relatedTopics: ["cc-m5-t3"],
+    careerRelevance: ["Cloud Support Associate", "Cloud Engineer"]
+  },
+  { id: "cc-proj-2", title: "Cloud Storage Application", subject: "cc", category: "Storage", difficulty: "Beginner",
+    objective: "Build an application that uploads, downloads and organizes files in cloud object storage.",
+    requiredSkills: ["cc-skill-cloud-storage", "cc-skill-python"],
+    prerequisites: ["Python", "Cloud SDK"],
+    technologies: ["Amazon S3", "Python boto3", "IAM"],
+    steps: ["Create an S3 bucket", "Write Python upload/download functions", "Apply bucket policies", "Test file versioning"],
+    expectedOutput: "A working file upload/download application.",
+    outcomes: ["Use cloud storage APIs", "Manage access policies", "Handle object lifecycle"],
+    relatedModules: [3, 5], relatedTopics: ["cc-m5-t3"],
+    careerRelevance: ["Cloud Engineer", "Cloud Developer"]
+  },
+  { id: "cc-proj-3", title: "Virtual Machine Setup", subject: "cc", category: "Compute", difficulty: "Intermediate",
+    objective: "Provision and configure a cloud virtual machine with a web server.",
+    requiredSkills: ["cc-skill-linux", "cc-skill-aws", "cc-skill-virtualization"],
+    prerequisites: ["Linux basics", "Cloud account"],
+    technologies: ["Amazon EC2", "Linux", "SSH", "Security groups"],
+    steps: ["Launch an EC2 instance", "Connect over SSH", "Install a web server", "Configure security group rules"],
+    expectedOutput: "A running web server accessible over the internet.",
+    outcomes: ["Manage cloud instances", "Configure networking", "Harden a server"],
+    relatedModules: [1, 5], relatedTopics: ["cc-m1-t2", "cc-m5-t2"],
+    careerRelevance: ["Cloud Administrator", "Cloud Engineer"]
+  },
+  { id: "cc-proj-4", title: "Cloud Database Application", subject: "cc", category: "Database", difficulty: "Intermediate",
+    objective: "Connect an application to a managed cloud database.",
+    requiredSkills: ["cc-skill-cloud-storage", "cc-skill-sql"],
+    prerequisites: ["SQL basics", "Cloud account"],
+    technologies: ["Amazon RDS", "SQL", "Python"],
+    steps: ["Create an RDS instance", "Design the schema", "Connect the application", "Set up backups"],
+    expectedOutput: "Application reading from and writing to a cloud database.",
+    outcomes: ["Provision managed databases", "Design schemas", "Manage backups"],
+    relatedModules: [5], relatedTopics: ["cc-m5-t4"],
+    careerRelevance: ["Cloud Engineer", "Data Engineer"]
+  },
+  { id: "cc-proj-5", title: "Containerized Application", subject: "cc", category: "Containers", difficulty: "Intermediate",
+    objective: "Containerize an application and deploy it to a cloud container service.",
+    requiredSkills: ["cc-skill-docker", "cc-skill-devops"],
+    prerequisites: ["Docker basics", "Cloud account"],
+    technologies: ["Docker", "Amazon ECS", "GitHub Actions"],
+    steps: ["Write a Dockerfile", "Build and push the image", "Create an ECS cluster", "Deploy the service"],
+    expectedOutput: "Containerized application running on a cloud orchestrator.",
+    outcomes: ["Build container images", "Use container registries", "Deploy orchestrated services"],
+    relatedModules: [4, 5], relatedTopics: ["cc-m4-t1"],
+    careerRelevance: ["DevOps Engineer", "Cloud Developer"]
+  },
+  { id: "cc-proj-6", title: "Basic Cloud Deployment Project", subject: "cc", category: "Deployment", difficulty: "Intermediate",
+    objective: "Deploy a multi-tier application with load balancing and autoscaling.",
+    requiredSkills: ["cc-skill-deployment", "cc-skill-cloud-security"],
+    prerequisites: ["Containerized application", "Cloud security basics"],
+    technologies: ["AWS Elastic Beanstalk", "Auto Scaling", "Elastic Load Balancer"],
+    steps: ["Package the application", "Configure a load balancer", "Set up autoscaling", "Monitor health"],
+    expectedOutput: "Scalable, load-balanced cloud application.",
+    outcomes: ["Design for scale", "Monitor application health", "Handle traffic spikes"],
+    relatedModules: [4, 5], relatedTopics: ["cc-m4-t1", "cc-m5-t2"],
+    careerRelevance: ["Site Reliability Engineer", "DevOps Engineer"]
+  }
+];
+
+var dsProjects = [
+  { id: "ds-proj-1", title: "Expense Tracker Analysis", subject: "ds", category: "Data Analysis", difficulty: "Beginner",
+    objective: "Analyze personal expense data to find spending patterns and savings opportunities.",
+    requiredSkills: ["ds-skill-pandas", "ds-skill-data-viz", "ds-skill-eda"],
+    prerequisites: ["Python", "Pandas"],
+    technologies: ["pandas", "matplotlib", "seaborn", "Jupyter"],
+    steps: ["Load expense data", "Clean missing values", "Group by category", "Plot monthly trends", "Identify top spending areas"],
+    expectedOutput: "A Jupyter notebook with cleaned data, summary statistics and charts.",
+    outcomes: ["Data cleaning", "Exploratory analysis", "Visual storytelling"],
+    relatedModules: [1, 3, 5], relatedTopics: ["ds-m1-t2", "ds-m3-t1", "ds-m5-t1"],
+    careerRelevance: ["Data Analyst", "Junior Data Scientist"]
+  },
+  { id: "ds-proj-2", title: "Iris Flower Classification", subject: "ds", category: "Machine Learning", difficulty: "Beginner",
+    objective: "Classify Iris species from sepal and petal measurements using machine learning.",
+    requiredSkills: ["ds-skill-machine-learning", "ds-skill-scikit-learn", "ds-skill-model-evaluation"],
+    prerequisites: ["Pandas", "scikit-learn"],
+    technologies: ["scikit-learn", "pandas", "matplotlib"],
+    steps: ["Load the Iris dataset", "Split into train/test sets", "Train a classifier", "Evaluate with accuracy and confusion matrix", "Visualize decision boundaries"],
+    expectedOutput: "A trained classification model with an evaluation report.",
+    outcomes: ["Supervised learning", "Model evaluation", "Classification metrics"],
+    relatedModules: [4, 5], relatedTopics: ["ds-m4-t3", "ds-m5-t2"],
+    careerRelevance: ["Junior Data Scientist", "Machine Learning Engineer"]
+  },
+  { id: "ds-proj-3", title: "Exploratory Data Analysis", subject: "ds", category: "EDA", difficulty: "Beginner",
+    objective: "Profile an unfamiliar dataset and produce a summary report with charts.",
+    requiredSkills: ["ds-skill-eda", "ds-skill-pandas", "ds-skill-data-viz"],
+    prerequisites: ["Pandas", "matplotlib"],
+    technologies: ["pandas", "matplotlib", "seaborn"],
+    steps: ["Load the dataset", "Inspect shape and data types", "Check for missing values", "Plot distributions", "Compute correlations"],
+    expectedOutput: "An EDA report with profile statistics and visualizations.",
+    outcomes: ["Dataset profiling", "Anomaly detection", "Correlation analysis"],
+    relatedModules: [1, 5], relatedTopics: ["ds-m1-t1", "ds-m5-t1"],
+    careerRelevance: ["Data Analyst", "Business Intelligence Analyst"]
+  },
+  { id: "ds-proj-4", title: "Data Visualization Dashboard", subject: "ds", category: "Visualization", difficulty: "Intermediate",
+    objective: "Build an interactive dashboard showing key metrics from a dataset.",
+    requiredSkills: ["ds-skill-data-viz", "ds-skill-eda"],
+    prerequisites: ["EDA", "matplotlib"],
+    technologies: ["matplotlib", "seaborn", "streamlit or plotly"],
+    steps: ["Select key metrics", "Create individual charts", "Arrange in a dashboard layout", "Add filters", "Export screenshots"],
+    expectedOutput: "A dashboard displaying key performance indicators with filters.",
+    outcomes: ["Dashboard design", "Metric selection", "Visual communication"],
+    relatedModules: [5], relatedTopics: ["ds-m5-t2", "ds-m5-t3"],
+    careerRelevance: ["Business Intelligence Analyst", "Data Analyst"]
+  },
+  { id: "ds-proj-5", title: "Student Performance Analysis", subject: "ds", category: "Analysis", difficulty: "Intermediate",
+    objective: "Analyze student marks to find factors affecting performance.",
+    requiredSkills: ["ds-skill-pandas", "ds-skill-statistics", "ds-skill-eda"],
+    prerequisites: ["Statistics", "Pandas"],
+    technologies: ["pandas", "scipy", "matplotlib"],
+    steps: ["Load student data", "Clean and merge datasets", "Analyze marks by department", "Test for significant differences", "Report findings"],
+    expectedOutput: "An analysis report with statistics and recommendations.",
+    outcomes: ["Hypothesis testing", "Group comparison", "Data-driven recommendations"],
+    relatedModules: [3, 5], relatedTopics: ["ds-m3-t3", "ds-m5-t3"],
+    careerRelevance: ["Data Analyst", "Data Scientist"]
+  },
+  { id: "ds-proj-6", title: "Machine Learning Prediction Project", subject: "ds", category: "Prediction", difficulty: "Intermediate",
+    objective: "Build a predictive model for a real-world target variable.",
+    requiredSkills: ["ds-skill-machine-learning", "ds-skill-feature-engineering", "ds-skill-model-evaluation"],
+    prerequisites: ["Machine learning basics", "Feature engineering"],
+    technologies: ["scikit-learn", "pandas", "matplotlib"],
+    steps: ["Select a dataset", "Engineer features", "Train and tune a model", "Evaluate on held-out data", "Document the pipeline"],
+    expectedOutput: "A predictive model with a full training and evaluation pipeline.",
+    outcomes: ["End-to-end ML", "Feature engineering", "Model tuning"],
+    relatedModules: [4], relatedTopics: ["ds-m4-t3"],
+    careerRelevance: ["Machine Learning Engineer", "AI/ML Associate"]
+  }
+];
+
+/* Interviews */
+var ccInterviews = {
+  subject: "cc",
+  sections: [
+    { id: "cc-int-fundamentals", title: "Cloud Fundamentals", questions: [
+      { q: "What is cloud computing?", a: "On-demand delivery of computing resources over the internet with pay-as-you-go pricing.", topic: "cc-m1-t1" },
+      { q: "Name the five essential characteristics of cloud computing.", a: "On-demand self-service, broad network access, resource pooling, rapid elasticity, measured service.", topic: "cc-m1-t1" },
+      { q: "What is the difference between CapEx and OpEx in cloud?", a: "CapEx is upfront hardware spending; OpEx is pay-as-you-go operational spending in the cloud.", topic: "cc-m1-t1" }
+    ]},
+    { id: "cc-int-servicemodels", title: "Service Models", questions: [
+      { q: "Distinguish IaaS, PaaS and SaaS.", a: "IaaS provides virtual machines/storage; PaaS provides a development platform; SaaS provides ready-to-use software.", topic: "cc-m2-t3" },
+      { q: "Give one example of each service model.", a: "IaaS: AWS EC2; PaaS: Google App Engine; SaaS: Salesforce.", topic: "cc-m2-t3" }
+    ]},
+    { id: "cc-int-deployment", title: "Deployment Models", questions: [
+      { q: "Compare public, private, hybrid and community clouds.", a: "Public: shared over internet. Private: dedicated to one organization. Hybrid: mix of public and private. Community: shared by organizations with common concerns.", topic: "cc-m2-t2" }
+    ]},
+    { id: "cc-int-virtualization", title: "Virtualization", questions: [
+      { q: "What is a hypervisor and name two types.", a: "A hypervisor creates and manages VMs. Type 1 runs on hardware (Xen, VMware ESXi); Type 2 runs on an OS (VirtualBox).", topic: "cc-m1-t2" },
+      { q: "Name three virtualization technologies from the syllabus.", a: "Xen, VMware and Hyper-V.", topic: "cc-m1-t2" }
+    ]},
+    { id: "cc-int-networking", title: "Networking", questions: [
+      { q: "What is the difference between a public and private subnet?", a: "A public subnet has a route to an internet gateway; a private subnet does not.", topic: "cc-m2-t4" }
+    ]},
+    { id: "cc-int-storage", title: "Storage", questions: [
+      { q: "Compare object, block and file storage.", a: "Object storage (S3) stores unstructured data as objects. Block storage (EBS) provides raw volumes. File storage (EFS) provides shared file systems.", topic: "cc-m5-t3" }
+    ]},
+    { id: "cc-int-security", title: "Security", questions: [
+      { q: "What is the shared responsibility model?", a: "The cloud provider secures the cloud infrastructure; the customer secures data, identities and configurations.", topic: "cc-m3-t2" }
+    ]},
+    { id: "cc-int-awsazure", title: "AWS / Azure Fundamentals", questions: [
+      { q: "Name three core AWS services.", a: "EC2 (compute), S3 (storage), IAM (identity).", topic: "cc-m5-t1" },
+      { q: "Name three core Azure services.", a: "Azure Virtual Machines, Azure Storage, Azure Active Directory.", topic: "cc-m4-t3" }
+    ]},
+    { id: "cc-int-scenario", title: "Scenario-Based", questions: [
+      { q: "A company wants to host a website with no server management. Which service model fits?", a: "PaaS or SaaS, depending on whether they build the app or use a ready-made one.", topic: "cc-m2-t3" },
+      { q: "A startup needs a database but no DBA. Which AWS service fits?", a: "Amazon RDS (managed relational database).", topic: "cc-m5-t4" }
+    ]}
+  ]
+};
+
+var dsInterviews = {
+  subject: "ds",
+  sections: [
+    { id: "ds-int-python", title: "Python", questions: [
+      { q: "What is a list comprehension?", a: "A concise way to create lists: [x*2 for x in range(5)].", topic: "ds-m1-t2" },
+      { q: "How do you read a CSV in pandas?", a: "pd.read_csv(\"file.csv\")", topic: "ds-m1-t3" }
+    ]},
+    { id: "ds-int-sql", title: "SQL", questions: [
+      { q: "Write a query to find the second-highest salary.", a: "SELECT MAX(salary) FROM employees WHERE salary < (SELECT MAX(salary) FROM employees);", topic: "ds-m2-t2" },
+      { q: "What is the difference between INNER and LEFT JOIN?", a: "INNER keeps matching rows from both tables; LEFT keeps all left-table rows with NULL where no match.", topic: "ds-m2-t2" }
+    ]},
+    { id: "ds-int-stats", title: "Statistics", questions: [
+      { q: "What is the difference between mean and median?", a: "Mean is the average; median is the middle value when sorted and is robust to outliers.", topic: "ds-m3-t3" },
+      { q: "What is a p-value?", a: "The probability of observing results at least as extreme under the null hypothesis; small p-values reject the null.", topic: "ds-m3-t3" }
+    ]},
+    { id: "ds-int-probability", title: "Probability", questions: [
+      { q: "State Bayes' theorem.", a: "P(A|B) = P(B|A) * P(A) / P(B)", topic: "ds-m3-t3" }
+    ]},
+    { id: "ds-int-numpy", title: "NumPy", questions: [
+      { q: "How do you create a 3x3 identity matrix?", a: "np.eye(3)", topic: "ds-m1-t2" }
+    ]},
+    { id: "ds-int-pandas", title: "Pandas", questions: [
+      { q: "How do you handle missing values in a DataFrame?", a: "df.dropna() removes missing rows; df.fillna(value) replaces them.", topic: "ds-m3-t1" }
+    ]},
+    { id: "ds-int-viz", title: "Data Visualization", questions: [
+      { q: "When use a histogram vs a box plot?", a: "Histogram shows distribution of one variable; box plot compares distributions across groups and shows outliers.", topic: "ds-m5-t1" }
+    ]},
+    { id: "ds-int-ml", title: "Machine Learning", questions: [
+      { q: "What is overfitting?", a: "A model learns training data too well, including noise, and performs poorly on new data.", topic: "ds-m4-t3" },
+      { q: "What is the difference between classification and regression?", a: "Classification predicts discrete categories; regression predicts continuous values.", topic: "ds-m4-t3" }
+    ]},
+    { id: "ds-int-eval", title: "Model Evaluation", questions: [
+      { q: "What are precision and recall?", a: "Precision = TP/(TP+FP); Recall = TP/(TP+FN).", topic: "ds-m4-t3" }
+    ]},
+    { id: "ds-int-scenario", title: "Scenario-Based", questions: [
+      { q: "Your model has 99% accuracy but the positive class is rare. What do you check?", a: "Check precision, recall, F1 and confusion matrix; accuracy is misleading for imbalanced data.", topic: "ds-m4-t3" }
+    ]}
+  ]
+};
+
+/* Hackathons */
+var hackathons = {
+  title: "Hackathons & Practical Experience",
+  verified: [],
+  preparation: [
+    { id: "hack-prep-1", title: "Pick a focused problem", desc: "Solve one real problem well rather than many features poorly." },
+    { id: "hack-prep-2", title: "Form a balanced team", desc: "Combine frontend, backend and data skills where possible." },
+    { id: "hack-prep-3", title: "Time-box each stage", desc: "Allocate time for ideation, building, testing and presentation." },
+    { id: "hack-prep-4", title: "Use familiar tools", desc: "A hackathon is not the time to learn an entirely new stack." },
+    { id: "hack-prep-5", title: "Prepare a 3-minute demo", desc: "Show the problem, the solution and the output clearly." }
+  ],
+  projectIdeas: [
+    { subject: "cc", title: "Serverless expense tracker", desc: "A cloud function that stores expenses in object storage and serves a dashboard." },
+    { subject: "cc", title: "Multi-region backup tool", desc: "Copies objects between two cloud regions on a schedule." },
+    { subject: "ds", title: "Real-time sentiment dashboard", desc: "Streams text, runs sentiment analysis and visualizes results." },
+    { subject: "ds", title: "Student performance predictor", desc: "Predicts final grades from midterm and attendance data." }
+  ],
+  teamTips: [
+    "Assign clear roles: presenter, coder, tester, researcher.",
+    "Commit code frequently with descriptive messages.",
+    "Keep a shared document of decisions and blockers."
+  ],
+  problemSolving: [
+    "Read the problem statement twice before coding.",
+    "Break the problem into small, testable pieces.",
+    "Build a minimum working version first, then improve."
+  ],
+  submissionChecklist: [
+    "Code is in a public repository.",
+    "README explains how to run the project.",
+    "Demo video or screenshots are included.",
+    "All team members can present the project."
+  ],
+  presentationGuidance: [
+    "Start with the problem, not the technology.",
+    "Show a live demo or screenshots within the first two minutes.",
+    "End with what you learned and next steps."
+  ]
+};
+
+/* Make all new data available to the app and Node tests. */
+window.dsModules = dsModules;
+window.dsResources = dsResources;
+window.ccTopics = ccTopics;
+window.ccTopicDetails = ccTopicDetails;
+window.ccSkills = ccSkills;
+window.dsSkills = dsSkills;
+window.ccPath = ccPath;
+window.dsPath = dsPath;
+window.ccCareers = ccCareers;
+window.dsCareers = dsCareers;
+window.ccProjects = ccProjects;
+window.dsProjects = dsProjects;
+window.ccInterviews = ccInterviews;
+window.dsInterviews = dsInterviews;
+window.hackathons = hackathons;
+
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { laboratory, labMeta, student, social, experiments, modules, tools, resources, projects, cloudComputing };
+  module.exports = { laboratory, labMeta, student, social, experiments, modules, tools, resources, projects, cloudComputing, dsModules, dsResources, ccTopics, ccTopicDetails, ccSkills, dsSkills, ccPath, dsPath, ccCareers, dsCareers, ccProjects, dsProjects, ccInterviews, dsInterviews, hackathons };
 }

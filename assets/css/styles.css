@@ -4227,3 +4227,671 @@ body.lab2-fs-open {
   .home-hero { padding: 26px 20px; }
   .home-hero__title { letter-spacing: -0.8px; }
 }
+
+/* ==========================================================================
+   LEARNING PLATFORM - Subject dropdown navigation
+   ========================================================================== */
+.subject-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 55;
+  min-width: 280px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-lg);
+  background: var(--surface-solid);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.subject-dropdown.is-open {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.subject-dropdown__head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.subject-dropdown__icon {
+  display: grid; place-items: center; width: 34px; height: 34px;
+  border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border);
+  color: var(--accent);
+}
+.subject-dropdown__icon svg { width: 18px; height: 18px; }
+.subject-dropdown__title { flex: 1; min-width: 0; }
+.subject-dropdown__title strong { display: block; font-size: 15px; font-weight: 700; color: var(--text); }
+.subject-dropdown__title small { display: block; font-size: 12px; color: var(--text-muted); }
+.subject-dropdown__list { padding: 8px; }
+.subject-dropdown__item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: var(--r-sm);
+  border: 1px solid transparent; background: transparent;
+  color: var(--text-muted); font-size: 14px; cursor: pointer;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.subject-dropdown__item:hover, .subject-dropdown__item.is-active {
+  background: var(--surface-2); color: var(--text); border-color: var(--border-strong);
+}
+.subject-dropdown__item.kind--overview { color: var(--accent-2); }
+.subject-dropdown__item.kind--tutor { color: var(--accent-3); }
+.subject-dropdown__item.kind--skill { color: var(--gold); }
+.subject-dropdown__item.kind--career { color: var(--accent); }
+.subject-dropdown__item.kind--project { color: #a855f7; }
+.subject-dropdown__item.kind--interview { color: #ec4899; }
+.subject-dropdown__item.kind--practice { color: #10b981; }
+.subject-dropdown__item .chip { flex: none; font-size: 10.5px; padding: 3px 8px; }
+.subject-dropdown__arrow { flex: none; color: var(--text-dim); }
+.home-grid .home-card:hover .subject-dropdown { /* kept closed via JS */ }
+
+/* ==========================================================================
+   LEARNING PLATFORM - Topic / module pages
+   ========================================================================== */
+.learning-hero {
+  display: flex; flex-direction: column; gap: 16px;
+  padding: 22px 24px; border-radius: var(--r-lg);
+  border: 1px solid var(--border); background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+.learning-hero__eyebrow { font-size: 11.5px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent); margin: 0; }
+.learning-hero__title { margin: 4px 0 0; font-size: clamp(24px, 3.5vw, 34px); line-height: 1.18; letter-spacing: -0.5px; color: var(--text); }
+.learning-hero__sub { margin: 8px 0 0; color: var(--text-muted); font-size: 15px; max-width: 62ch; }
+.learning-hero__meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.topic-nav {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px;
+  padding: 14px 16px; border-radius: var(--r-md);
+  border: 1px solid var(--border); background: var(--surface-2);
+}
+.topic-nav__btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 7px 14px; border-radius: 99px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text-muted); font-size: 13px; cursor: pointer;
+  white-space: nowrap; transition: all var(--dur) var(--ease);
+}
+.topic-nav__btn:hover { border-color: var(--accent); color: var(--text); background: var(--surface-2); }
+.topic-nav__btn.is-active { background: var(--grad-brand); border-color: transparent; color: #04131f; }
+
+.topic-detail {
+  display: grid; gap: 20px;
+}
+.topic-detail__panel {
+  border: 1px solid var(--border); border-radius: var(--r-lg);
+  background: var(--surface); box-shadow: var(--shadow-md);
+}
+.topic-detail__head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px; border-bottom: 1px solid var(--border);
+  background: var(--surface-2); border-radius: var(--r-md) var(--r-md) 0 0;
+}
+.topic-detail__head h2 { margin: 0; font-size: 19px; color: var(--text); }
+.topic-detail__meta { font-size: 12px; color: var(--text-muted); }
+.topic-detail__body { padding: 20px; }
+.topic-detail__section { margin-bottom: 20px; }
+.topic-detail__section:last-child { margin-bottom: 0; }
+.topic-detail__section-label {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12.5px; font-weight: 750; letter-spacing: 0.6px;
+  text-transform: uppercase; color: var(--accent);
+  margin: 0 0 10px;
+}
+.topic-detail__section-label .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.topic-detail p { color: var(--text-muted); line-height: 1.7; margin: 0 0 10px; }
+.topic-detail p:last-child { margin-bottom: 0; }
+.topic-detail ul { color: var(--text-muted); line-height: 1.7; margin: 0 0 10px; padding-left: 20px; }
+.topic-detail ul li { margin-bottom: 6px; }
+.topic-detail code { font-family: var(--mono); font-size: 12.5px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 5px; padding: 2px 7px; color: var(--text); }
+.topic-detail pre { background: #0b1322; border: 1px solid var(--border); border-radius: var(--r-md); padding: 14px 16px; overflow-x: auto; margin: 10px 0 0; }
+.topic-detail pre code { background: transparent; border: none; padding: 0; color: #d6e2f5; display: block; font-size: 12.5px; line-height: 1.65; white-space: pre; }
+
+.topic-breadcrumb {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 13px; color: var(--text-muted); margin-bottom: 12px;
+}
+.topic-breadcrumb a { color: var(--accent); text-decoration: none; transition: color var(--dur) var(--ease); }
+.topic-breadcrumb a:hover { text-decoration: underline; }
+
+/* ==========================================================================
+   LEARNING PLATFORM - FAQ system
+   ========================================================================== */
+.faq-toolbar {
+  display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px;
+  align-items: center;
+}
+.faq-search {
+  position: relative; flex: 1 1 260px; min-width: 0;
+}
+.faq-search input {
+  width: 100%; padding: 10px 14px 10px 40px; border-radius: 12px;
+  border: 1px solid var(--border); background: var(--surface-2);
+  color: var(--text); font: inherit; font-size: 14px;
+}
+.faq-search input:focus { outline: none; border-color: var(--accent); }
+.faq-search svg {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  width: 16px; height: 16px; color: var(--text-dim);
+}
+.faq-filters { display: flex; flex-wrap: wrap; gap: 7px; }
+.faq-filter {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 99px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text-muted); font-size: 12.5px; cursor: pointer;
+  white-space: nowrap; transition: all var(--dur) var(--ease);
+}
+.faq-filter:hover { border-color: var(--border-strong); color: var(--text); }
+.faq-filter.is-active { background: var(--grad-brand); border-color: transparent; color: #04131f; }
+.faq-filter__count { font-size: 10.5px; opacity: 0.8; }
+
+.faq-list { display: grid; gap: 10px; }
+.faq-item {
+  border: 1px solid var(--border); border-radius: var(--r-md);
+  background: var(--surface); overflow: hidden; transition: border-color var(--dur) var(--ease);
+}
+.faq-item:hover { border-color: var(--border-strong); }
+.faq-item__q {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 13px 16px; cursor: pointer;
+  font-size: 14px; font-weight: 600; color: var(--text);
+  transition: color var(--dur) var(--ease);
+}
+.faq-item__q:hover { color: var(--accent); }
+.faq-item__num {
+  flex: none; width: 26px; height: 26px; display: grid; place-items: center;
+  border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border);
+  color: var(--text-muted); font-size: 12px; font-weight: 700;
+}
+.faq-item__q.is-open .faq-item__num { background: var(--grad-brand); color: #04131f; border-color: transparent; }
+.faq-item__toggle { flex: none; color: var(--text-dim); transition: transform var(--dur) var(--ease); }
+.faq-item__q.is-open .faq-item__toggle { transform: rotate(180deg); color: var(--accent); }
+.faq-item__a {
+  padding: 0 16px 16px; color: var(--text-muted); line-height: 1.65;
+  max-height: 0; overflow: hidden; transition: max-height 0.25s var(--ease);
+}
+.faq-item__a.is-open { max-height: 600px; }
+.faq-item__a p { margin: 0 0 8px; }
+.faq-item__a p:last-child { margin-bottom: 0; }
+.faq-item__a a { color: var(--accent); text-decoration: underline; font-size: 13px; }
+.faq-empty { grid-column: 1 / -1; text-align: center; padding: 40px 20px; color: var(--text-muted); }
+
+/* ==========================================================================
+   LEARNING PLATFORM - Chatbot interface
+   ========================================================================== */
+.chatbot-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@media (min-width: 900px) {
+  .chatbot-wrap { grid-template-columns: minmax(0, 1fr) minmax(300px, 420px); }
+}
+.chatbot-panel {
+  border: 1px solid var(--border); border-radius: var(--r-lg);
+  background: var(--surface); box-shadow: var(--shadow-md);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.chatbot-panel--sidebar {
+  flex-direction: column; border: none; box-shadow: none; background: transparent;
+}
+.chatbot__head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 18px; border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.chatbot__head-info { display: flex; flex-direction: column; gap: 2px; }
+.chatbot__head-title { margin: 0; font-size: 15px; font-weight: 700; color: var(--text); }
+.chatbot__head-sub { margin: 0; font-size: 12px; color: var(--text-muted); }
+.chatbot__actions { display: flex; gap: 8px; align-items: center; }
+.chatbot__actions .icon-btn { padding: 0; width: 34px; height: 34px; }
+
+.chatbot__messages {
+  flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 12px;
+  overscroll-behavior: contain;
+}
+.chatbot__msg { display: flex; gap: 10px; max-width: 88%; }
+.chatbot__msg--user { flex-direction: row-reverse; margin-left: auto; }
+.chatbot__msg--assistant { margin-right: auto; }
+.chatbot__bubble {
+  padding: 10px 14px; border-radius: var(--r-md); font-size: 14px; line-height: 1.6;
+  color: var(--text); max-width: 100%;
+}
+.chatbot__msg--user .chatbot__bubble {
+  background: var(--grad-brand); color: #04131f; border-bottom-right-radius: 4px;
+}
+.chatbot__msg--assistant .chatbot__bubble {
+  background: var(--surface-2); border: 1px solid var(--border); border-bottom-left-radius: 4px;
+  color: var(--text-muted);
+}
+.chatbot__bubble p { margin: 0 0 8px; }
+.chatbot__bubble p:last-child { margin-bottom: 0; }
+.chatbot__bubble ul { margin: 0 0 8px; padding-left: 18px; color: var(--text-muted); }
+.chatbot__bubble ul li { margin-bottom: 4px; }
+.chatbot__bubble code { font-family: var(--mono); font-size: 12.5px; background: rgba(0,0,0,0.15); border: 1px solid rgba(255,255,255,0.08); border-radius: 5px; padding: 2px 7px; }
+.chatbot__meta { font-size: 11px; color: var(--text-dim); margin-top: 4px; display: block; }
+
+.chatbot__input-wrap {
+  display: flex; gap: 8px; padding: 14px 18px; border-top: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.chatbot__input { flex: 1; min-width: 0; padding: 10px 14px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: 14px; }
+.chatbot__input:focus { outline: none; border-color: var(--accent); }
+.chatbot__send { flex: none; width: 44px; height: 44px; display: grid; place-items: center;
+  border-radius: 11px; border: 1px solid var(--border); background: var(--surface); color: var(--accent); cursor: pointer; }
+.chatbot__send:hover { background: var(--surface-2); border-color: var(--border-strong); }
+.chatbot__send:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.chatbot__suggest {
+  display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px; border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.chatbot__suggest label { font-size: 11.5px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-dim); margin: 0 0 8px; width: 100%; }
+.chatbot__chip {
+  display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px;
+  border-radius: 99px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text-muted); font-size: 13px; cursor: pointer; white-space: nowrap;
+  transition: all var(--dur) var(--ease);
+}
+.chatbot__chip:hover { border-color: var(--accent); color: var(--text); background: var(--surface-2); }
+
+.chatbot__loading {
+  display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+  font-size: 13px; color: var(--text-muted); background: var(--surface-2);
+}
+.chatbot__dots { display: flex; gap: 4px; }
+.chatbot__dots div { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: chatbotBounce 1.4s infinite both; }
+.chatbot__dots div:nth-child(2) { animation-delay: 0.2s; }
+.chatbot__dots div:nth-child(3) { animation-delay: 0.4s; }
+@keyframes chatbotBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.chatbot-empty { grid-column: 1 / -1; text-align: center; padding: 40px 20px; color: var(--text-muted); }
+
+/* ==========================================================================
+   LEARNING PLATFORM - Practice questions / MCQs
+   ========================================================================== */
+.practice-toolbar {
+  display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; align-items: center;
+}
+.practice-filter {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 99px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text-muted); font-size: 12.5px; cursor: pointer;
+  white-space: nowrap; transition: all var(--dur) var(--ease);
+}
+.practice-filter.is-active { background: var(--grad-brand); border-color: transparent; color: #04131f; }
+
+.practice-list { display: grid; gap: 12px; }
+.practice-item {
+  border: 1px solid var(--border); border-radius: var(--r-lg);
+  background: var(--surface); overflow: hidden;
+}
+.practice-item__head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.practice-item__num { flex: none; width: 26px; height: 26px; display: grid; place-items: center;
+  border-radius: 8px; background: var(--grad-brand); color: #04131f; font-size: 12px; font-weight: 800; }
+.practice-item__type { font-size: 11.5px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--accent); }
+.practice-item__q { padding: 16px; font-size: 14.5px; color: var(--text); line-height: 1.6; }
+.practice-item__q p { margin: 0 0 8px; }
+.practice-item__q p:last-child { margin-bottom: 0; }
+.practice-item__options { padding: 0 16px 14px; display: grid; gap: 8px; }
+.practice-item__option {
+  display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+  border: 1px solid var(--border); border-radius: var(--r-sm);
+  background: var(--surface-2); color: var(--text); cursor: pointer;
+  transition: all var(--dur) var(--ease);
+}
+.practice-item__option:hover { border-color: var(--accent); background: var(--surface); }
+.practice-item__option.is-selected { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+.practice-item__option.is-correct { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, var(--surface)); color: var(--text); }
+.practice-item__option.is-wrong { border-color: #f87171; background: color-mix(in srgb, #f87171 14%, var(--surface)); color: var(--text); }
+.practice-item__option input { width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
+.practice-item__feedback {
+  padding: 12px 16px; border-top: 1px solid var(--border);
+  background: var(--surface-2); font-size: 13.5px; color: var(--text-muted);
+  max-height: 0; overflow: hidden; transition: max-height 0.25s var(--ease);
+}
+.practice-item__feedback.is-open { max-height: 400px; }
+.practice-item__feedback strong { color: var(--text); }
+
+.practice-nav {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.practice-progress { font-size: 13px; color: var(--text-muted); }
+
+/* ==========================================================================
+   LEARNING PLATFORM - Skills dashboard
+   ========================================================================== */
+.skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 18px; }
+.skill-card {
+  border: 1px solid var(--border); border-radius: var(--r-lg);
+  background: var(--surface); box-shadow: var(--shadow-md);
+  overflow: hidden; display: flex; flex-direction: column;
+}
+.skill-card__head {
+  padding: 16px 18px; border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.skill-card__head-info { display: flex; align-items: center; gap: 10px; }
+.skill-card__icon {
+  display: grid; place-items: center; width: 36px; height: 36px;
+  border-radius: 10px; background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); color: var(--accent);
+}
+.skill-card__icon svg { width: 19px; height: 19px; }
+.skill-card__title { flex: 1; min-width: 0; font-size: 15px; font-weight: 700; color: var(--text); }
+.skill-card__level {
+  flex: none; font-size: 10.5px; font-weight: 700; letter-spacing: 0.6px;
+  text-transform: uppercase; padding: 3px 8px; border-radius: 6px;
+  background: color-mix(in srgb, var(--text-muted) 15%, transparent);
+  color: var(--text-muted); border: 1px solid color-mix(in srgb, var(--text-muted) 25%, transparent);
+}
+.skill-card__level--beginner { color: var(--accent-3); border-color: color-mix(in srgb, var(--accent-3) 35%, transparent); background: color-mix(in srgb, var(--accent-3) 12%, transparent); }
+.skill-card__level--intermediate { color: var(--gold); border-color: color-mix(in srgb, var(--gold) 35%, transparent); background: color-mix(in srgb, var(--gold) 12%, transparent); }
+.skill-card__level--advanced { color: #f472b6; border-color: color-mix(in srgb, #f472b6 35%, transparent); background: color-mix(in srgb, #f472b6 12%, transparent); }
+.skill-card__body { padding: 16px 18px; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+.skill-card__desc { font-size: 13.5px; color: var(--text-muted); line-height: 1.6; margin: 0; }
+.skill-card__meta { font-size: 12px; color: var(--text-dim); }
+.skill-card__meta b { color: var(--text); }
+.skill-card__status {
+  display: flex; align-items: center; gap: 8px; margin-top: 6px;
+  font-size: 12.5px; font-weight: 600;
+}
+.skill-card__status-dot {
+  width: 10px; height: 10px; border-radius: 50%; flex: none;
+  background: var(--text-dim);
+}
+.skill-card__status-dot--not-started { background: var(--text-dim); }
+.skill-card__status-dot--learning { background: var(--accent-2); }
+.skill-card__status-dot--completed { background: var(--ok); }
+.skill-card__actions {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  padding: 14px 18px; border-top: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.skill-card__actions .btn { padding: 9px 12px; font-size: 13px; }
+
+.skills-stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 24px;
+}
+.skill-stat {
+  border: 1px solid var(--border); border-radius: var(--r-lg);
+  background: var(--surface); padding: 18px; text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+.skill-stat__value { display: block; font-size: 28px; font-weight: 800; color: var(--accent); }
+.skill-stat__label { font-size: 12.5px; color: var(--text-muted); margin-top: 4px; }
+
+.skill-form {
+  border: 1px solid var(--border); border-radius: var(--r-lg);
+  background: var(--surface); padding: 22px; box-shadow: var(--shadow-md);
+}
+.skill-form__head { margin-bottom: 18px; }
+.skill-form__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.skill-form__label { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
+.skill-form__select, .skill-form__input {
+  width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text); font: inherit; font-size: 14px;
+}
+.skill-form__select:focus, .skill-form__input:focus { outline: none; border-color: var(--accent); }
+
+/* ==========================================================================
+   LEARNING PLATFORM - Learning paths / roadmaps
+   ========================================================================== */
+.path-stages { display: grid; gap: 16px; }
+.path-stage {
+  border: 1px solid var(--border); border-radius: var(--r-lg);
+  background: var(--surface); overflow: hidden; display: flex; flex-direction: column;
+}
+.path-stage__head {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 18px; border-bottom: 1px solid var(--border);
+  background: var(--surface-2); cursor: pointer;
+}
+.path-stage__num {
+  flex: none; width: 30px; height: 30px; display: grid; place-items: center;
+  border-radius: 8px; background: var(--grad-brand); color: #04131f;
+  font-size: 13px; font-weight: 800;
+}
+.path-stage__title { flex: 1; min-width: 0; font-size: 15px; font-weight: 700; color: var(--text); }
+.path-stage__progress { flex: none; font-size: 12px; font-weight: 700; color: var(--accent); }
+.path-stage__body { padding: 0 18px 18px; display: grid; gap: 10px; max-height: 0; overflow: hidden; transition: max-height 0.3s var(--ease); }
+.path-stage__body.is-open { max-height: 1000px; }
+.path-stage__section-label {
+  font-size: 11.5px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-dim);
+  margin: 10px 0 6px;
+}
+.path-stage__list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.path-stage__item {
+  display: flex; align-items: center; gap: 10px; padding: 8px 12px;
+  border-radius: var(--r-sm); border: 1px solid var(--border);
+  background: var(--surface-2); font-size: 13px; color: var(--text-muted);
+}
+.path-stage__item.is-done { opacity: 0.7; }
+.path-stage__item.is-done .path-stage__check { color: var(--ok); }
+.path-stage__check { flex: none; width: 20px; height: 20px; display: grid; place-items: center;
+  border-radius: 5px; border: 1px solid var(--border); color: var(--text-dim); font-size: 12px; }
+.path-stage__chip { flex: none; font-size: 10.5px; padding: 3px 8px; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); }
+
+/* ==========================================================================
+   LEARNING PLATFORM - Career section
+   ========================================================================== */
+.career-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+.career-card {
+  border: 1px solid var(--border); border-radius: var(--r-lg);
+  background: var(--surface); box-shadow: var(--shadow-md);
+  overflow: hidden; display: flex; flex-direction: column;
+}
+.career-card__head {
+  padding: 18px 20px; border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.career-card__head-info { display: flex; align-items: center; gap: 10px; }
+.career-card__icon {
+  display: grid; place-items: center; width: 40px; height: 40px;
+  border-radius: 12px; background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent); color: var(--accent);
+}
+.career-card__icon svg { width: 21px; height: 21px; }
+.career-card__title { flex: 1; min-width: 0; font-size: 16px; font-weight: 800; color: var(--text); }
+.career-card__body { padding: 18px 20px; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+.career-card__desc { font-size: 13.5px; color: var(--text-muted); line-height: 1.65; margin: 0; }
+.career-card__list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.career-card__list li {
+  font-size: 13px; color: var(--text-muted); line-height: 1.55;
+  padding-left: 18px; position: relative;
+}
+.career-card__list li::before { content: ""; position: absolute; left: 0; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.career-card__actions {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  padding: 14px 20px; border-top: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.career-card__actions .btn { padding: 9px 12px; font-size: 13px; }
+
+.career-readiness {
+  border: 1px solid var(--border); border-radius: var(--r-lg);
+  background: var(--surface); padding: 22px; box-shadow: var(--shadow-md);
+}
+.career-readiness__head { margin-bottom: 20px; }
+.career-readiness__select {
+  width: 100%; max-width: 320px; padding: 10px 14px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+  font: inherit; font-size: 14px;
+}
+.career-readiness__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.career-readiness__panel {
+  border: 1px solid var(--border); border-radius: var(--r-md);
+  background: var(--surface-2); padding: 16px;
+}
+.career-readiness__panel-title { margin: 0 0 10px; font-size: 13.5px; font-weight: 700; color: var(--text); }
+.career-readiness__list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.career-readiness__list li {
+  font-size: 12.5px; color: var(--text-muted); line-height: 1.5;
+  padding-left: 16px; position: relative;
+}
+.career-readiness__list li::before { content: ""; position: absolute; left: 0; top: 8px; width: 5px; height: 5px; border-radius: 50%; background: var(--text-dim); }
+.career-readiness__list li.is-done { color: var(--ok); }
+.career-readiness__list li.is-done::before { background: var(--ok); }
+
+/* ==========================================================================
+   LEARNING PLATFORM - Projects
+   ========================================================================== */
+.project-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+.project-card {
+  border: 1px solid var(--border); border-radius: var(--r-lg);
+  background: var(--surface); box-shadow: var(--shadow-md);
+  overflow: hidden; display: flex; flex-direction: column;
+}
+.project-card__head { padding: 18px 20px; border-bottom: 1px solid var(--border); background: var(--surface-2); }
+.project-card__head-info { display: flex; align-items: center; gap: 10px; }
+.project-card__icon {
+  display: grid; place-items: center; width: 40px; height: 40px;
+  border-radius: 12px; background: color-mix(in srgb, var(--gold) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gold) 28%, transparent); color: var(--gold);
+}
+.project-card__icon svg { width: 21px; height: 21px; }
+.project-card__title { flex: 1; min-width: 0; font-size: 16px; font-weight: 800; color: var(--text); }
+.project-card__difficulty { flex: none; font-size: 10.5px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase;
+  padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); color: var(--text-dim); background: var(--surface); }
+.project-card__difficulty--beginner { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
+.project-card__difficulty--intermediate { color: var(--gold); border-color: color-mix(in srgb, var(--gold) 35%, transparent); }
+.project-card__difficulty--advanced { color: #f472b6; border-color: color-mix(in srgb, #f472b6 35%, transparent); }
+.project-card__body { padding: 18px 20px; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+.project-card__desc { font-size: 13.5px; color: var(--text-muted); line-height: 1.65; margin: 0; }
+.project-card__list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.project-card__list li {
+  font-size: 13px; color: var(--text-muted); line-height: 1.55;
+  padding-left: 18px; position: relative;
+}
+.project-card__list li::before { content: ""; position: absolute; left: 0; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.project-card__actions {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  padding: 14px 20px; border-top: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.project-card__actions .btn { padding: 9px 12px; font-size: 13px; }
+
+/* ==========================================================================
+   LEARNING PLATFORM - Interview preparation
+   ========================================================================== */
+.interview-section { display: grid; gap: 20px; }
+.interview-group {
+  border: 1px solid var(--border); border-radius: var(--r-lg);
+  background: var(--surface); overflow: hidden;
+}
+.interview-group__head {
+  padding: 16px 18px; border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.interview-group__title { margin: 0; font-size: 16px; font-weight: 700; color: var(--text); }
+.interview-group__count { font-size: 12px; color: var(--text-muted); margin: 4px 0 0; }
+.interview-group__body { padding: 16px 18px; display: grid; gap: 12px; }
+.interview-item {
+  border: 1px solid var(--border); border-radius: var(--r-md);
+  background: var(--surface-2); overflow: hidden;
+}
+.interview-item__q {
+  padding: 12px 16px; font-size: 14px; font-weight: 600; color: var(--text);
+  cursor: pointer;
+}
+.interview-item__a {
+  padding: 0 16px 14px; font-size: 13.5px; color: var(--text-muted); line-height: 1.65;
+  max-height: 0; overflow: hidden; transition: max-height 0.25s var(--ease);
+}
+.interview-item__a.is-open { max-height: 500px; }
+.interview-item__a p { margin: 0 0 8px; }
+.interview-item__a p:last-child { margin-bottom: 0; }
+.interview-item__topic {
+  display: block; font-size: 11.5px; color: var(--accent); font-weight: 600; margin-top: 6px;
+}
+
+/* ==========================================================================
+   LEARNING PLATFORM - Hackathons
+   ========================================================================== */
+.hackathon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+.hackathon-card {
+  border: 1px solid var(--border); border-radius: var(--r-lg);
+  background: var(--surface); box-shadow: var(--shadow-md);
+  overflow: hidden; display: flex; flex-direction: column;
+}
+.hackathon-card__body { padding: 18px 20px; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+.hackathon-card__title { margin: 0; font-size: 16px; font-weight: 700; color: var(--text); }
+.hackathon-card__desc { font-size: 13.5px; color: var(--text-muted); line-height: 1.6; margin: 0; }
+.hackathon-card__tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+.hackathon-card__tag {
+  font-size: 10.5px; font-weight: 600; padding: 4px 10px; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text-muted);
+}
+.hackathon-card__actions {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  padding: 14px 20px; border-top: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.hackathon-card__actions .btn { padding: 9px 12px; font-size: 13px; }
+.hackathon-empty { grid-column: 1 / -1; text-align: center; padding: 40px 20px; color: var(--text-muted); }
+
+.hackathon-list { display: grid; gap: 14px; }
+.hackathon-item {
+  display: flex; gap: 12px; padding: 14px; border-radius: var(--r-md);
+  border: 1px solid var(--border); background: var(--surface-2);
+}
+.hackathon-item__icon { flex: none; display: grid; place-items: center; width: 34px; height: 34px;
+  border-radius: 10px; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
+.hackathon-item__icon svg { width: 18px; height: 18px; }
+.hackathon-item__info { flex: 1; min-width: 0; }
+.hackathon-item__title { margin: 0; font-size: 14px; font-weight: 700; color: var(--text); }
+.hackathon-item__desc { margin: 4px 0 0; font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+
+/* ==========================================================================
+   LEARNING PLATFORM - Progress / dashboard
+   ========================================================================== */
+.progress-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+.progress-card {
+  border: 1px solid var(--border); border-radius: var(--r-lg);
+  background: var(--surface); box-shadow: var(--shadow-md);
+  overflow: hidden; display: flex; flex-direction: column;
+}
+.progress-card__head { padding: 16px 18px; border-bottom: 1px solid var(--border); background: var(--surface-2); }
+.progress-card__title { margin: 0; font-size: 15px; font-weight: 700; color: var(--text); }
+.progress-card__sub { margin: 4px 0 0; font-size: 12px; color: var(--text-muted); }
+.progress-card__body { padding: 18px; display: grid; gap: 12px; }
+.progress-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 0; border-bottom: 1px solid var(--border);
+  font-size: 13.5px; color: var(--text-muted);
+}
+.progress-item:last-child { border-bottom: none; }
+.progress-item__label { color: var(--text); font-weight: 600; }
+.progress-item__value { font-family: var(--mono); font-weight: 700; color: var(--accent); }
+.progress-bar {
+  width: 100%; height: 8px; background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 99px; overflow: hidden;
+}
+.progress-bar__fill {
+  height: 100%; background: var(--grad-brand); border-radius: 99px;
+  width: 0%; transition: width 0.5s var(--ease);
+}
+.progress-actions {
+  display: flex; gap: 10px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+/* Responsive adjustments for learning platform */
+@media (max-width: 780px) {
+  .subject-dropdown { position: static; min-width: 100%; width: 100%; top: auto; border-radius: 0; box-shadow: none; border: none; opacity: 1; transform: none; pointer-events: auto; max-height: 0; overflow: hidden; transition: max-height 0.25s var(--ease); }
+  .subject-dropdown.is-open { max-height: 600px; border-bottom: 1px solid var(--border); }
+  .skills-grid { grid-template-columns: 1fr; }
+  .career-grid { grid-template-columns: 1fr; }
+  .project-grid { grid-template-columns: 1fr; }
+  .skills-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .progress-grid { grid-template-columns: 1fr; }
+  .chatbot__msg { max-width: 95%; }
+}

@@ -3497,6 +3497,1316 @@
     );
   }
 
+  /* ==========================================================================
+     LEARNING PLATFORM - PROGRESS TRACKING (localStorage)
+     --------------------------------------------------------------------- */
+  const LEARN_PROGRESS_KEY = "dslab.learn.v1";
+
+  function readLearnProgress() {
+    try {
+      const raw = localStorage.getItem(LEARN_PROGRESS_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) { return {}; }
+  }
+
+  function writeLearnProgress(data) {
+    try { localStorage.setItem(LEARN_PROGRESS_KEY, JSON.stringify(data)); }
+    catch (e) { /* quota or private mode: ignore silently */ }
+  }
+
+  function lpGet(subject, type, id) {
+    const p = readLearnProgress();
+    const subj = p[subject] || {};
+    const typ = subj[type] || {};
+    return typ[id];
+  }
+
+  function lpSet(subject, type, id, value) {
+    const p = readLearnProgress();
+    if (!p[subject]) p[subject] = {};
+    if (!p[subject][type]) p[subject][type] = {};
+    p[subject][type][id] = value;
+    writeLearnProgress(p);
+    return value;
+  }
+
+  function lpToggle(subject, type, id) {
+    const cur = lpGet(subject, type, id);
+    return lpSet(subject, type, id, !cur);
+  }
+
+  function lpSkillStatus(subject, skillId) {
+    const v = lpGet(subject, "skills", skillId);
+    return v === "completed" ? "completed" : (v === "learning" ? "learning" : "not-started");
+  }
+
+  /* ==========================================================================
+     LEARNING PLATFORM - HELPERS
+     --------------------------------------------------------------------- */
+  function ccModulesList() {
+    return (window.cloudComputing && window.cloudComputing.modules) || [];
+  }
+
+  function dsModulesList() {
+    return window.dsModules || [];
+  }
+
+  function topicList(subject) {
+    return subject === "cc" ? (window.ccTopics || []) : (dsModulesList().flatMap(function (m) {
+      return (m.topics || []).map(function (t) { t.module = m.number; return t; });
+    }));
+  }
+
+  function topicDetail(subject, topicId) {
+    return subject === "cc" ? ((window.ccTopicDetails && window.ccTopicDetails[topicId]) || null)
+      : ((window.dsResources && window.dsResources[topicId]) || null);
+  }
+
+  function topicInfo(subject, topicId) {
+    const list = topicList(subject);
+    return list.filter(function (t) { return t.id === topicId; })[0] || null;
+  }
+
+  function allFaqs(subject) {
+    const out = [];
+    const list = topicList(subject);
+    list.forEach(function (t) {
+      const d = topicDetail(subject, t.id);
+      if (d && d.explanation && d.explanation.faqs) {
+        d.explanation.faqs.forEach(function (f) {
+          out.push({ subject: subject, module: t.module, moduleTitle: t.moduleTitle || "", topic: t.id, topicTitle: t.title, q: f.q, a: f.a });
+        });
+      }
+    });
+    return out;
+  }
+
+  function allPractice(subject) {
+    const out = [];
+    const list = topicList(subject);
+    list.forEach(function (t) {
+      const d = topicDetail(subject, t.id);
+      if (d && d.explanation && d.explanation.practice) {
+        const p = d.explanation.practice;
+        [p.twoMark || [], p.fourMark || [], p.eightMark || []].forEach(function (arr) {
+          arr.forEach(function (item) {
+            out.push({ subject: subject, module: t.module, topic: t.id, topicTitle: t.title, q: item.q, a: item.a, type: "written" });
+          });
+        });
+        (p.mcq || []).forEach(function (item) {
+          out.push({ subject: subject, module: t.module, topic: t.id, topicTitle: t.title, q: item.q, options: item.options, answer: item.answer, explanation: item.explanation, type: "mcq" });
+        });
+      }
+    });
+    return out;
+  }
+
+  function prevNextTopic(subject, moduleNumber, topicId) {
+    const list = topicList(subject).filter(function (t) { return t.module === moduleNumber; });
+    const idx = list.findIndex(function (t) { return t.id === topicId; });
+    return {
+      prev: idx > 0 ? list[idx - 1] : null,
+      next: idx < list.length - 1 ? list[idx + 1] : null
+    };
+  }
+
+  function moduleOverview(subject, moduleNumber) {
+    if (subject === "cc") {
+      const m = ccModulesList().filter(function (x) { return x.number === moduleNumber; })[0];
+      return m || null;
+    }
+    return dsModulesList().filter(function (x) { return x.number === moduleNumber; })[0] || null;
+  }
+
+  /* ==========================================================================
+     LEARNING PLATFORM - SUBJECT OVERVIEW (CC / DS dashboard)
+     --------------------------------------------------------------------- */
+  function subjectOverview(subject) {
+    const title = subject === "cc" ? "Cloud Computing" : "Data Science";
+    const mods = subject === "cc" ? ccModulesList() : dsModulesList();
+    const topics = topicList(subject);
+    const skills = subject === "cc" ? (window.ccSkills || []) : (window.dsSkills || []);
+    const careers = subject === "cc" ? (window.ccCareers || []) : (window.dsCareers || []);
+
+    const completedTopics = Object.keys((readLearnProgress()[subject] || {}).topics || {}).length;
+    const completedSkills = Object.keys((readLearnProgress()[subject] || {}).skills || {}).filter(function (k) {
+      return lpGet(subject, "skills", k) === "completed";
+    }).length;
+
+    const modCards = mods.map(function (m) {
+      const modTopics = topics.filter(function (t) { return t.module === m.number; });
+      const done = modTopics.filter(function (t) { return lpGet(subject, "topics", t.id); }).length;
+      const pct = modTopics.length ? Math.round((done / modTopics.length) * 100) : 0;
+      return (
+        '<article class="card card--pad">' +
+        '<div class="module__actions" style="display:flex;align-items:center;justify-content:space-between;gap:10px">' +
+        '<div>' +
+        '<h2 class="sec-title" style="margin:0 4px 0 0">' + esc(m.title) + '</h2>' +
+        '<p class="sec-sub" style="margin:0">' + esc((m.description || "")) + '</p>' +
+        '</div>' +
+        '<div class="topic-nav">' +
+        '<span class="topic-nav__btn is-active">Module ' + esc(m.number) + '</span>' +
+        '<span class="topic-nav__btn">Topics (' + esc(modTopics.length) + ')</span>' +
+        '<span class="topic-nav__btn">' + esc(pct) + '% complete</span>' +
+        '</div>' +
+        '</div>' +
+        '<div class="exp-grid" style="margin-top:12px">' +
+        modTopics.map(function (t) {
+          const done = lpGet(subject, "topics", t.id);
+          return (
+            '<a class="card card--pad topic-card" href="#/' + subject + '/topic/' + esc(t.id) + '" data-link style="text-decoration:none;display:block">' +
+            '<div class="topic-card__row" style="display:flex;align-items:center;justify-content:space-between;gap:10px">' +
+            '<div>' +
+            '<h3 style="margin:0 0 4px 0;font-size:15px">' + esc(t.title) + '</h3>' +
+            '<p class="sec-sub" style="margin:0;font-size:12.5px;color:var(--text-muted)">Module ' + esc(m.number) + ' &middot; ' + esc(done ? "Completed" : "Not started") + '</p>' +
+            '</div>' +
+            '<span class="chip ' + (done ? "chip--accent" : "") + '">' + (done ? ICON.check : ICON.arrowRight) + '</span>' +
+            '</div>' +
+            '</a>'
+          );
+        }).join("") +
+        '</div>' +
+        '</article>'
+      );
+    }).join("");
+
+    const skillPct = skills.length ? Math.round((completedSkills / skills.length) * 100) : 0;
+
+    return (
+      '<div class="page stack">' +
+      crumb([{ label: "Home", href: "#/" }, { label: title }]) +
+
+      '<section class="learning-hero">' +
+      '<p class="learning-hero__eyebrow">' + esc(title) + ' Subject Dashboard</p>' +
+      '<h1 class="learning-hero__title">' + esc(title) + ' Learning Platform</h1>' +
+      '<p class="learning-hero__sub">Modules, topics, FAQs, AI tutor, practice, skills, learning path, careers, projects and interview preparation.</p>' +
+      '<div class="learning-hero__meta">' +
+      '<span class="chip">' + esc(mods.length) + ' Modules</span>' +
+      '<span class="chip">' + esc(topics.length) + ' Topics</span>' +
+      '<span class="chip">' + esc(skills.length) + ' Skills</span>' +
+      '<span class="chip">' + esc(careers.length) + ' Careers</span>' +
+      '</div>' +
+      '</section>' +
+
+      '<section class="card card--pad">' +
+      '<h2 class="sec-title" style="margin:0 0 10px 0">Your Progress</h2>' +
+      '<div class="skills-stats">' +
+      '<div class="skill-stat"><span class="skill-stat__value">' + esc(completedTopics) + '</span><span class="skill-stat__label">Topics Completed</span></div>' +
+      '<div class="skill-stat"><span class="skill-stat__value">' + esc(completedSkills) + '</span><span class="skill-stat__label">Skills Completed</span></div>' +
+      '<div class="skill-stat"><span class="skill-stat__value">' + esc(skillPct) + '%</span><span class="skill-stat__label">Skill Progress</span></div>' +
+      '<div class="skill-stat"><span class="skill-stat__value">' + esc(topics.length - completedTopics) + '</span><span class="skill-stat__label">Topics Remaining</span></div>' +
+      '</div>' +
+      '</section>' +
+
+      '<section class="card card--pad">' +
+      '<h2 class="sec-title" style="margin:0 0 14px 0">Modules &amp; Topics</h2>' +
+      '<div class="exp-grid">' + modCards + '</div>' +
+      '</section>' +
+
+      '<section class="card card--pad">' +
+      '<h2 class="sec-title" style="margin:0 0 14px 0">Quick Access</h2>' +
+      '<div class="meta-row" style="flex-wrap:wrap;gap:10px">' +
+      '<a class="btn btn--primary" href="#/' + subject + '/topics" data-link>' + ICON.book + " All Topics</a>" +
+      '<a class="btn btn--ghost" href="#/' + subject + '/faqs" data-link>' + ICON.search + " FAQs</a>" +
+      '<a class="btn btn--ghost" href="#/' + subject + '/tutor" data-link>' + ICON.sound + " AI Tutor</a>" +
+      '<a class="btn btn--ghost" href="#/' + subject + '/practice" data-link>' + ICON.play + " Practice</a>" +
+      '<a class="btn btn--ghost" href="#/' + subject + '/skills" data-link>' + ICON.checkCircle + " Skills</a>" +
+      '<a class="btn btn--ghost" href="#/' + subject + '/path" data-link>' + ICON.clock + " Learning Path</a>" +
+      '<a class="btn btn--ghost" href="#/' + subject + '/career" data-link>' + ICON.target + " Careers</a>" +
+      '<a class="btn btn--ghost" href="#/' + subject + '/projects" data-link>' + ICON.layers + " Projects</a>" +
+      '<a class="btn btn--ghost" href="#/' + subject + '/interview" data-link>' + ICON.info + " Interviews</a>" +
+      '</div>' +
+      '</section>' +
+
+      '</div>'
+    );
+  }
+
+  /* ==========================================================================
+     LEARNING PLATFORM - MODULES PAGE
+     --------------------------------------------------------------------- */
+  function renderSubjectModules(subject) {
+    const title = subject === "cc" ? "Cloud Computing" : "Data Science";
+    const mods = subject === "cc" ? ccModulesList() : dsModulesList();
+    const topics = topicList(subject);
+
+    const cards = mods.map(function (m) {
+      const modTopics = topics.filter(function (t) { return t.module === m.number; });
+      const done = modTopics.filter(function (t) { return lpGet(subject, "topics", t.id); }).length;
+      const pct = modTopics.length ? Math.round((done / modTopics.length) * 100) : 0;
+      const topicItems = modTopics.map(function (t) {
+        const d = lpGet(subject, "topics", t.id);
+        return '<li style="padding:6px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--text-muted)">' +
+          (d ? ICON.check + " " : ICON.arrowRight + " ") + '<a href="#/' + subject + '/topic/' + esc(t.id) + '" data-link style="color:var(--accent);text-decoration:none">' + esc(t.title) + '</a></li>';
+      }).join("");
+
+      return (
+        '<article class="card card--pad">' +
+        '<h2 class="sec-title" style="margin:0 0 6px 0">Module ' + esc(m.number) + ': ' + esc(m.title) + '</h2>' +
+        '<p class="sec-sub" style="margin:0 0 12px 0">' + esc(m.periods != null ? (m.periods + " periods") : "") + '</p>' +
+        '<div class="progress-bar" style="margin:8px 0 4px 0"><div class="progress-bar__fill" style="width:' + esc(pct) + '%"></div></div>' +
+        '<div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">' + esc(done) + " of " + esc(modTopics.length) + " topics completed" + '</div>' +
+        '<h3 class="field-label" style="margin:0 0 6px 0"><span class="dot"></span>Topics</h3>' +
+        '<ul class="mini-list">' + (topicItems || '<li><span>No topics listed.</span></li>') + '</ul>' +
+        '</article>'
+      );
+    }).join("");
+
+    return (
+      '<div class="page stack">' +
+      crumb([{ label: "Home", href: "#/" }, { label: title }, { label: "Modules" }]) +
+      '<section class="card card--pad">' +
+      '<h1 class="preview-title"><span class="hl">' + esc(title) + '</span> Modules</h1>' +
+      '<p class="sec-sub">Official syllabus modules and their topics. Click a topic to open its detailed explanation.</p>' +
+      '</section>' +
+      '<div class="exp-grid">' + cards + '</div>' +
+      '</div>'
+    );
+  }
+
+  /* ==========================================================================
+     LEARNING PLATFORM - TOPICS LIST PAGE
+     --------------------------------------------------------------------- */
+  function renderSubjectTopics(subject) {
+    const title = subject === "cc" ? "Cloud Computing" : "Data Science";
+    const topics = topicList(subject);
+    const mods = subject === "cc" ? ccModulesList() : dsModulesList();
+
+    const cards = topics.map(function (t) {
+      const m = mods.filter(function (x) { return x.number === t.module; })[0];
+      const d = lpGet(subject, "topics", t.id);
+      const detail = topicDetail(subject, t.id);
+      return (
+        '<article class="card card--pad topic-card">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">' +
+        '<div>' +
+        '<h3 style="margin:0 0 4px 0;font-size:15px">' + esc(t.title) + '</h3>' +
+        '<p class="sec-sub" style="margin:0;font-size:12.5px;color:var(--text-muted)">Module ' + esc(m ? m.number : "?") + (m ? " &middot; " + esc(m.title) : "") + ' &middot; ' + esc(d ? "Completed" : "Not started") + '</p>' +
+        '</div>' +
+        '<span class="chip ' + (d ? "chip--accent" : "") + '">' + (d ? ICON.check : ICON.arrowRight) + '</span>' +
+        '</div>' +
+        (detail ? '<p class="sec-sub" style="margin-top:8px;font-size:13px">' + esc(detail.explanation.definition || "") + '</p>' : "") +
+        '</article>'
+      );
+    }).join("");
+
+    return (
+      '<div class="page stack">' +
+      crumb([{ label: "Home", href: "#/" }, { label: title }, { label: "Topics" }]) +
+      '<section class="card card--pad">' +
+      '<h1 class="preview-title"><span class="hl">' + esc(title) + '</span> Topics</h1>' +
+      '<p class="sec-sub">Every topic in the ' + esc(title) + ' syllabus, with a link to its detailed explanation, FAQs and practice questions.</p>' +
+      '</section>' +
+      '<div class="exp-grid">' + cards + '</div>' +
+      '</div>'
+    );
+  }
+
+  /* ==========================================================================
+     LEARNING PLATFORM - TOPIC DETAIL PAGE
+     --------------------------------------------------------------------- */
+  function renderSubjectTopic(subject, topicId) {
+    const title = subject === "cc" ? "Cloud Computing" : "Data Science";
+    const info = topicInfo(subject, topicId);
+    const detail = topicDetail(subject, topicId);
+    if (!info) { return notFound(); }
+    const ex = detail ? detail.explanation : null;
+    const mod = moduleOverview(subject, info.module);
+    const nav = prevNextTopic(subject, info.module, topicId);
+    const done = lpGet(subject, "topics", topicId);
+
+    const sections = [];
+    if (ex) {
+      sections.push(
+        '<div class="topic-detail__section">' +
+        '<div class="topic-detail__section-label"><span class="dot"></span>Definition</div>' +
+        '<p>' + esc(ex.definition || "") + '</p>' +
+        '</div>' +
+        '<div class="topic-detail__section">' +
+        '<div class="topic-detail__section-label"><span class="dot"></span>Why It Is Needed</div>' +
+        '<p>' + esc(ex.whyNeeded || "") + '</p>' +
+        '</div>' +
+        '<div class="topic-detail__section">' +
+        '<div class="topic-detail__section-label"><span class="dot"></span>How It Works</div>' +
+        '<p>' + esc(ex.howItWorks || "") + '</p>' +
+        '</div>' +
+        '<div class="topic-detail__section">' +
+        '<div class="topic-detail__section-label"><span class="dot"></span>Real-World Example</div>' +
+        '<p>' + esc(ex.realWorldExample || "") + '</p>' +
+        '</div>'
+      );
+      if (ex.technicalExample) {
+        sections.push(
+          '<div class="topic-detail__section">' +
+          '<div class="topic-detail__section-label"><span class="dot"></span>Technical Example</div>' +
+          '<pre><code>' + esc(ex.technicalExample) + '</code></pre>' +
+          '</div>'
+        );
+      }
+      sections.push(
+        '<div class="topic-detail__section">' +
+        '<div class="topic-detail__section-label"><span class="dot"></span>Advantages</div>' +
+        '<ul>' + (ex.advantages || []).map(function (a) { return "<li>" + esc(a) + "</li>"; }).join("") + '</ul>' +
+        '</div>' +
+        '<div class="topic-detail__section">' +
+        '<div class="topic-detail__section-label"><span class="dot"></span>Limitations</div>' +
+        '<ul>' + (ex.limitations || []).map(function (a) { return "<li>" + esc(a) + "</li>"; }).join("") + '</ul>' +
+        '</div>' +
+        '<div class="topic-detail__section">' +
+        '<div class="topic-detail__section-label"><span class="dot"></span>Important Exam Points</div>' +
+        '<p>' + esc(ex.examDefinition || "") + '</p>' +
+        '</div>'
+      );
+    }
+
+    return (
+      '<div class="page stack">' +
+      crumb([
+        { label: "Home", href: "#/" },
+        { label: title, href: "#/" + subject },
+        { label: "Module " + esc(info.module), href: "#/" + subject + "/modules" },
+        { label: esc(info.title) }
+      ]) +
+
+      '<section class="learning-hero">' +
+      '<p class="learning-hero__eyebrow">' + esc(title) + ' &middot; Module ' + esc(info.module) + '</p>' +
+      '<h1 class="learning-hero__title">' + esc(info.title) + '</h1>' +
+      '<p class="learning-hero__sub">' + esc((mod && mod.description) || "") + '</p>' +
+      '<div class="learning-hero__meta">' +
+      '<span class="chip">' + esc(done ? "Completed" : "Not started") + '</span>' +
+      '<a class="btn btn--sm btn--ghost" href="#/' + subject + '/faqs?topic=' + esc(topicId) + '" data-link>' + ICON.search + " FAQs</a>" +
+      '<a class="btn btn--sm btn--ghost" href="#/' + subject + '/practice?topic=' + esc(topicId) + '" data-link>' + ICON.play + " Practice</a>" +
+      '</div>' +
+      '<div class="topic-nav">' +
+      (nav.prev ? '<a class="topic-nav__btn" href="#/' + subject + '/topic/' + esc(nav.prev.id) + '" data-link>' + ICON.arrowLeft + " " + esc(nav.prev.title) + '</a>' : '') +
+      '<a class="topic-nav__btn" href="#/' + subject + '/modules" data-link>' + ICON.book + " Module Overview</a>" +
+      (nav.next ? '<a class="topic-nav__btn" href="#/' + subject + '/topic/' + esc(nav.next.id) + '" data-link>' + esc(nav.next.title) + " " + ICON.arrowRight + '</a>' : '') +
+      '</div>' +
+      '</section>' +
+
+      '<button class="btn btn--ghost" style="margin:0 0 10px 0" type="button" ' +
+      'onclick="window.lpToggleTopic(\'' + esc(subject) + '\',\'' + esc(topicId) + '\')">' +
+      (done ? ICON.check + " Mark as Not Started" : ICON.arrowRight + " Mark as Completed") +
+      '</button>' +
+
+      '<section class="card card--pad">' +
+      '<div class="topic-detail">' + sections.join("") + '</div>' +
+      '</section>' +
+
+      '</div>'
+    );
+  }
+
+  /* ==========================================================================
+     LEARNING PLATFORM - FAQ SYSTEM
+     --------------------------------------------------------------------- */
+  function renderFaqs(subject, filterTopic) {
+    const title = subject === "cc" ? "Cloud Computing" : "Data Science";
+    const all = allFaqs(subject);
+    const topics = topicList(subject);
+
+    let filtered = all;
+    if (filterTopic) {
+      filtered = all.filter(function (f) { return f.topic === filterTopic; });
+    }
+
+    const topicFilters = topics.map(function (t) {
+      const count = all.filter(function (f) { return f.topic === t.id; }).length;
+      return '<span class="faq-filter' + (filterTopic === t.id ? " is-active" : "") + '" ' +
+        'onclick="window.filterFaqs(\'' + esc(subject) + '\',\'' + esc(t.id) + '\')">' +
+        esc(t.title) + '<span class="faq-filter__count">' + esc(count) + '</span></span>';
+    }).join("");
+
+    const items = filtered.map(function (f, i) {
+      const open = lpGet(subject, "faq-open", f.topic + "-" + i);
+      return (
+        '<article class="faq-item">' +
+        '<div class="faq-item__q" ' +
+        'onclick="window.toggleFaq(\'' + esc(subject) + '\',' + esc(i) + ',\'' + esc(f.topic) + '\')" role="button" tabindex="0" ' +
+        'aria-expanded="' + esc(open ? "true" : "false") + '">' +
+        '<span class="faq-item__num">' + esc(i + 1) + '</span>' +
+        '<span>' + esc(f.q) + '</span>' +
+        '<span class="faq-item__toggle">' + ICON.arrowRight + '</span>' +
+        '</div>' +
+        '<div class="faq-item__a' + (open ? " is-open" : "") + '">' +
+        '<p>' + esc(f.a) + '</p>' +
+        '<a href="#/' + subject + '/topic/' + esc(f.topic) + '" data-link style="color:var(--accent);font-size:12.5px">' + ICON.arrowRight + " Go to topic: " + esc(f.topicTitle) + '</a>' +
+        '</div>' +
+        '</article>'
+      );
+    }).join("");
+
+    const empty = filtered.length === 0 ?
+      '<div class="faq-empty"><h3>No FAQs found</h3><p>Try a different filter or topic.</p></div>' : "";
+
+    return (
+      '<div class="page stack">' +
+      crumb([{ label: "Home", href: "#/" }, { label: title }, { label: "FAQs" }]) +
+      '<section class="card card--pad">' +
+      '<h1 class="preview-title"><span class="hl">' + esc(title) + '</span> Topic-wise FAQs</h1>' +
+      '<p class="sec-sub">Search and filter FAQs by topic. Click a question to expand its answer.</p>' +
+      '</section>' +
+
+      '<div class="faq-toolbar">' +
+      '<div class="faq-search">' +
+      ICON.search +
+      '<input id="faqSearchInput" type="search" placeholder="Search FAQs…" autocomplete="off">' +
+      '</div>' +
+      '<div class="faq-filters">' +
+      '<span class="faq-filter is-active" onclick="window.filterFaqs(\'' + esc(subject) + '\',\'\')">All</span>' +
+      topicFilters +
+      '</div>' +
+      '</div>' +
+
+      '<div class="faq-list">' + items + empty + '</div>' +
+
+      '</div>'
+    );
+  }
+
+  /* ==========================================================================
+     LEARNING PLATFORM - AI TUTOR / CHATBOT
+     --------------------------------------------------------------------- */
+  const TUTOR_STORE_KEY = "dslab.tutor.v1";
+
+  function readTutorHistory(subject) {
+    try {
+      const raw = localStorage.getItem(TUTOR_STORE_KEY + "." + subject);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) { return []; }
+  }
+
+  function writeTutorHistory(subject, history) {
+    try { localStorage.setItem(TUTOR_STORE_KEY + "." + subject, JSON.stringify(history.slice(-50))); }
+    catch (e) { /* ignore */ }
+  }
+
+  function tutorReply(subject, module, topicId, question) {
+    const q = (question || "").toLowerCase().trim();
+    const detail = topicDetail(subject, topicId);
+    const ex = detail ? detail.explanation : null;
+
+    if (!ex) {
+      return "I don\u2019t have a detailed explanation for this topic yet. Try browsing the topics or modules page.";
+    }
+
+    const text = (ex.definition + " " + ex.whyNeeded + " " + ex.howItWorks + " " + ex.realWorldExample + " " + (ex.examDefinition || "")).toLowerCase();
+
+    if (q.indexOf("what is") >= 0 || q.indexOf("define") >= 0 || q.indexOf("meaning") >= 0) {
+      return ex.definition;
+    }
+    if (q.indexOf("why") >= 0 && (q.indexOf("need") >= 0 || q.indexOf("used") >= 0 || q.indexOf("important") >= 0)) {
+      return ex.whyNeeded;
+    }
+    if (q.indexOf("how") >= 0 && q.indexOf("work") >= 0) {
+      return ex.howItWorks;
+    }
+    if (q.indexOf("example") >= 0 || q.indexOf("real world") >= 0) {
+      return ex.realWorldExample;
+    }
+    if (q.indexOf("advantage") >= 0 || q.indexOf("pro") >= 0) {
+      return "Advantages: " + (ex.advantages || []).join(", ");
+    }
+    if (q.indexOf("limitation") >= 0 || q.indexOf("con") >= 0 || q.indexOf("disadvantage") >= 0) {
+      return "Limitations: " + (ex.limitations || []).join(", ");
+    }
+    if (q.indexOf("code") >= 0 || q.indexOf("syntax") >= 0) {
+      return ex.technicalExample || "No code example is available for this topic.";
+    }
+    if (q.indexOf("exam") >= 0 || q.indexOf("important") >= 0) {
+      return ex.examDefinition || "";
+    }
+
+    return "I can help with: the definition, why it\u2019s needed, how it works, real-world examples, advantages, limitations, code examples and exam points. Ask me about any of these for the current topic.";
+  }
+
+  function renderTutor(subject, module, topicId) {
+    const title = subject === "cc" ? "Cloud Computing" : "Data Science";
+    const detail = topicDetail(subject, topicId);
+    const ex = detail ? detail.explanation : null;
+    const currentTopic = topicInfo(subject, topicId);
+    const history = readTutorHistory(subject);
+
+    const suggested = [
+      "What is the definition?",
+      "Why is this needed?",
+      "How does it work?",
+      "Give me a real-world example.",
+      "What are the advantages?",
+      "What are the limitations?",
+      "Show me a code example.",
+      "What are the important exam points?"
+    ];
+
+    const msgs = history.map(function (m) {
+      const bubbleClass = m.role === "user" ? "chatbot__msg--user" : "chatbot__msg--assistant";
+      return (
+        '<div class="chatbot__msg ' + bubbleClass + '">' +
+        '<div class="chatbot__bubble">' +
+        '<p>' + esc(m.text) + '</p>' +
+        (m.role === "assistant" ? '<span class="chatbot__meta">' + esc(m.meta || "") + '</span>' : "") +
+        '</div>' +
+        '</div>'
+      );
+    }).join("");
+
+    const welcome = ex ?
+      ("Hello! I\u2019m your AI tutor for " + esc(currentTopic ? currentTopic.title : "this topic") + ". " +
+       "I can explain the definition, why it\u2019s needed, how it works, real-world examples, advantages, limitations, code examples and exam points. What would you like to know?")
+      : "Hello! I\u2019m your AI tutor. Select a topic first, then I can answer questions about it.";
+
+    return (
+      '<div class="page stack">' +
+      crumb([{ label: "Home", href: "#/" }, { label: title }, { label: "AI Tutor" }]) +
+      '<section class="card card--pad">' +
+      '<h1 class="preview-title"><span class="hl">' + esc(title) + '</span> AI Tutor</h1>' +
+      '<p class="sec-sub">Ask questions about the current topic. This works entirely offline \u2014 no API keys are used.</p>' +
+      '</section>' +
+
+      '<div class="chatbot-wrap">' +
+      '<div class="chatbot-panel chatbot-panel--main">' +
+      '<div class="chatbot__head">' +
+      '<div class="chatbot__head-info">' +
+      '<h2 class="chatbot__head-title">AI Tutor &middot; ' + esc(title) + '</h2>' +
+      '<p class="chatbot__head-sub">' + esc(currentTopic ? currentTopic.title : "No topic selected") + '</p>' +
+      '</div>' +
+      '<div class="chatbot__actions">' +
+      '<button class="icon-btn" type="button" title="Clear chat" ' +
+      'onclick="window.clearTutorChat(\'' + esc(subject) + '\')">' + ICON.close + '</button>' +
+      '</div>' +
+      '</div>' +
+      '<div class="chatbot__messages" id="tutorMessages">' + (history.length ? msgs :
+        '<div class="chatbot__msg chatbot__msg--assistant"><div class="chatbot__bubble"><p>' + esc(welcome) + '</p></div></div>') +
+      '</div>' +
+      '<div class="chatbot__suggest">' +
+      '<label>Suggested questions</label>' +
+      suggested.map(function (s) {
+        return '<span class="chatbot__chip" onclick="window.askTutorSuggested(\'' + esc(subject) + '\',\'' + esc(module) + '\',\'' + esc(topicId || "") + '\',\'' + esc(s) + '\')">' + esc(s) + '</span>';
+      }).join("") +
+      '</div>' +
+      '<div class="chatbot__input-wrap">' +
+      '<input class="chatbot__input" id="tutorInput" type="text" placeholder="Ask a question about this topic…" autocomplete="off">' +
+      '<button class="chatbot__send" id="tutorSend" type="button" title="Send">' + ICON.play + '</button>' +
+      '</div>' +
+      '</div>' +
+      '<div class="chatbot-panel chatbot-panel--sidebar">' +
+      '<div class="chatbot__head">' +
+      '<h2 class="chatbot__head-title">Offline Fallback</h2>' +
+      '<p class="chatbot__head-sub">No AI backend is configured.</p>' +
+      '</div>' +
+      '<div class="chatbot__messages" style="padding:18px">' +
+      '<div class="chatbot__msg chatbot__msg--assistant"><div class="chatbot__bubble"><p>' +
+      'This website is hosted on GitHub Pages. No API key is exposed in the frontend. ' +
+      'The tutor above uses the topic explanations already in this page (offline). ' +
+      'To connect a real AI backend, a secure server-side integration would need to be configured separately.' +
+      '</p></div></div>' +
+      '</div>' +
+      '</div>' +
+      '</div>' +
+
+      '</div>'
+    );
+  }
+
+  /* ==========================================================================
+     LEARNING PLATFORM - PRACTICE QUESTIONS
+     --------------------------------------------------------------------- */
+  function renderPractice(subject, filterTopic) {
+    const title = subject === "cc" ? "Cloud Computing" : "Data Science";
+    const all = allPractice(subject);
+    const topics = topicList(subject);
+
+    let filtered = all;
+    if (filterTopic) {
+      filtered = all.filter(function (f) { return f.topic === filterTopic; });
+    }
+
+    const topicFilters = topics.map(function (t) {
+      const count = all.filter(function (f) { return f.topic === t.id; }).length;
+      return '<span class="practice-filter' + (filterTopic === t.id ? " is-active" : "") + '" ' +
+        'onclick="window.filterPractice(\'' + esc(subject) + '\',\'' + esc(t.id) + '\')">' +
+        esc(t.title) + '<span class="faq-filter__count">' + esc(count) + '</span></span>';
+    }).join("");
+
+    const items = filtered.map(function (f, i) {
+      const key = subject + "-" + f.topic + "-" + i;
+      const status = lpGet(subject, "practice", key);
+      const isMCQ = f.type === "mcq";
+      let optionsHtml = "";
+      if (isMCQ) {
+        optionsHtml = '<div class="practice-item__options">' +
+          f.options.map(function (o, oi) {
+            const selected = lpGet(subject, "mcq-select", key) === oi ? "is-selected" : "";
+            return '<label class="practice-item__option ' + esc(selected) + '">' +
+              '<input type="radio" name="mcq-' + esc(key) + '" value="' + esc(oi) + '" ' +
+              'onchange="window.selectMcq(\'' + esc(subject) + '\',\'' + esc(key) + '\',' + esc(oi) + ')">' + esc(o) + '</label>';
+          }).join("") + '</div>';
+      }
+      const feedbackOpen = lpGet(subject, "practice-feedback", key);
+      return (
+        '<article class="practice-item">' +
+        '<div class="practice-item__head">' +
+        '<span class="practice-item__num">' + esc(i + 1) + '</span>' +
+        '<span class="practice-item__type">' + esc(isMCQ ? "MCQ" : (f.type === "eightMark" ? "8 Mark" : (f.type === "fourMark" ? "4 Mark" : "2 Mark"))) + '</span>' +
+        '</div>' +
+        '<div class="practice-item__q"><p>' + esc(f.q) + '</p></div>' +
+        optionsHtml +
+        '<button class="btn btn--sm btn--ghost" style="margin:0 0 8px 0;align-self:start" type="button" ' +
+        'onclick="window.checkPractice(\'' + esc(subject) + '\',\'' + esc(key) + '\',\'' + esc(f.type) + '\',\'' + esc(f.answer || "") + '\',\'' + esc(f.explanation || "") + '\')">' +
+        (isMCQ ? "Check Answer" : "Reveal Answer") +
+        '</button>' +
+        '<div class="practice-item__feedback' + (feedbackOpen ? " is-open" : "") + '" id="practice-feedback-' + esc(key) + '">' +
+        (isMCQ ? '' : '<p><strong>Answer:</strong> ' + esc(f.a) + '</p>') +
+        (f.explanation ? '<p><strong>Explanation:</strong> ' + esc(f.explanation) + '</p>' : '') +
+        '</div>' +
+        '<div style="font-size:12px;color:var(--text-muted);padding:0 16px 10px 16px">' +
+        'Status: <span class="chip ' + (status === "completed" ? "chip--accent" : "") + '">' + esc(status || "Not attempted") + '</span>' +
+        '</div>' +
+        '</article>'
+      );
+    }).join("");
+
+    const empty = filtered.length === 0 ?
+      '<div class="faq-empty"><h3>No practice questions found</h3><p>Try a different topic.</p></div>' : "";
+
+    return (
+      '<div class="page stack">' +
+      crumb([{ label: "Home", href: "#/" }, { label: title }, { label: "Practice" }]) +
+      '<section class="card card--pad">' +
+      '<h1 class="preview-title"><span class="hl">' + esc(title) + '</span> Practice &amp; Exam Preparation</h1>' +
+      '<p class="sec-sub">2-mark, 4-mark, 8-mark questions and MCQs with explanations. Track your attempts.</p>' +
+      '</section>' +
+
+      '<div class="practice-toolbar">' +
+      '<div class="faq-search">' +
+      ICON.search +
+      '<input id="practiceSearchInput" type="search" placeholder="Search questions…" autocomplete="off">' +
+      '</div>' +
+      '<div class="faq-filters">' +
+      '<span class="practice-filter is-active" onclick="window.filterPractice(\'' + esc(subject) + '\',\'\')">All</span>' +
+      topicFilters +
+      '</div>' +
+      '</div>' +
+
+      '<div class="practice-list">' + items + empty + '</div>' +
+
+      '<div class="practice-nav">' +
+      '<div class="practice-progress">' + esc(filtered.length) + ' questions' + '</div>' +
+      '</div>' +
+
+      '</div>'
+    );
+  }
+
+  /* ==========================================================================
+     LEARNING PLATFORM - SKILLS DASHBOARD
+     --------------------------------------------------------------------- */
+  function renderSkills(subject) {
+    const title = subject === "cc" ? "Cloud Computing" : "Data Science";
+    const skills = subject === "cc" ? (window.ccSkills || []) : (window.dsSkills || []);
+    const topics = topicList(subject);
+
+    const stats = skills.reduce(function (acc, s) {
+      const st = lpSkillStatus(subject, s.id);
+      if (st === "completed") acc.completed++;
+      else if (st === "learning") acc.learning++;
+      else acc.notStarted++;
+      return acc;
+    }, { completed: 0, learning: 0, notStarted: 0 });
+
+    const cards = skills.map(function (s) {
+      const st = lpSkillStatus(subject, s.id);
+      const dotClass = "skill-card__status-dot--" + st;
+      return (
+        '<article class="skill-card">' +
+        '<div class="skill-card__head">' +
+        '<div class="skill-card__head-info">' +
+        '<div class="skill-card__icon">' + ICON.code + '</div>' +
+        '<div>' +
+        '<div class="skill-card__title">' + esc(s.title) + '</div>' +
+        '<div class="skill-card__level level--' + esc(s.level) + '">' + esc(s.level) + '</div>' +
+        '</div>' +
+        '</div>' +
+        '</div>' +
+        '<div class="skill-card__body">' +
+        '<p class="skill-card__desc">' + esc(s.description) + '</p>' +
+        '<div class="skill-card__meta"><b>Why important:</b> ' + esc(s.whyImportant) + '</div>' +
+        '<div class="skill-card__meta"><b>Related topics:</b> ' + (s.relatedTopics || []).map(function (tid) {
+          var t = topics.filter(function (x) { return x.id === tid; })[0];
+          return t ? '<a href="#/' + subject + '/topic/' + esc(tid) + '" data-link style="color:var(--accent);text-decoration:none;font-size:12px">' + esc(t.title) + '</a>' : esc(tid);
+        }).join(", ") + '</div>' +
+        '<div class="skill-card__status">' +
+        '<span class="skill-card__status-dot ' + esc(dotClass) + '"></span>' +
+        '<span>' + esc(st.replace("-", " ")) + '</span>' +
+        '</div>' +
+        '</div>' +
+        '<div class="skill-card__actions">' +
+        '<button class="btn" type="button" onclick="window.setSkillStatus(\'' + esc(subject) + '\',\'' + esc(s.id) + '\',\'learning\')">' + ICON.play + " Learning</button>" +
+        '<button class="btn btn--primary" type="button" onclick="window.setSkillStatus(\'' + esc(subject) + '\',\'' + esc(s.id) + '\',\'completed\')">' + ICON.check + " Done</button>" +
+        '</div>' +
+        '</article>'
+      );
+    }).join("");
+
+    const pct = skills.length ? Math.round((stats.completed / skills.length) * 100) : 0;
+
+    return (
+      '<div class="page stack">' +
+      crumb([{ label: "Home", href: "#/" }, { label: title }, { label: "Skills" }]) +
+      '<section class="card card--pad">' +
+      '<h1 class="preview-title"><span class="hl">' + esc(title) + '</span> Skills Dashboard</h1>' +
+      '<p class="sec-sub">Track your progress across technical skills. Update status as you learn.</p>' +
+      '<div class="skills-stats">' +
+      '<div class="skill-stat"><span class="skill-stat__value">' + esc(skills.length) + '</span><span class="skill-stat__label">Total Skills</span></div>' +
+      '<div class="skill-stat"><span class="skill-stat__value">' + esc(stats.completed) + '</span><span class="skill-stat__label">Completed</span></div>' +
+      '<div class="skill-stat"><span class="skill-stat__value">' + esc(stats.learning) + '</span><span class="skill-stat__label">Learning</span></div>' +
+      '<div class="skill-stat"><span class="skill-stat__value">' + esc(pct) + '%</span><span class="skill-stat__label">Complete</span></div>' +
+      '</div>' +
+      '</section>' +
+      '<div class="skills-grid">' + cards + '</div>' +
+      '</div>'
+    );
+  }
+
+  /* ==========================================================================
+     LEARNING PLATFORM - LEARNING PATH / ROADMAP
+     --------------------------------------------------------------------- */
+  function renderPath(subject) {
+    const title = subject === "cc" ? "Cloud Computing" : "Data Science";
+    const path = subject === "cc" ? window.ccPath : window.dsPath;
+    if (!path) { return notFound(); }
+
+    const stages = path.stages || [];
+    const skills = subject === "cc" ? (window.ccSkills || []) : (window.dsSkills || []);
+    const skillMap = {};
+    skills.forEach(function (s) { skillMap[s.id] = s.title; });
+
+    const stageCards = stages.map(function (stage) {
+      const completedTasks = (lpGet(subject, "path", stage.id) || []).length;
+      const pct = stage.tasks.length ? Math.round((completedTasks / stage.tasks.length) * 100) : 0;
+      const items = (stage.tasks || []).map(function (task, ti) {
+        const done = (lpGet(subject, "path", stage.id) || []).indexOf(task) >= 0;
+        return '<div class="path-stage__item' + (done ? " is-done" : "") + '">' +
+          '<span class="path-stage__check">' + (done ? ICON.check : "") + '</span>' +
+          '<span>' + esc(task) + '</span>' +
+          '</div>';
+      }).join("");
+
+      const topicChips = (stage.topics || []).map(function (tid) {
+        var t = topicList(subject).filter(function (x) { return x.id === tid; })[0];
+        return '<span class="path-stage__chip">' + esc(t ? t.title : tid) + '</span>';
+      }).join("");
+
+      const skillChips = (stage.skills || []).map(function (sid) {
+        return '<span class="path-stage__chip">' + esc(skillMap[sid] || sid) + '</span>';
+      }).join("");
+
+      return (
+        '<article class="path-stage">' +
+        '<div class="path-stage__head" onclick="window.togglePathStage(\'' + esc(subject) + '\',\'' + esc(stage.id) + '\')" role="button" tabindex="0">' +
+        '<span class="path-stage__num">' + esc(stage.order) + '</span>' +
+        '<div class="path-stage__title">' + esc(stage.title) + '</div>' +
+        '<div class="path-stage__progress">' + esc(pct) + '%</div>' +
+        '</div>' +
+        '<div class="path-stage__body' + (lpGet(subject, "path-open", stage.id) ? " is-open" : "") + '" id="path-body-' + esc(stage.id) + '">' +
+        '<div class="path-stage__section-label">Prerequisites</div>' +
+        '<div class="path-stage__list">' +
+        (stage.prerequisites || []).map(function (p) { return '<div class="path-stage__item"><span class="path-stage__check"></span><span>' + esc(p) + '</span></div>'; }).join("") +
+        '</div>' +
+        '<div class="path-stage__section-label">Topics to Complete</div>' +
+        '<div class="path-stage__list">' + topicChips + '</div>' +
+        '<div class="path-stage__section-label">Practical Tasks</div>' +
+        '<div class="path-stage__list">' + items + '</div>' +
+        '<div class="path-stage__section-label">Related Skills</div>' +
+        '<div class="path-stage__list">' + skillChips + '</div>' +
+        '</div>' +
+        '</article>'
+      );
+    }).join("");
+
+    return (
+      '<div class="page stack">' +
+      crumb([{ label: "Home", href: "#/" }, { label: title }, { label: "Learning Path" }]) +
+      '<section class="card card--pad">' +
+      '<h1 class="preview-title"><span class="hl">' + esc(title) + '</span> Learning Path</h1>' +
+      '<p class="sec-sub">Ordered stages with prerequisites, topics, practical tasks and skills. Mark tasks complete as you progress.</p>' +
+      '</section>' +
+      '<div class="path-stages">' + stageCards + '</div>' +
+      '</div>'
+    );
+  }
+
+  /* ==========================================================================
+     LEARNING PLATFORM - CAREER SECTION
+     --------------------------------------------------------------------- */
+  function renderCareer(subject) {
+    const title = subject === "cc" ? "Cloud Computing" : "Data Science";
+    const careers = subject === "cc" ? (window.ccCareers || []) : (window.dsCareers || []);
+
+    const cards = careers.map(function (c) {
+      return (
+        '<article class="career-card">' +
+        '<div class="career-card__head">' +
+        '<div class="career-card__head-info">' +
+        '<div class="career-card__icon">' + ICON.target + '</div>' +
+        '<div>' +
+        '<div class="career-card__title">' + esc(c.title) + '</div>' +
+        '</div>' +
+        '</div>' +
+        '</div>' +
+        '<div class="career-card__body">' +
+        '<p class="career-card__desc">' + esc(c.overview) + '</p>' +
+        '<div class="career-card__list">' +
+        (c.responsibilities || []).map(function (r) { return '<li><strong>Responsibility:</strong> ' + esc(r) + '</li>'; }).join("") +
+        (c.skills || []).map(function (sid) {
+          var sk = (subject === "cc" ? window.ccSkills : window.dsSkills).filter(function (x) { return x.id === sid; })[0];
+          return '<li><strong>Skill:</strong> ' + esc(sk ? sk.title : sid) + '</li>';
+        }).join("") +
+        '</div>' +
+        '</div>' +
+        '<div class="career-card__actions">' +
+        '<button class="btn" type="button" onclick="window.showCareerReadiness(\'' + esc(subject) + '\',\'' + esc(c.id) + '\')">' + ICON.clock + " Readiness</button>" +
+        '<a class="btn btn--primary" href="#/' + subject + '/interview" data-link>' + ICON.info + " Interviews</a>" +
+        '</div>' +
+        '</article>'
+      );
+    }).join("");
+
+    return (
+      '<div class="page stack">' +
+      crumb([{ label: "Home", href: "#/" }, { label: title }, { label: "Careers" }]) +
+      '<section class="card card--pad">' +
+      '<h1 class="preview-title"><span class="hl">' + esc(title) + '</span> Career Paths</h1>' +
+      '<p class="sec-sub">Roles connected to ' + esc(title) + ' with responsibilities, required skills and related learning topics.</p>' +
+      '</section>' +
+      '<div class="career-grid">' + cards + '</div>' +
+      '</div>'
+    );
+  }
+
+  function renderCareerReadiness(subject, roleId) {
+    const title = subject === "cc" ? "Cloud Computing" : "Data Science";
+    const careers = subject === "cc" ? (window.ccCareers || []) : (window.dsCareers || []);
+    const c = careers.filter(function (x) { return x.id === roleId; })[0];
+    if (!c) { return notFound(); }
+
+    const skills = subject === "cc" ? (window.ccSkills || []) : (window.dsSkills || []);
+    const skillMap = {};
+    skills.forEach(function (s) { skillMap[s.id] = s; });
+
+    const checklist = (c.checklist || []).map(function (item, i) {
+      const done = lpGet(subject, "career", roleId + "-" + i);
+      return '<li class="' + (done ? "is-done" : "") + '">' +
+        '<label style="display:flex;align-items:center;gap:8px;cursor:pointer">' +
+        '<input type="checkbox" ' + (done ? "checked" : "") + ' ' +
+        'onchange="window.toggleCareerItem(\'' + esc(subject) + '\',\'' + esc(roleId) + '\',' + esc(i) + ')">' +
+        esc(item) +
+        '</label>' +
+        '</li>';
+    }).join("");
+
+    const requiredSkills = (c.skills || []).map(function (sid) {
+      var sk = skillMap[sid];
+      var st = sk ? lpSkillStatus(subject, sid) : "not-started";
+      return '<div class="progress-item">' +
+        '<span class="progress-item__label">' + esc(sk ? sk.title : sid) + '</span>' +
+        '<span class="progress-item__value">' + esc(st.replace("-", " ")) + '</span>' +
+        '</div>';
+    }).join("");
+
+    return (
+      '<div class="page stack">' +
+      crumb([{ label: "Home", href: "#/" }, { label: title }, { label: "Careers" }, { label: esc(c.title) }]) +
+      '<section class="card card--pad">' +
+      '<h1 class="preview-title"><span class="hl">' + esc(title) + '</span> Career Readiness &middot; ' + esc(c.title) + '</h1>' +
+      '<p class="sec-sub">Track your preparation based on actual progress. No scores are fabricated or guaranteed.</p>' +
+      '</section>' +
+
+      '<div class="career-readiness">' +
+      '<div class="career-readiness__head">' +
+      '<h2 class="sec-title" style="margin:0 0 6px 0">' + esc(c.title) + '</h2>' +
+      '<p class="sec-sub" style="margin:0">' + esc(c.overview) + '</p>' +
+      '</div>' +
+
+      '<div class="career-readiness__grid">' +
+      '<div class="career-readiness__panel">' +
+      '<p class="career-readiness__panel-title">Required Skills</p>' +
+      '<div class="career-readiness__list">' + requiredSkills + '</div>' +
+      '</div>' +
+      '<div class="career-readiness__panel">' +
+      '<p class="career-readiness__panel-title">Recommended Certifications</p>' +
+      '<ul class="career-readiness__list">' + (c.certifications || []).map(function (cert) { return "<li>" + esc(cert) + "</li>"; }).join("") + '</ul>' +
+      '</div>' +
+      '<div class="career-readiness__panel">' +
+      '<p class="career-readiness__panel-title">Suggested Projects</p>' +
+      '<ul class="career-readiness__list">' + (c.projects || []).map(function (proj) { return "<li>" + esc(proj) + "</li>"; }).join("") + '</ul>' +
+      '</div>' +
+      '</div>' +
+
+      '<div class="career-readiness__panel" style="grid-column:1/-1">' +
+      '<p class="career-readiness__panel-title">Readiness Checklist</p>' +
+      '<ul class="career-readiness__list">' + checklist + '</ul>' +
+      '</div>' +
+
+      '<div style="margin-top:14px;font-size:12.5px;color:var(--text-muted)">' +
+      'Progress is saved in this browser only. Nothing is sent to a server. No placement guarantees are made.' +
+      '</div>' +
+      '</div>' +
+
+      '</div>'
+    );
+  }
+
+  /* ==========================================================================
+     LEARNING PLATFORM - PROJECTS
+     --------------------------------------------------------------------- */
+  function renderSubjectProjects(subject) {
+    const title = subject === "cc" ? "Cloud Computing" : "Data Science";
+    const projects = subject === "cc" ? (window.ccProjects || []) : (window.dsProjects || []);
+
+    const cards = projects.map(function (p) {
+      const done = lpGet(subject, "projects", p.id);
+      return (
+        '<article class="project-card">' +
+        '<div class="project-card__head">' +
+        '<div class="project-card__head-info">' +
+        '<div class="project-card__icon">' + ICON.layers + '</div>' +
+        '<div style="display:flex;align-items:center;gap:10px;flex:1">' +
+        '<div class="project-card__title">' + esc(p.title) + '</div>' +
+        '<span class="project-card__difficulty difficulty--' + esc(p.difficulty) + '">' + esc(p.difficulty) + '</span>' +
+        '</div>' +
+        '</div>' +
+        '</div>' +
+        '<div class="project-card__body">' +
+        '<p class="project-card__desc">' + esc(p.objective) + '</p>' +
+        '<div class="project-card__list">' +
+        (p.requiredSkills || []).map(function (sid) {
+          var sk = (subject === "cc" ? window.ccSkills : window.dsSkills).filter(function (x) { return x.id === sid; })[0];
+          return '<li><strong>Skill:</strong> ' + esc(sk ? sk.title : sid) + '</li>';
+        }).join("") +
+        (p.technologies || []).map(function (t) { return '<li><strong>Tech:</strong> ' + esc(t) + '</li>'; }).join("") +
+        '</div>' +
+        '</div>' +
+        '<div class="project-card__actions">' +
+        '<button class="btn" type="button" onclick="window.toggleProjectStatus(\'' + esc(subject) + '\',\'' + esc(p.id) + '\')">' +
+        (done ? ICON.check + " Mark Not Done" : ICON.arrowRight + " Mark Done") + '</button>' +
+        '<a class="btn btn--primary" href="#/' + subject + '/career" data-link>' + ICON.target + " Careers</a>" +
+        '</div>' +
+        '</article>'
+      );
+    }).join("");
+
+    return (
+      '<div class="page stack">' +
+      crumb([{ label: "Home", href: "#/" }, { label: title }, { label: "Projects" }]) +
+      '<section class="card card--pad">' +
+      '<h1 class="preview-title"><span class="hl">' + esc(title) + '</span> Projects</h1>' +
+      '<p class="sec-sub">Project ideas with objectives, required skills, technologies and step-by-step implementation.</p>' +
+      '</section>' +
+      '<div class="project-grid">' + cards + '</div>' +
+      '</div>'
+    );
+  }
+
+  /* ==========================================================================
+     LEARNING PLATFORM - INTERVIEW PREPARATION
+     --------------------------------------------------------------------- */
+  function renderInterview(subject) {
+    const title = subject === "cc" ? "Cloud Computing" : "Data Science";
+    const data = subject === "cc" ? window.ccInterviews : window.dsInterviews;
+    if (!data) { return notFound(); }
+
+    const groups = data.sections || [];
+    const html = groups.map(function (g) {
+      const items = g.questions.map(function (q) {
+        return (
+          '<div class="interview-item">' +
+          '<div class="interview-item__q" onclick="window.toggleInterview(this)" role="button" tabindex="0">' +
+          esc(q.q) +
+          '</div>' +
+          '<div class="interview-item__a">' +
+          '<p>' + esc(q.a) + '</p>' +
+          '<a href="#/' + subject + '/topic/' + esc(q.topic) + '" data-link style="color:var(--accent);font-size:12px;display:block;margin-top:4px">' +
+          ICON.arrowRight + " Related topic: " + esc(q.topic) + '</a>' +
+          '</div>' +
+          '</div>'
+        );
+      }).join("");
+      return (
+        '<div class="interview-group">' +
+        '<div class="interview-group__head">' +
+        '<h3 class="interview-group__title">' + esc(g.title) + '</h3>' +
+        '<p class="interview-group__count">' + esc(g.questions.length) + ' questions</p>' +
+        '</div>' +
+        '<div class="interview-group__body">' + items + '</div>' +
+        '</div>'
+      );
+    }).join("");
+
+    return (
+      '<div class="page stack">' +
+      crumb([{ label: "Home", href: "#/" }, { label: title }, { label: "Interview Preparation" }]) +
+      '<section class="card card--pad">' +
+      '<h1 class="preview-title"><span class="hl">' + esc(title) + '</span> Interview Preparation</h1>' +
+      '<p class="sec-sub">Beginner, intermediate and advanced questions with answers and related topic links.</p>' +
+      '</section>' +
+      '<div class="interview-section">' + html + '</div>' +
+      '</div>'
+    );
+  }
+
+  /* ==========================================================================
+     LEARNING PLATFORM - HACKATHONS
+     --------------------------------------------------------------------- */
+  function renderHackathons() {
+    const h = window.hackathons || {};
+    const prepItems = (h.preparation || []).map(function (p) {
+      return '<div class="hackathon-item">' +
+        '<div class="hackathon-item__icon">' + ICON.play + '</div>' +
+        '<div class="hackathon-item__info">' +
+        '<div class="hackathon-item__title">' + esc(p.title) + '</div>' +
+        '<div class="hackathon-item__desc">' + esc(p.desc) + '</div>' +
+        '</div>' +
+        '</div>';
+    }).join("");
+
+    const projectItems = (h.projectIdeas || []).map(function (p) {
+      return '<div class="hackathon-item">' +
+        '<div class="hackathon-item__icon">' + ICON.layers + '</div>' +
+        '<div class="hackathon-item__info">' +
+        '<div class="hackathon-item__title">' + esc(p.title) + ' <span style="font-size:11px;color:var(--text-dim)">(' + esc(p.subject.toUpperCase()) + ')</span></div>' +
+        '<div class="hackathon-item__desc">' + esc(p.desc) + '</div>' +
+        '</div>' +
+        '</div>';
+    }).join("");
+
+    return (
+      '<div class="page stack">' +
+      crumb([{ label: "Home", href: "#/" }, { label: "Hackathons" }]) +
+      '<section class="card card--pad">' +
+      '<h1 class="preview-title"><span class="hl">Hackathons</span> &amp; Practical Experience</h1>' +
+      '<p class="sec-sub">Verified opportunities, preparation resources and project ideas. No registrations or dates are invented.</p>' +
+      '</section>' +
+
+      '<section class="card card--pad">' +
+      '<h2 class="sec-title" style="margin:0 0 10px 0">General Preparation Resources</h2>' +
+      '<div class="hackathon-list">' + prepItems + '</div>' +
+      '</section>' +
+
+      '<section class="card card--pad">' +
+      '<h2 class="sec-title" style="margin:0 0 10px 0">Project Ideas (CC &amp; DS)</h2>' +
+      '<div class="hackathon-list">' + projectItems + '</div>' +
+      '</section>' +
+
+      '<section class="card card--pad">' +
+      '<h2 class="sec-title" style="margin:0 0 10px 0">Participation Tips</h2>' +
+      '<ul class="hackathon-list">' +
+      (h.teamTips || []).map(function (t) { return '<li style="font-size:13px;color:var(--text-muted);margin-bottom:6px">' + esc(t) + "</li>"; }).join("") +
+      '</ul>' +
+      '</section>' +
+
+      '<section class="card card--pad">' +
+      '<h2 class="sec-title" style="margin:0 0 10px 0">Submission Checklist</h2>' +
+      '<ul class="hackathon-list">' +
+      (h.submissionChecklist || []).map(function (t) { return '<li style="font-size:13px;color:var(--text-muted);margin-bottom:6px">' + esc(t) + "</li>"; }).join("") +
+      '</ul>' +
+      '</section>' +
+
+      '<section class="card card--pad">' +
+      '<h2 class="sec-title" style="margin:0 0 10px 0">Presentation Guidance</h2>' +
+      '<ul class="hackathon-list">' +
+      (h.presentationGuidance || []).map(function (t) { return '<li style="font-size:13px;color:var(--text-muted);margin-bottom:6px">' + esc(t) + "</li>"; }).join("") +
+      '</ul>' +
+      '<p class="sec-sub" style="margin-top:10px;font-size:12.5px;color:var(--text-muted)">' +
+      'No verified external hackathons are listed here. Dates, registrations and certificates are not invented.</p>' +
+      '</section>' +
+
+      '</div>'
+    );
+  }
+
+  /* ==========================================================================
+     LEARNING PLATFORM - WIRING (event handlers exposed globally)
+     --------------------------------------------------------------------- */
+  window.lpToggleTopic = function (subject, topicId) {
+    lpToggle(subject, "topics", topicId);
+    render();
+  };
+
+  window.toggleFaq = function (subject, i, topic) {
+    const key = subject + "-" + topic + "-" + i;
+    lpToggle(subject, "faq-open", key);
+    render();
+  };
+
+  window.filterFaqs = function (subject, topic) {
+    go("#/" + subject + "/faqs" + (topic ? "?topic=" + topic : ""));
+  };
+
+  window.filterPractice = function (subject, topic) {
+    go("#/" + subject + "/practice" + (topic ? "?topic=" + topic : ""));
+  };
+
+  window.askTutorSuggested = function (subject, module, topicId, question) {
+    var input = $("#tutorInput");
+    if (input) input.value = question;
+    window.submitTutor(subject, module, topicId);
+  };
+
+  window.submitTutor = function (subject, module, topicId) {
+    var input = $("#tutorInput");
+    if (!input) return;
+    var q = (input.value || "").trim();
+    if (!q) return;
+    var history = readTutorHistory(subject);
+    history.push({ role: "user", text: q, meta: "You" });
+    var reply = tutorReply(subject, module, topicId, q);
+    history.push({ role: "assistant", text: reply, meta: "AI Tutor" });
+    writeTutorHistory(subject, history);
+    input.value = "";
+    render();
+  };
+
+  window.clearTutorChat = function (subject) {
+    writeTutorHistory(subject, []);
+    render();
+  };
+
+  window.selectMcq = function (subject, key, index) {
+    lpSet(subject, "mcq-select", key, index);
+    render();
+  };
+
+  window.checkPractice = function (subject, key, type, answer, explanation) {
+    var feedback = $("#practice-feedback-" + esc(key));
+    if (feedback) feedback.classList.toggle("is-open");
+    lpSet(subject, "practice", key, "completed");
+    render();
+  };
+
+  window.setSkillStatus = function (subject, skillId, status) {
+    lpSet(subject, "skills", skillId, status);
+    render();
+  };
+
+  window.togglePathStage = function (subject, stageId) {
+    lpToggle(subject, "path-open", stageId);
+    render();
+  };
+
+  window.showCareerReadiness = function (subject, roleId) {
+    go("#/" + subject + "/career/" + roleId);
+  };
+
+  window.toggleCareerItem = function (subject, roleId, i) {
+    lpToggle(subject, "career", roleId + "-" + i);
+    render();
+  };
+
+  window.toggleProjectStatus = function (subject, projectId) {
+    lpToggle(subject, "projects", projectId);
+    render();
+  };
+
+  window.toggleInterview = function (el) {
+    var a = el.nextElementSibling;
+    if (a) a.classList.toggle("is-open");
+  };
+
+  /* ==========================================================================
+     LEARNING PLATFORM - HOME PAGE SUBJECTS DROPDOWN
+     --------------------------------------------------------------------- */
+  function renderHome() {
+    return (
+      '<div class="page home-page">' +
+
+      '<section class="home-hero">' +
+      '<div class="home-hero__glow" aria-hidden="true"></div>' +
+      '<div class="home-hero__inner">' +
+      '<span class="home-badge">Student Record &middot; 2026</span>' +
+      '<h1 class="home-hero__title">' + esc(student.name) + "</h1>" +
+      '<p class="home-hero__sub">Coursework, experiments, projects and learning resources, organised in one place.</p>' +
+      '<div class="home-hero__meta">' +
+      '<span class="chip">' + esc(student.degree) + " &middot; " + esc(student.branch) + "</span>" +
+      '<span class="chip">' + esc(student.college) + "</span>" +
+      '<span class="chip chip--accent">CGPA ' + esc(student.cgpa) + "</span>" +
+      "</div>" +
+      "</div>" +
+      "</section>" +
+
+      '<section class="home-grid" aria-label="Subjects and pages">' +
+      '<div class="home-card card home-card--cc subject-card" style="position:relative">' +
+      '<span class="home-card__icon">' + ICON.cloud + "</span>" +
+      '<span class="home-card__body">' +
+      '<span class="home-card__label">Subject</span>' +
+      '<span class="home-card__title">CC &mdash; Cloud Computing</span>' +
+      '<span class="home-card__desc">Course handout, modules, topics, AI tutor, practice, skills, career.</span>' +
+      "</span>" +
+      '<span class="home-card__arrow">' + ICON.arrowRight + "</span>" +
+      '<div class="subject-dropdown" id="dd-cc">' +
+      '<div class="subject-dropdown__head">' +
+      '<div class="subject-dropdown__icon">' + ICON.cloud + '</div>' +
+      '<div class="subject-dropdown__title">' +
+      '<strong>Cloud Computing</strong>' +
+      '<small>Learning platform</small>' +
+      '</div>' +
+      '</div>' +
+      '<div class="subject-dropdown__list">' +
+      '<a class="subject-dropdown__item kind--overview" href="#/cc" data-link>' + ICON.book + "<span>Overview</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
+      '<a class="subject-dropdown__item kind--tutor" href="#/cc/topics" data-link>' + ICON.search + "<span>All Topics</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
+      '<a class="subject-dropdown__item kind--tutor" href="#/cc/tutor" data-link>' + ICON.sound + "<span>AI Tutor</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
+      '<a class="subject-dropdown__item kind--practice" href="#/cc/practice" data-link>' + ICON.play + "<span>Practice</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
+      '<a class="subject-dropdown__item kind--skill" href="#/cc/skills" data-link>' + ICON.checkCircle + "<span>Skills</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
+      '<a class="subject-dropdown__item kind--path" href="#/cc/path" data-link>' + ICON.clock + "<span>Learning Path</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
+      '<a class="subject-dropdown__item kind--career" href="#/cc/career" data-link>' + ICON.target + "<span>Careers</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
+      '<a class="subject-dropdown__item kind--project" href="#/cc/projects" data-link>' + ICON.layers + "<span>Projects</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
+      '<a class="subject-dropdown__item kind--interview" href="#/cc/interview" data-link>' + ICON.info + "<span>Interviews</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
+      '<a class="subject-dropdown__item kind--overview" href="#/cc/faqs" data-link>' + ICON.search + "<span>FAQs</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
+      '</div>' +
+      '</div>' +
+      '</div>' +
+
+      '<div class="home-card card home-card--ds subject-card" style="position:relative">' +
+      '<span class="home-card__icon">' + ICON.flask + "</span>" +
+      '<span class="home-card__body">' +
+      '<span class="home-card__label">Subject</span>' +
+      '<span class="home-card__title">DS &mdash; Data Science</span>' +
+      '<span class="home-card__desc">Experiments, topics, AI tutor, practice, skills, career.</span>' +
+      "</span>" +
+      '<span class="home-card__arrow">' + ICON.arrowRight + "</span>" +
+      '<div class="subject-dropdown" id="dd-ds">' +
+      '<div class="subject-dropdown__head">' +
+      '<div class="subject-dropdown__icon">' + ICON.flask + '</div>' +
+      '<div class="subject-dropdown__title">' +
+      '<strong>Data Science</strong>' +
+      '<small>Learning platform</small>' +
+      '</div>' +
+      '</div>' +
+      '<div class="subject-dropdown__list">' +
+      '<a class="subject-dropdown__item kind--overview" href="#/ds" data-link>' + ICON.book + "<span>Overview</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
+      '<a class="subject-dropdown__item kind--tutor" href="#/ds/topics" data-link>' + ICON.search + "<span>All Topics</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
+      '<a class="subject-dropdown__item kind--tutor" href="#/ds/tutor" data-link>' + ICON.sound + "<span>AI Tutor</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
+      '<a class="subject-dropdown__item kind--practice" href="#/ds/practice" data-link>' + ICON.play + "<span>Practice</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
+      '<a class="subject-dropdown__item kind--skill" href="#/ds/skills" data-link>' + ICON.checkCircle + "<span>Skills</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
+      '<a class="subject-dropdown__item kind--path" href="#/ds/path" data-link>' + ICON.clock + "<span>Learning Path</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
+      '<a class="subject-dropdown__item kind--career" href="#/ds/career" data-link>' + ICON.target + "<span>Careers</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
+      '<a class="subject-dropdown__item kind--project" href="#/ds/projects" data-link>' + ICON.layers + "<span>Projects</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
+      '<a class="subject-dropdown__item kind--interview" href="#/ds/interview" data-link>' + ICON.info + "<span>Interviews</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
+      '<a class="subject-dropdown__item kind--overview" href="#/ds/faqs" data-link>' + ICON.search + "<span>FAQs</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
+      '</div>' +
+      '</div>' +
+      '</div>' +
+
+      homeCardHtml("#/hackathon", "Page", "Hackathon", "Hackathons and participation.", ICON.trophy, "hackathon") +
+      homeCardHtml("#/projects", "Page", "Projects", "My technical projects and implementations.", ICON.layers, "projects") +
+      homeCardHtml("#/skills", "Page", "SkillLearn", "Technical skills and learning progress.", ICON.checkCircle, "skills") +
+      homeCardHtml("#/career", "Page", "Career", "Career goals, resume and achievements.", ICON.target, "career") +
+      "</section>" +
+
+      "</div>"
+    );
+  }
+
   /* ---------------------------------------------------------------------
      6. RENDER CONTROLLER
      --------------------------------------------------------------------- */
@@ -3517,15 +4827,103 @@
         pageTitle = "Home - " + laboratory.name;
         break;
 
-      case "cc":
-        view.innerHTML = renderCC();
-        pageTitle = "Cloud Computing (CC) - " + laboratory.name;
+      case "cc": {
+        const sub = (route.id || "").split("?")[0];
+        const qTopic = (route.id || "").match(/[?&]topic=([^&]+)/);
+        const topicId = qTopic ? decodeURIComponent(qTopic[1]) : "";
+        if (sub === "topic" && route.sid) {
+          view.innerHTML = renderSubjectTopic("cc", route.sid);
+          pageTitle = "Topic - Cloud Computing - " + laboratory.name;
+        } else if (sub === "faqs") {
+          view.innerHTML = renderFaqs("cc", topicId);
+          pageTitle = "FAQs - Cloud Computing - " + laboratory.name;
+        } else if (sub === "tutor") {
+          view.innerHTML = renderTutor("cc", "", topicId);
+          pageTitle = "AI Tutor - Cloud Computing - " + laboratory.name;
+        } else if (sub === "practice") {
+          view.innerHTML = renderPractice("cc", topicId);
+          pageTitle = "Practice - Cloud Computing - " + laboratory.name;
+        } else if (sub === "skills") {
+          view.innerHTML = renderSkills("cc");
+          pageTitle = "Skills - Cloud Computing - " + laboratory.name;
+        } else if (sub === "path") {
+          view.innerHTML = renderPath("cc");
+          pageTitle = "Learning Path - Cloud Computing - " + laboratory.name;
+        } else if (sub === "career") {
+          view.innerHTML = renderCareer("cc");
+          pageTitle = "Careers - Cloud Computing - " + laboratory.name;
+        } else if (sub === "career-readiness" && route.sid) {
+          view.innerHTML = renderCareerReadiness("cc", route.sid);
+          pageTitle = "Career Readiness - Cloud Computing - " + laboratory.name;
+        } else if (sub === "projects") {
+          view.innerHTML = renderSubjectProjects("cc");
+          pageTitle = "Projects - Cloud Computing - " + laboratory.name;
+        } else if (sub === "interview") {
+          view.innerHTML = renderInterview("cc");
+          pageTitle = "Interviews - Cloud Computing - " + laboratory.name;
+        } else if (sub === "modules") {
+          view.innerHTML = renderSubjectModules("cc");
+          pageTitle = "Modules - Cloud Computing - " + laboratory.name;
+        } else if (sub === "topics") {
+          view.innerHTML = renderSubjectTopics("cc");
+          pageTitle = "Topics - Cloud Computing - " + laboratory.name;
+        } else {
+          view.innerHTML = subjectOverview("cc");
+          pageTitle = "Cloud Computing - " + laboratory.name;
+        }
         break;
+      }
 
-      case "ds":
-        view.innerHTML = renderDS();
-        wireHome();
-        pageTitle = "Data Science Lab - " + laboratory.name;
+      case "ds": {
+        const sub = (route.id || "").split("?")[0];
+        const qTopic = (route.id || "").match(/[?&]topic=([^&]+)/);
+        const topicId = qTopic ? decodeURIComponent(qTopic[1]) : "";
+        if (sub === "topic" && route.sid) {
+          view.innerHTML = renderSubjectTopic("ds", route.sid);
+          pageTitle = "Topic - Data Science - " + laboratory.name;
+        } else if (sub === "faqs") {
+          view.innerHTML = renderFaqs("ds", topicId);
+          pageTitle = "FAQs - Data Science - " + laboratory.name;
+        } else if (sub === "tutor") {
+          view.innerHTML = renderTutor("ds", "", topicId);
+          pageTitle = "AI Tutor - Data Science - " + laboratory.name;
+        } else if (sub === "practice") {
+          view.innerHTML = renderPractice("ds", topicId);
+          pageTitle = "Practice - Data Science - " + laboratory.name;
+        } else if (sub === "skills") {
+          view.innerHTML = renderSkills("ds");
+          pageTitle = "Skills - Data Science - " + laboratory.name;
+        } else if (sub === "path") {
+          view.innerHTML = renderPath("ds");
+          pageTitle = "Learning Path - Data Science - " + laboratory.name;
+        } else if (sub === "career") {
+          view.innerHTML = renderCareer("ds");
+          pageTitle = "Careers - Data Science - " + laboratory.name;
+        } else if (sub === "career-readiness" && route.sid) {
+          view.innerHTML = renderCareerReadiness("ds", route.sid);
+          pageTitle = "Career Readiness - Data Science - " + laboratory.name;
+        } else if (sub === "projects") {
+          view.innerHTML = renderSubjectProjects("ds");
+          pageTitle = "Projects - Data Science - " + laboratory.name;
+        } else if (sub === "interview") {
+          view.innerHTML = renderInterview("ds");
+          pageTitle = "Interviews - Data Science - " + laboratory.name;
+        } else if (sub === "modules") {
+          view.innerHTML = renderSubjectModules("ds");
+          pageTitle = "Modules - Data Science - " + laboratory.name;
+        } else if (sub === "topics") {
+          view.innerHTML = renderSubjectTopics("ds");
+          pageTitle = "Topics - Data Science - " + laboratory.name;
+        } else {
+          view.innerHTML = subjectOverview("ds");
+          pageTitle = "Data Science - " + laboratory.name;
+        }
+        break;
+      }
+
+      case "hackathons":
+        view.innerHTML = renderHackathons();
+        pageTitle = "Hackathons - " + laboratory.name;
         break;
 
       case "hackathon":
@@ -3981,6 +5379,31 @@ function paintNav() {
     });
   }
 
+  /* Home card subject dropdowns (click to open on desktop and mobile) */
+  function wireSubjectDropdowns() {
+    $$(".subject-card").forEach(function (card) {
+      var dd = card.querySelector(".subject-dropdown");
+      if (!dd) return;
+      dd.addEventListener("click", function (event) { event.stopPropagation(); });
+      card.addEventListener("click", function (event) {
+        event.stopPropagation();
+        var open = !dd.classList.contains("is-open");
+        $$(".subject-dropdown.is-open").forEach(function (d) { d.classList.remove("is-open"); });
+        if (open) dd.classList.add("is-open");
+      });
+    });
+    document.addEventListener("click", function (event) {
+      if (!event.target.closest(".subject-card")) {
+        $$(".subject-dropdown.is-open").forEach(function (d) { d.classList.remove("is-open"); });
+      }
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") {
+        $$(".subject-dropdown.is-open").forEach(function (d) { d.classList.remove("is-open"); });
+      }
+    });
+  }
+
   /* ---------------------------------------------------------------------
      8. BOOT
      --------------------------------------------------------------------- */
@@ -4020,6 +5443,10 @@ function paintNav() {
   initTheme();
   wireThemePanel();
   wireNavDropdown();
+  wireSubjectDropdowns();
   render();
   syncTopbarHeight();
+
+  // Expose render for external/test use
+  window.__render = render;
 })();
