@@ -4269,6 +4269,226 @@
   }
 
   /* ==========================================================================
+     LEARNING PLATFORM - SKILLS OVERVIEW (top-level, no subject)
+     --------------------------------------------------------------------- */
+  function renderSkillsOverview() {
+    const ccSkills = window.ccSkills || [];
+    const dsSkills = window.dsSkills || [];
+
+    const ccStats = ccSkills.reduce(function (acc, s) {
+      const st = lpSkillStatus("cc", s.id);
+      if (st === "completed") acc.completed++;
+      else if (st === "learning") acc.learning++;
+      else acc.notStarted++;
+      return acc;
+    }, { completed: 0, learning: 0, notStarted: 0 });
+
+    const dsStats = dsSkills.reduce(function (acc, s) {
+      const st = lpSkillStatus("ds", s.id);
+      if (st === "completed") acc.completed++;
+      else if (st === "learning") acc.learning++;
+      else acc.notStarted++;
+      return acc;
+    }, { completed: 0, learning: 0, notStarted: 0 });
+
+    const renderSubjectSkills = function (subject, skills, stats) {
+      const title = subject === "cc" ? "Cloud Computing" : "Data Science";
+      const tone = subject === "cc" ? "cc" : "ds";
+      const pct = skills.length ? Math.round((stats.completed / skills.length) * 100) : 0;
+      return (
+        '<section class="card card--pad subject-section subject-section--' + esc(tone) + '">' +
+        '<h2 class="sec-title" style="margin:0 0 10px 0">' + esc(title) + ' Skills</h2>' +
+        '<div class="skills-stats">' +
+        '<div class="skill-stat"><span class="skill-stat__value">' + esc(skills.length) + '</span><span class="skill-stat__label">Total</span></div>' +
+        '<div class="skill-stat"><span class="skill-stat__value">' + esc(stats.completed) + '</span><span class="skill-stat__label">Completed</span></div>' +
+        '<div class="skill-stat"><span class="skill-stat__value">' + esc(pct) + '%</span><span class="skill-stat__label">Complete</span></div>' +
+        '</div>' +
+        '<div class="skills-grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px">' +
+        skills.map(function (s) {
+          const st = lpSkillStatus(subject, s.id);
+          const dotClass = "skill-card__status-dot--" + st;
+          return (
+            '<article class="skill-card">' +
+            '<div class="skill-card__head">' +
+            '<div class="skill-card__head-info">' +
+            '<div class="skill-card__icon">' + ICON.code + '</div>' +
+            '<div>' +
+            '<div class="skill-card__title">' + esc(s.title) + '</div>' +
+            '<div class="skill-card__level level--' + esc(s.level) + '">' + esc(s.level) + '</div>' +
+            '</div>' +
+            '</div>' +
+            '</div>' +
+            '<div class="skill-card__body">' +
+            '<p class="skill-card__desc">' + esc(s.description) + '</p>' +
+            '<div class="skill-card__status">' +
+            '<span class="skill-card__status-dot ' + esc(dotClass) + '"></span>' +
+            '<span>' + esc(st.replace("-", " ")) + '</span>' +
+            '</div>' +
+            '</div>' +
+            '<div class="skill-card__actions">' +
+            '<button class="btn" type="button" onclick="window.setSkillStatus(\'' + esc(subject) + '\',\'' + esc(s.id) + '\',\'learning\')">' + ICON.play + " Learning</button>" +
+            '<button class="btn btn--primary" type="button" onclick="window.setSkillStatus(\'' + esc(subject) + '\',\'' + esc(s.id) + '\',\'completed\')">' + ICON.check + " Done</button>" +
+            '</div>' +
+            '</article>'
+          );
+        }).join("") +
+        '</div>' +
+        '<div style="margin-top:12px;text-align:right">' +
+        '<a class="btn btn--ghost" href="#/' + subject + '/skills" data-link>View All ' + esc(title) + ' Skills' + ICON.arrowRight + '</a>' +
+        '</div>' +
+        '</section>'
+      );
+    };
+
+    return (
+      '<div class="page stack">' +
+      crumb([{ label: "Home", href: "#/" }, { label: "Skills" }]) +
+      '<section class="card card--pad">' +
+      '<h1 class="preview-title"><span class="hl">Skills</span> Dashboard</h1>' +
+      '<p class="sec-sub">Track your progress across Cloud Computing and Data Science skills. Update status as you learn.</p>' +
+      '</section>' +
+      '<div class="skills-stats" style="margin-bottom:20px">' +
+      '<div class="skill-stat"><span class="skill-stat__value">' + esc(ccSkills.length + dsSkills.length) + '</span><span class="skill-stat__label">Total Skills</span></div>' +
+      '<div class="skill-stat"><span class="skill-stat__value">' + esc(ccStats.completed + dsStats.completed) + '</span><span class="skill-stat__label">Completed</span></div>' +
+      '<div class="skill-stat"><span class="skill-stat__value">' + esc(ccStats.learning + dsStats.learning) + '</span><span class="skill-stat__label">Learning</span></div>' +
+      '</div>' +
+      '<div class="exp-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px">' +
+      renderSubjectSkills("cc", ccSkills, ccStats) +
+      renderSubjectSkills("ds", dsSkills, dsStats) +
+      '</div>' +
+      '</div>'
+    );
+  }
+
+  /* ==========================================================================
+     LEARNING PLATFORM - CAREER OVERVIEW (top-level, no subject)
+     --------------------------------------------------------------------- */
+  function renderCareerOverview() {
+    const ccCareers = window.ccCareers || [];
+    const dsCareers = window.dsCareers || [];
+
+    const renderSubjectCareers = function (subject, careers) {
+      const title = subject === "cc" ? "Cloud Computing" : "Data Science";
+      const tone = subject === "cc" ? "cc" : "ds";
+      return (
+        '<section class="card card--pad subject-section subject-section--' + esc(tone) + '">' +
+        '<h2 class="sec-title" style="margin:0 0 10px 0">' + esc(title) + ' Careers</h2>' +
+        '<div class="career-grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px">' +
+        careers.map(function (c) {
+          return (
+            '<article class="career-card">' +
+            '<div class="career-card__head">' +
+            '<div class="career-card__head-info">' +
+            '<div class="career-card__icon">' + ICON.target + '</div>' +
+            '<div>' +
+            '<div class="career-card__title">' + esc(c.title) + '</div>' +
+            '</div>' +
+            '</div>' +
+            '</div>' +
+            '<div class="career-card__body">' +
+            '<p class="career-card__desc">' + esc(c.overview) + '</p>' +
+            '<div class="career-card__list">' +
+            (c.skills || []).slice(0, 3).map(function (sid) {
+              var sk = (subject === "cc" ? window.ccSkills : window.dsSkills).filter(function (x) { return x.id === sid; })[0];
+              return '<li><strong>Skill:</strong> ' + esc(sk ? sk.title : sid) + '</li>';
+            }).join("") +
+            '</div>' +
+            '</div>' +
+            '<div class="career-card__actions">' +
+            '<button class="btn" type="button" onclick="window.showCareerReadiness(\'' + esc(subject) + '\',\'' + esc(c.id) + '\')">' + ICON.clock + " Readiness</button>" +
+            '<a class="btn btn--primary" href="#/' + subject + '/interview" data-link>' + ICON.info + " Interviews</a>" +
+            '</div>' +
+            '</article>'
+          );
+        }).join("") +
+        '</div>' +
+        '<div style="margin-top:12px;text-align:right">' +
+        '<a class="btn btn--ghost" href="#/' + subject + '/career" data-link>View All ' + esc(title) + ' Careers' + ICON.arrowRight + '</a>' +
+        '</div>' +
+        '</section>'
+      );
+    };
+
+    return (
+      '<div class="page stack">' +
+      crumb([{ label: "Home", href: "#/" }, { label: "Careers" }]) +
+      '<section class="card card--pad">' +
+      '<h1 class="preview-title"><span class="hl">Career</span> Paths</h1>' +
+      '<p class="sec-sub">Roles connected to Cloud Computing and Data Science with responsibilities, required skills and related learning topics.</p>' +
+      '</section>' +
+      '<div class="exp-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px">' +
+      renderSubjectCareers("cc", ccCareers) +
+      renderSubjectCareers("ds", dsCareers) +
+      '</div>' +
+      '</div>'
+    );
+  }
+
+  /* ==========================================================================
+     LEARNING PLATFORM - PROJECTS OVERVIEW (top-level, no subject)
+     --------------------------------------------------------------------- */
+  function renderProjectsOverview() {
+    const ccProjects = window.ccProjects || [];
+    const dsProjects = window.dsProjects || [];
+
+    const renderSubjectProjectsCards = function (subject, projects) {
+      const title = subject === "cc" ? "Cloud Computing" : "Data Science";
+      const tone = subject === "cc" ? "cc" : "ds";
+      return (
+        '<section class="card card--pad subject-section subject-section--' + esc(tone) + '">' +
+        '<h2 class="sec-title" style="margin:0 0 10px 0">' + esc(title) + ' Projects</h2>' +
+        '<div class="project-grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px">' +
+        projects.map(function (p) {
+          const done = lpGet(subject, "projects", p.id);
+          return (
+            '<article class="project-card">' +
+            '<div class="project-card__head">' +
+            '<div class="project-card__head-info">' +
+            '<div class="project-card__icon">' + ICON.layers + '</div>' +
+            '<div style="display:flex;align-items:center;gap:10px;flex:1">' +
+            '<div class="project-card__title">' + esc(p.title) + '</div>' +
+            '<span class="project-card__difficulty difficulty--' + esc(p.difficulty) + '">' + esc(p.difficulty) + '</span>' +
+            '</div>' +
+            '</div>' +
+            '</div>' +
+            '<div class="project-card__body">' +
+            '<p class="project-card__desc">' + esc(p.objective) + '</p>' +
+            '<div class="project-card__list">' +
+            (p.technologies || []).slice(0, 3).map(function (t) { return '<li><strong>Tech:</strong> ' + esc(t) + '</li>'; }).join("") +
+            '</div>' +
+            '</div>' +
+            '<div class="project-card__actions">' +
+            '<button class="btn" type="button" onclick="window.toggleProjectStatus(\'' + esc(subject) + '\',\'' + esc(p.id) + '\')">' +
+            (done ? ICON.check + " Mark Not Done" : ICON.arrowRight + " Mark Done") + '</button>' +
+            '<a class="btn btn--primary" href="#/' + subject + '/career" data-link>' + ICON.target + " Careers</a>" +
+            '</div>' +
+            '</article>'
+          );
+        }).join("") +
+        '</div>' +
+        '<div style="margin-top:12px;text-align:right">' +
+        '<a class="btn btn--ghost" href="#/' + subject + '/projects" data-link>View All ' + esc(title) + ' Projects' + ICON.arrowRight + '</a>' +
+        '</div>' +
+        '</section>'
+      );
+    };
+
+    return (
+      '<div class="page stack">' +
+      crumb([{ label: "Home", href: "#/" }, { label: "Projects" }]) +
+      '<section class="card card--pad">' +
+      '<h1 class="preview-title"><span class="hl">Projects</span></h1>' +
+      '<p class="sec-sub">Project ideas with objectives, required skills, technologies and implementation steps for Cloud Computing and Data Science.</p>' +
+      '</section>' +
+      '<div class="exp-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px">' +
+      renderSubjectProjectsCards("cc", ccProjects) +
+      renderSubjectProjectsCards("ds", dsProjects) +
+      '</div>' +
+      '</div>'
+    );
+  }
+
+  /* ==========================================================================
      LEARNING PLATFORM - LEARNING PATH / ROADMAP
      --------------------------------------------------------------------- */
   function renderPath(subject) {
@@ -4927,30 +5147,18 @@
         break;
 
       case "hackathon":
-        view.innerHTML = renderPlaceholder({
-          title: "Hackathon",
-          eyebrow: "Student Record",
-          desc: "Hackathons, events and participation will be listed here."
-        });
-        pageTitle = "Hackathon - " + laboratory.name;
+        view.innerHTML = renderHackathons();
+        pageTitle = "Hackathons - " + laboratory.name;
         break;
 
       case "skills":
-        view.innerHTML = renderPlaceholder({
-          title: "Skills",
-          eyebrow: "Student Record",
-          desc: "Technical skills and learning progress will be listed here."
-        });
+        view.innerHTML = renderSkillsOverview();
         pageTitle = "Skills - " + laboratory.name;
         break;
 
       case "career":
-        view.innerHTML = renderPlaceholder({
-          title: "Career",
-          eyebrow: "Student Record",
-          desc: "Career goals, resume and achievements will be listed here."
-        });
-        pageTitle = "Career - " + laboratory.name;
+        view.innerHTML = renderCareerOverview();
+        pageTitle = "Careers - " + laboratory.name;
         break;
 
       /* Top-bar navigation targets. These reuse the main page so the
@@ -5022,7 +5230,7 @@
         break;
 
       case "projects":
-        view.innerHTML = renderProjects();
+        view.innerHTML = renderProjectsOverview();
         pageTitle = "Projects - " + laboratory.name;
         break;
 
