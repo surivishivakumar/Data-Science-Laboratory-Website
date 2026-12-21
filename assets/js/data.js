@@ -44,7 +44,7 @@ var labMeta = {
    photo accepts a file path OR leave it empty "" to keep the placeholder.
    ------------------------------------------------------------------------- */
 var student = {
-  "photo": "assets/img/student-photo.jpg",
+  "photo": "assets/img/student-photo.webp",
   "name": "SURIVI SHIVA KUMAR",
   "idNumber": "24102A030120",
   "section": "CSE-DS-2",
@@ -1636,6 +1636,426 @@ var ccTopicDetails = {
       },
       relatedSkills: ["cloud-fundamentals"],
       relatedTopics: ["cc-m2-t1", "cc-m2-t2"]
+    }
+  },
+  "cc-m2-t1": {
+    subject: "cc",
+    moduleNumber: 2,
+    moduleTitle: "Understanding Cloud Models and Architectures",
+    explanation: {
+      definition: "Cloud models describe how cloud computing is organised and understood. The NIST model defines five essential characteristics, three service models and four deployment models. The Cloud Cube model adds dimensions such as ownership, location and service type.",
+      whyNeeded: "Organisations need a shared mental model to compare clouds, choose deployment types and understand responsibility boundaries.",
+      howItWorks: "The NIST model treats cloud as a stack of characteristics, service models and deployment models. The Cloud Cube visualises clouds along internal/external, proprietary/open and outsourced/insourced axes.",
+      realWorldExample: "A company uses the NIST model to decide between public cloud (shared) and private cloud (dedicated) based on compliance needs.",
+      technicalExample: "NIST characteristics: on-demand self-service, broad network access, resource pooling, rapid elasticity, measured service.",
+      advantages: ["Common vocabulary", "Helps compare providers", "Clarifies responsibility"],
+      limitations: ["Abstract model, not a product", "Does not cover every vendor detail"],
+      keyTerms: ["NIST model", "Cloud Cube", "service models", "deployment models", "characteristics"],
+      examDefinition: "The NIST cloud model defines cloud computing through five characteristics, three service models (IaaS, PaaS, SaaS) and four deployment models (public, private, hybrid, community).",
+      faqs: [
+        { q: "What does NIST stand for?", a: "National Institute of Standards and Technology." },
+        { q: "What are the four NIST deployment models?", a: "Public, private, hybrid and community cloud." }
+      ],
+      practice: {
+        twoMark: [{ q: "What is the NIST cloud model?", a: "A reference model that defines cloud computing through characteristics, service models and deployment models." }],
+        fourMark: [{ q: "Describe the Cloud Cube model.", a: "The Cloud Cube model visualises cloud options along dimensions such as ownership, location (internal/external) and service type (proprietary/open)." }],
+        eightMark: [{ q: "Explain the NIST model of cloud computing with its characteristics, service and deployment models.", a: "The NIST model defines cloud computing as a model for enabling ubiquitous, convenient, on-demand network access to a shared pool of configurable computing resources.\n\nFive characteristics:\n1. On-demand self-service\n2. Broad network access\n3. Resource pooling\n4. Rapid elasticity\n5. Measured service\n\nThree service models: IaaS, PaaS, SaaS.\nFour deployment models: public, private, hybrid, community cloud.\n\nTogether these give a complete picture of what cloud computing is and how it can be deployed." }],
+        mcq: [{ q: "Which organisation published the NIST cloud model?", options: ["NIST", "ISO", "IEEE", "AWS"], answer: "NIST", explanation: "The model is published by the US National Institute of Standards and Technology." }]
+      },
+      relatedSkills: ["cloud-fundamentals"],
+      relatedTopics: ["cc-m2-t2", "cc-m2-t3"]
+    }
+  },
+  "cc-m2-t2": {
+    subject: "cc",
+    moduleNumber: 2,
+    moduleTitle: "Understanding Cloud Models and Architectures",
+    explanation: {
+      definition: "Deployment models define who owns and who can use cloud infrastructure: public cloud is shared over the internet, private cloud is dedicated to one organisation, hybrid mixes both, and community cloud serves a group with common concerns.",
+      whyNeeded: "Different workloads have different security, compliance and cost needs; the deployment model determines where data lives and who manages it.",
+      howItWorks: "A public cloud provider shares resources among many customers. A private cloud serves a single organisation, on-premises or hosted. Hybrid connects public and private. Community cloud is shared by organisations with similar goals.",
+      realWorldExample: "A bank runs core banking on a private cloud for compliance, while using public cloud for customer-facing web apps.",
+      technicalExample: "Public: AWS EC2 shared instances. Private: VMware vSphere on company hardware. Hybrid: Azure Arc linking on-prem and cloud.",
+      advantages: ["Public: low cost, elastic", "Private: full control", "Hybrid: best of both", "Community: shared compliance"],
+      limitations: ["Public: less control", "Private: higher cost", "Hybrid: complex integration"],
+      keyTerms: ["Public cloud", "Private cloud", "Hybrid cloud", "Community cloud", "deployment model"],
+      examDefinition: "Cloud deployment models are public (shared), private (dedicated), hybrid (mixed) and community (shared by organisations with common concerns).",
+      faqs: [
+        { q: "What is a private cloud?", a: "Cloud infrastructure dedicated to a single organisation, which may be on-premises or hosted." },
+        { q: "When choose hybrid cloud?", a: "When some workloads must stay on-premises for compliance while others benefit from public-cloud scale." }
+      ],
+      practice: {
+        twoMark: [{ q: "Name the four cloud deployment models.", a: "Public, private, hybrid and community cloud." }],
+        fourMark: [{ q: "Distinguish public and private cloud.", a: "Public cloud is shared by many customers over the internet. Private cloud is dedicated to one organisation and offers more control." }],
+        eightMark: [{ q: "Compare public, private, hybrid and community deployment models with examples and trade-offs.", a: "Public cloud: resources shared over the internet, e.g. AWS, Azure. Low cost, elastic, but less control. Private cloud: dedicated to one organisation, e.g. VMware on-premises. High control and security, higher cost. Hybrid cloud: combines public and private, e.g. sensitive data on-premises, burst workloads to public cloud. Complex to manage but flexible. Community cloud: shared by organisations with common concerns, e.g. a group of universities. Shared cost and compliance, limited to the community." }],
+        mcq: [{ q: "Which deployment model is dedicated to a single organisation?", options: ["Public", "Private", "Hybrid", "Community"], answer: "Private", explanation: "A private cloud serves one organisation only." }]
+      },
+      relatedSkills: ["cloud-fundamentals", "networking"],
+      relatedTopics: ["cc-m2-t1", "cc-m2-t3"]
+    }
+  },
+  "cc-m2-t3": {
+    subject: "cc",
+    moduleNumber: 2,
+    moduleTitle: "Understanding Cloud Models and Architectures",
+    explanation: {
+      definition: "Cloud service models define what the provider manages versus what the customer manages: IaaS (infrastructure), PaaS (platform), SaaS (software).",
+      whyNeeded: "Different teams need different levels of control; service models let customers choose how much to manage themselves.",
+      howItWorks: "IaaS provides virtual machines and storage (customer manages OS and apps). PaaS provides a development platform (customer manages code only). SaaS provides ready-to-use applications.",
+      realWorldExample: "IaaS: AWS EC2. PaaS: Google App Engine. SaaS: Salesforce CRM.",
+      technicalExample: "EC2 = IaaS (you manage the OS), App Engine = PaaS (you deploy code), Gmail = SaaS (you just use it).",
+      advantages: ["Choice of control level", "Faster development with PaaS/SaaS", "No hardware purchase"],
+      limitations: ["Shared responsibility model can confuse", "SaaS offers least customization"],
+      keyTerms: ["IaaS", "PaaS", "SaaS", "shared responsibility", "provider", "customer"],
+      examDefinition: "IaaS provides virtualized infrastructure, PaaS provides a development and deployment platform, and SaaS provides ready-to-use software over the internet.",
+      faqs: [
+        { q: "What does IaaS stand for?", a: "Infrastructure as a Service." },
+        { q: "In PaaS, what does the customer manage?", a: "The application code and data; the provider manages the runtime, operating system and infrastructure." }
+      ],
+      practice: {
+        twoMark: [{ q: "Expand IaaS, PaaS and SaaS.", a: "Infrastructure as a Service, Platform as a Service, Software as a Service." }],
+        fourMark: [{ q: "Distinguish IaaS, PaaS and SaaS with one example each.", a: "IaaS: AWS EC2 (virtual machines). PaaS: Google App Engine (application platform). SaaS: Salesforce (ready CRM software)." }],
+        eightMark: [{ q: "Explain cloud service models IaaS, PaaS and SaaS with examples, and the shared responsibility model.", a: "Cloud service models define what the provider manages versus what the customer manages:\n\n1. IaaS (Infrastructure as a Service): provider gives virtual machines, storage, networking. Customer manages OS, middleware, applications. Example: AWS EC2. You control the OS but the provider manages the physical hardware.\n\n2. PaaS (Platform as a Service): provider gives a development and deployment platform. Customer manages only the application code and data. Example: Google App Engine. You deploy code; the provider manages runtime, OS and infrastructure.\n\n3. SaaS (Software as a Service): provider gives ready-to-use applications. Customer only configures and uses them. Example: Salesforce CRM, Gmail.\n\nShared responsibility model: the provider secures the cloud infrastructure (physical, hardware, virtualization); the customer secures what they put in the cloud (data, identities, configurations, applications).\n\nPros: choice of control level, faster development with PaaS/SaaS, no hardware purchase.\nCons: shared responsibility can be confusing, SaaS offers least customization." }],
+        mcq: [{ q: "Which model gives the customer the least control?", options: ["IaaS", "PaaS", "SaaS", "All equal"], answer: "SaaS", explanation: "SaaS provides a complete application; the customer only configures and uses it." }]
+      },
+      relatedSkills: ["cloud-fundamentals"],
+      relatedTopics: ["cc-m2-t1", "cc-m2-t2"]
+    }
+  },
+  "cc-m2-t4": {
+    subject: "cc",
+    moduleNumber: 2,
+    moduleTitle: "Understanding Cloud Models and Architectures",
+    explanation: {
+      definition: "Cloud architecture is the stack of components that makes cloud computing work: infrastructure, platforms, virtual appliances, communication protocols and applications, designed for composability.",
+      whyNeeded: "A clear architecture lets teams build scalable, reliable systems and understand how layers depend on each other.",
+      howItWorks: "The cloud stack runs from physical infrastructure up through virtualisation, platform services and applications, with APIs and protocols connecting each layer.",
+      realWorldExample: "A web app runs on virtual servers, uses a managed database, and is delivered through a browser.",
+      technicalExample: "Layers: hardware, virtualisation, infrastructure, platform, application, connected by REST/HTTP protocols.",
+      advantages: ["Layered design", "Replaceable components", "Scalable by layer"],
+      limitations: ["Complexity across layers", "Vendor-specific stacks vary"],
+      keyTerms: ["cloud stack", "composability", "virtual appliances", "communication protocols", "applications"],
+      examDefinition: "Cloud architecture explores the cloud computing stack - composability, infrastructure, platforms, virtual appliances, communication protocols and applications.",
+      faqs: [
+        { q: "What is composability in cloud?", a: "The ability to combine independent cloud services and components to build larger systems." },
+        { q: "What sits at the top of the cloud stack?", a: "Applications that end users interact with." }
+      ],
+      practice: {
+        twoMark: [{ q: "What is cloud architecture?", a: "The stack of components - infrastructure, platforms, virtual appliances, protocols and applications - that makes cloud computing work." }],
+        fourMark: [{ q: "Name the layers of the cloud computing stack.", a: "Infrastructure, platforms, virtual appliances, communication protocols and applications." }],
+        eightMark: [{ q: "Explain the cloud computing stack and composability with an example.", a: "The cloud computing stack is organised in layers from bottom to top: hardware infrastructure, virtualisation layer, cloud infrastructure, platforms, virtual appliances, communication protocols, and applications. Composability means these layers can be combined like building blocks." }],
+        mcq: [{ q: "Which layer provides end-user software?", options: ["Infrastructure", "Platform", "Applications", "Protocols"], answer: "Applications", explanation: "The application layer is the top of the cloud stack and is what users interact with." }]
+      },
+      relatedSkills: ["cloud-fundamentals", "networking"],
+      relatedTopics: ["cc-m2-t1", "cc-m2-t3"]
+    }
+  },
+  "cc-m2-t5": {
+    subject: "cc",
+    moduleNumber: 2,
+    moduleTitle: "Understanding Cloud Models and Architectures",
+    explanation: {
+      definition: "Connecting to the cloud means accessing cloud services through a network. Browser-based operating systems such as Jolicloud Netbook OS and Chromium OS treat the browser itself as the operating system.",
+      whyNeeded: "Users need simple, low-cost devices that can reach cloud applications without installing full desktop software.",
+      howItWorks: "A lightweight OS boots quickly and runs a browser; all applications and data live in the cloud, accessed through web interfaces.",
+      realWorldExample: "A student uses a Chromebook to access Google Docs, email and cloud storage without installing desktop apps.",
+      technicalExample: "Chromium OS boots to the Chrome browser, where web apps replace traditional desktop programs.",
+      advantages: ["Low hardware cost", "Fast boot", "Simple management", "Cloud-native"],
+      limitations: ["Needs internet", "Limited offline use", "Less local control"],
+      keyTerms: ["browser as OS", "Jolicloud", "Chromium OS", "cloud client", "web application"],
+      examDefinition: "Connecting to the cloud uses browser-based operating systems such as Jolicloud Netbook OS and Chromium OS, where the browser acts as the operating system and applications run in the cloud.",
+      faqs: [
+        { q: "What is Chromium OS?", a: "An open-source operating system built around the Chrome browser, where web applications are the primary interface." },
+        { q: "Does a browser-based OS work offline?", a: "Limitedly; most apps and data require an internet connection." }
+      ],
+      practice: {
+        twoMark: [{ q: "What is meant by 'the browser as an operating system'?", a: "The browser is the main interface; applications and data run in the cloud rather than on the local device." }],
+        fourMark: [{ q: "Compare Chromium OS with a traditional desktop OS.", a: "A traditional OS installs programs locally and stores files on disk. Chromium OS runs web apps and stores data in the cloud, needing less local hardware." }],
+        eightMark: [{ q: "Explain how browser-based operating systems such as Jolicloud and Chromium OS connect users to the cloud.", a: "Browser-based operating systems such as Jolicloud Netbook OS and Chromium OS treat the web browser as the operating system. Instead of installing desktop software, users run web applications. Data is stored in cloud services, and the device boots quickly with minimal local software.\n\nHow it works: the OS loads a browser; the user logs into cloud services (email, documents, storage); all processing happens on cloud servers.\n\nPros: cheap hardware, fast boot, easy updates, cloud-native. Cons: depends on internet, limited offline capability, less local control.\n\nExample: a student uses a Chromebook to write documents in Google Docs and save them to Google Drive, with nothing installed locally." }],
+        mcq: [{ q: "Which OS treats the browser as the operating system?", options: ["Windows", "Chromium OS", "Linux kernel", "macOS"], answer: "Chromium OS", explanation: "Chromium OS is built around the Chrome browser as the primary interface." }]
+      },
+      relatedSkills: ["cloud-fundamentals", "networking"],
+      relatedTopics: ["cc-m2-t4"]
+    }
+  },
+  "cc-m3-t1": {
+    subject: "cc",
+    moduleNumber: 3,
+    moduleTitle: "Understanding Cloud Services, Applications and Capacity Planning",
+    explanation: {
+      definition: "Cloud services and applications are workloads delivered as a service: IaaS workloads run on virtual infrastructure, PaaS hosts development platforms, and SaaS delivers ready applications such as CRM.",
+      whyNeeded: "Businesses consume computing as a service rather than buying and operating their own data centres.",
+      howItWorks: "A provider runs the underlying hardware and software; customers access services over the internet and pay for usage. IaaS gives raw infrastructure, PaaS gives a platform, SaaS gives complete applications.",
+      realWorldExample: "A sales team uses Salesforce (SaaS) for CRM while developers run code on AWS Elastic Beanstalk (PaaS).",
+      technicalExample: "IaaS workloads include virtual machines, pods and storage. SaaS examples include Salesforce CRM and Open SaaS.",
+      advantages: ["No hardware to manage", "Pay for usage", "Accessible from anywhere"],
+      limitations: ["Provider dependency", "Less customization at SaaS level"],
+      keyTerms: ["IaaS workloads", "PaaS", "SaaS", "Open SaaS", "SOA", "CRM"],
+      examDefinition: "Cloud services include IaaS workloads, PaaS platforms and SaaS applications such as Salesforce CRM, delivered over the internet.",
+      faqs: [
+        { q: "What is Open SaaS?", a: "SaaS built on open-source or open-standards components, allowing more transparency and portability." },
+        { q: "What is SOA?", a: "Service-Oriented Architecture, a design approach where applications are built from reusable services." }
+      ],
+      practice: {
+        twoMark: [{ q: "Name the three cloud service models.", a: "IaaS, PaaS and SaaS." }],
+        fourMark: [{ q: "Give one example of a SaaS application.", a: "Salesforce CRM is a ready-to-use SaaS application for customer relationship management." }],
+        eightMark: [{ q: "Explain cloud services and applications including IaaS workloads, PaaS, SaaS, Open SaaS and SOA.", a: "Cloud services deliver computing as a service:\n\n1. IaaS workloads: virtual machines, storage, pods and raw infrastructure. Example: AWS EC2.\n2. PaaS: a development and deployment platform. Example: Google App Engine.\n3. SaaS: complete ready-to-use applications. Example: Salesforce CRM.\n\nOpen SaaS uses open-source or standards-based components. SOA (Service-Oriented Architecture) builds applications from reusable network services.\n\nBusinesses benefit from no upfront hardware, pay-per-use and access from anywhere, while accepting some provider dependency." }],
+        mcq: [{ q: "Which service model delivers a complete ready-to-use application?", options: ["IaaS", "PaaS", "SaaS", "IDaaS"], answer: "SaaS", explanation: "SaaS delivers complete applications over the internet." }]
+      },
+      relatedSkills: ["cloud-fundamentals"],
+      relatedTopics: ["cc-m2-t3", "cc-m3-t2"]
+    }
+  },
+  "cc-m3-t2": {
+    subject: "cc",
+    moduleNumber: 3,
+    moduleTitle: "Understanding Cloud Services, Applications and Capacity Planning",
+    explanation: {
+      definition: "Identity as a Service (IDaaS) provides identity and access management from the cloud. Compliance as a Service (CaaS) delivers compliance controls and reporting as a service.",
+      whyNeeded: "Managing users, passwords and regulatory compliance across many cloud services is complex; IDaaS and CaaS centralise it.",
+      howItWorks: "IDaaS offers single sign-on, multi-factor authentication and user lifecycle management. CaaS provides audit trails, policy enforcement and compliance reporting as cloud services.",
+      realWorldExample: "Employees log into many cloud apps with one corporate identity through IDaaS; the compliance team generates reports through CaaS.",
+      technicalExample: "IDaaS handles identity, networked identity service classes and codes of conduct. CaaS covers compliance as a service.",
+      advantages: ["Centralised identity", "Simpler audits", "Shared compliance controls"],
+      limitations: ["Single point of failure if misconfigured", "Trust required in provider"],
+      keyTerms: ["IDaaS", "CaaS", "identity", "networked identity service", "compliance"],
+      examDefinition: "IDaaS provides cloud-based identity and access management; CaaS provides compliance controls and reporting as a cloud service.",
+      faqs: [
+        { q: "What does IDaaS stand for?", a: "Identity as a Service." },
+        { q: "What does CaaS stand for?", a: "Compliance as a Service." }
+      ],
+      practice: {
+        twoMark: [{ q: "What is IDaaS?", a: "Identity and access management delivered as a cloud service, including single sign-on and user lifecycle management." }],
+        fourMark: [{ q: "What is Compliance as a Service?", a: "Compliance controls, audit trails and policy enforcement delivered through the cloud rather than on-premises tools." }],
+        eightMark: [{ q: "Explain IDaaS and CaaS with their purpose, features and benefits.", a: "IDaaS (Identity as a Service) manages digital identities in the cloud: single sign-on, multi-factor authentication, user provisioning and identity system codes of conduct. It lets organisations manage access to many cloud apps from one place.\n\nCaaS (Compliance as a Service) delivers compliance capabilities as a cloud service: regulatory reporting, audit trails, policy enforcement and interoperability between identity systems.\n\nBenefits: centralised identity, simpler audits, shared compliance controls, reduced on-premises infrastructure.\n\nRisks: dependence on the identity provider and the need to trust them with sensitive identity data." }],
+        mcq: [{ q: "What does IDaaS primarily manage?", options: ["Storage", "Identity and access", "Compute", "Network"], answer: "Identity and access", explanation: "IDaaS is Identity as a Service, focused on identity and access management." }]
+      },
+      relatedSkills: ["cloud-security", "cloud-fundamentals"],
+      relatedTopics: ["cc-m2-t3", "cc-m3-t1"]
+    }
+  },
+  "cc-m3-t3": {
+    subject: "cc",
+    moduleNumber: 3,
+    moduleTitle: "Understanding Cloud Services, Applications and Capacity Planning",
+    explanation: {
+      definition: "Capacity planning defines baseline metrics and resource ceilings so cloud systems can handle expected load without over-provisioning or running out of capacity.",
+      whyNeeded: "Cloud resources are elastic but not infinite; planning prevents performance problems and uncontrolled costs.",
+      howItWorks: "Measure current usage (baseline), track system metrics, run load tests, set resource ceilings, and choose server and instance types that meet demand with headroom.",
+      realWorldExample: "An e-commerce site plans capacity for a sale by load-testing and provisioning extra instances ahead of traffic spikes.",
+      technicalExample: "Baseline measurements, system metrics, load testing, resource ceilings, server and instance types, network capacity and scaling.",
+      advantages: ["Avoids over-provisioning", "Prevents outages", "Controls cost"],
+      limitations: ["Forecasts can be wrong", "Workloads change over time"],
+      keyTerms: ["baseline", "metrics", "load testing", "resource ceilings", "instance types", "network capacity"],
+      examDefinition: "Capacity planning defines baseline and metrics (baseline measurements, system metrics, load testing, resource ceilings, server and instance types) and plans network capacity and scaling.",
+      faqs: [
+        { q: "What is a baseline in capacity planning?", a: "The current measured level of resource usage, used as the starting point for forecasting." },
+        { q: "Why is load testing used?", a: "To check how the system behaves under expected and peak demand before going live." }
+      ],
+      practice: {
+        twoMark: [{ q: "What is capacity planning?", a: "Defining baseline metrics and resource needs so cloud systems can handle load without over-provisioning." }],
+        fourMark: [{ q: "Name two capacity-planning activities.", a: "Load testing and setting resource ceilings (or measuring baseline usage and choosing instance types)." }],
+        eightMark: [{ q: "Explain capacity planning in cloud: baseline, metrics, load testing, resource ceilings and scaling.", a: "Capacity planning ensures cloud systems can handle demand efficiently:\n\n1. Baseline measurements: record current CPU, memory, storage and network usage.\n2. System metrics: monitor ongoing performance indicators.\n3. Load testing: simulate expected and peak traffic to find limits.\n4. Resource ceilings: set maximum usage thresholds before performance degrades.\n5. Server and instance types: choose the right sizes for the workload.\n6. Network capacity and scaling: ensure network bandwidth and auto-scaling rules can handle growth.\n\nGood planning avoids both over-provisioning (wasted cost) and under-provisioning (outages)." }],
+        mcq: [{ q: "What is the purpose of load testing in capacity planning?", options: ["Find system limits under demand", "Delete old data", "Install updates", "Change passwords"], answer: "Find system limits under demand", explanation: "Load testing reveals how the system behaves under expected and peak load." }]
+      },
+      relatedSkills: ["cloud-fundamentals", "networking"],
+      relatedTopics: ["cc-m3-t1", "cc-m5-t2"]
+    }
+  },
+  "cc-m4-t1": {
+    subject: "cc",
+    moduleNumber: 4,
+    moduleTitle: "Exploring Platform as a Service (PaaS)",
+    explanation: {
+      definition: "PaaS application frameworks provide pre-built platforms for developing and running applications: Drupal, Eccentex AppBase 3.0, LongJump, Squarespace, WaveMaker and Wolf Frameworks.",
+      whyNeeded: "Developers can focus on application logic instead of configuring servers, runtimes and middleware.",
+      howItWorks: "A PaaS framework supplies the runtime, database and tools; developers upload code and the platform runs it. Each framework targets different kinds of applications.",
+      realWorldExample: "A small business builds a website on Squarespace without managing any server.",
+      technicalExample: "Frameworks include Drupal, Eccentex AppBase 3.0, LongJump, Squarespace, WaveMaker and Wolf Frameworks.",
+      advantages: ["Fast development", "No server management", "Built-in services"],
+      limitations: ["Framework lock-in", "Less low-level control"],
+      keyTerms: ["PaaS framework", "Drupal", "Squarespace", "WaveMaker", "Wolf Frameworks"],
+      examDefinition: "PaaS application frameworks include Drupal, Eccentex AppBase 3.0, LongJump, Squarespace, WaveMaker and Wolf Frameworks.",
+      faqs: [
+        { q: "What is a PaaS application framework?", a: "A pre-built platform for developing and running applications without managing the underlying infrastructure." },
+        { q: "Name two PaaS frameworks from the syllabus.", a: "Drupal and Squarespace (any two from the syllabus list)." }
+      ],
+      practice: {
+        twoMark: [{ q: "What is a PaaS application framework?", a: "A pre-built development and runtime platform for applications, such as Drupal or Squarespace." }],
+        fourMark: [{ q: "List three PaaS frameworks from the syllabus.", a: "Drupal, Eccentex AppBase 3.0, LongJump (any three from the syllabus list)." }],
+        eightMark: [{ q: "Explain PaaS application frameworks from the syllabus and their role in cloud development.", a: "PaaS application frameworks provide ready-made platforms so developers do not have to configure servers, runtimes or middleware. The syllabus lists: Drupal (content management), Eccentex AppBase 3.0 (business applications), LongJump (rapid application development), Squarespace (websites), WaveMaker (web/mobile apps) and Wolf Frameworks.\n\nEach framework offers templates, tools and services for a particular kind of application. Developers write application code and configure behaviour; the framework handles hosting, scaling and runtime.\n\nBenefits: faster development, no server management, built-in services. Drawback: the application may be tied to that framework (lock-in)." }],
+        mcq: [{ q: "Which of these is a PaaS framework from the syllabus?", options: ["Drupal", "Linux", "MySQL", "Git"], answer: "Drupal", explanation: "Drupal is listed in the syllabus as a PaaS application framework." }]
+      },
+      relatedSkills: ["cloud-fundamentals"],
+      relatedTopics: ["cc-m2-t3", "cc-m4-t2"]
+    }
+  },
+  "cc-m4-t2": {
+    subject: "cc",
+    moduleNumber: 4,
+    moduleTitle: "Exploring Platform as a Service (PaaS)",
+    explanation: {
+      definition: "Google App Engine is Google's PaaS offering. Exploring it involves surveying the Google application portfolio, using the Google Toolkit and building applications on App Engine.",
+      whyNeeded: "App Engine lets developers deploy code without managing servers, scaling automatically with Google's infrastructure.",
+      howItWorks: "Developers write applications in supported languages, upload them to App Engine, and Google runs and scales them. The Google Toolkit helps build and test locally.",
+      realWorldExample: "A startup hosts its web application on Google App Engine, letting Google handle servers and scaling.",
+      technicalExample: "Survey the Google application portfolio, use the Google Toolkit, and work with Google App Engine.",
+      advantages: ["No server management", "Automatic scaling", "Google infrastructure"],
+      limitations: ["Google ecosystem dependence", "Language and runtime limits"],
+      keyTerms: ["Google App Engine", "Google Toolkit", "application portfolio", "PaaS"],
+      examDefinition: "Exploring PaaS using Google Web Services means surveying the Google application portfolio, using the Google Toolkit and working with Google App Engine.",
+      faqs: [
+        { q: "What is Google App Engine?", a: "Google's Platform as a Service for building and hosting web applications on Google's infrastructure." },
+        { q: "Does App Engine require managing servers?", a: "No; Google manages the servers and scaling automatically." }
+      ],
+      practice: {
+        twoMark: [{ q: "What is Google App Engine?", a: "Google's PaaS for building and hosting applications without managing servers." }],
+        fourMark: [{ q: "What is the Google Toolkit used for?", a: "Building and testing applications locally before deploying them to Google App Engine." }],
+        eightMark: [{ q: "Explain exploring PaaS using Google Web Services: the Google application portfolio, the Google Toolkit and Google App Engine.", a: "Exploring PaaS using Google Web Services involves three parts:\n\n1. Surveying the Google application portfolio: understanding the range of Google cloud applications and services available.\n2. The Google Toolkit: tools for building, testing and debugging applications locally before cloud deployment.\n3. Google App Engine: Google's PaaS where developers upload application code and Google runs and scales it on its infrastructure.\n\nA developer writes an app, tests it with the Google Toolkit, then deploys it to App Engine. Google handles servers, operating systems, scaling and availability.\n\nBenefits: no server management, automatic scaling, reliable Google infrastructure. Drawbacks: dependence on the Google ecosystem and supported languages/runtimes." }],
+        mcq: [{ q: "What does Google App Engine manage for the developer?", options: ["Servers and scaling", "Only databases", "Only front-end code", "Only passwords"], answer: "Servers and scaling", explanation: "App Engine is a PaaS; Google manages servers, runtime and scaling." }]
+      },
+      relatedSkills: ["cloud-fundamentals"],
+      relatedTopics: ["cc-m2-t3", "cc-m4-t1"]
+    }
+  },
+  "cc-m4-t3": {
+    subject: "cc",
+    moduleNumber: 4,
+    moduleTitle: "Exploring Platform as a Service (PaaS)",
+    explanation: {
+      definition: "Microsoft Windows Azure Platform is Microsoft's cloud platform. Exploring it means learning Microsoft cloud services and defining the Windows Azure Platform, including Windows Live essentials and mobile services.",
+      whyNeeded: "Azure is a major enterprise cloud platform; understanding it broadens cloud career options.",
+      howItWorks: "Microsoft cloud services provide compute, storage and networking on Azure. Windows Live provided consumer services (essentials, home and mobile) that integrated with the platform.",
+      realWorldExample: "A company runs its business applications on Azure virtual machines and uses Azure storage for backups.",
+      technicalExample: "Exploring Microsoft cloud services and defining the Windows Azure Platform.",
+      advantages: ["Enterprise integration", "Wide service range", "Hybrid cloud support"],
+      limitations: ["Complex pricing", "Learning curve"],
+      keyTerms: ["Windows Azure Platform", "Microsoft cloud services", "Windows Live", "Azure"],
+      examDefinition: "Exploring PaaS using Microsoft Cloud Services means exploring Microsoft cloud services and defining the Windows Azure Platform, including Windows Live (Essentials, Home and for Mobile).",
+      faqs: [
+        { q: "What is the Windows Azure Platform?", a: "Microsoft's cloud computing platform, now known as Microsoft Azure." },
+        { q: "What was Windows Live?", a: "Microsoft's consumer online services (Essentials, Home, for Mobile) integrated with its cloud platform." }
+      ],
+      practice: {
+        twoMark: [{ q: "What is the Windows Azure Platform?", a: "Microsoft's cloud computing platform, providing compute, storage and networking services." }],
+        fourMark: [{ q: "What does exploring Microsoft cloud services involve?", a: "Learning the cloud services Microsoft offers and understanding the Windows Azure Platform definition." }],
+        eightMark: [{ q: "Explain exploring PaaS using Microsoft Cloud Services and the Windows Azure Platform.", a: "Exploring PaaS using Microsoft Cloud Services covers:\n\n1. Microsoft cloud services: the range of services Microsoft provides for computing, storage, networking and applications in the cloud.\n2. Windows Azure Platform: Microsoft's cloud platform (now Azure), which provides PaaS capabilities for building and hosting applications.\n3. Windows Live: Microsoft's consumer services - Essentials, Home and for Mobile - which integrated with the platform.\n\nA developer can build an application on Azure, using Azure's PaaS services to host code, store data and manage users, without managing physical servers.\n\nBenefits: strong enterprise integration, wide service range, hybrid cloud options. Drawbacks: complex pricing and a learning curve." }],
+        mcq: [{ q: "Which company provides the Windows Azure Platform?", options: ["Microsoft", "Google", "Amazon", "IBM"], answer: "Microsoft", explanation: "Windows Azure is Microsoft's cloud platform." }]
+      },
+      relatedSkills: ["cloud-fundamentals"],
+      relatedTopics: ["cc-m2-t3", "cc-m4-t2"]
+    }
+  },
+  "cc-m5-t1": {
+    subject: "cc",
+    moduleNumber: 5,
+    moduleTitle: "Exploring Infrastructure as a Service (IaaS)",
+    explanation: {
+      definition: "Amazon Web Services (AWS) is a major IaaS cloud provider. Understanding AWS means learning its components and services, such as compute, storage, database and networking.",
+      whyNeeded: "AWS is the most widely adopted cloud platform; its services are used by startups and enterprises worldwide.",
+      howItWorks: "AWS offers on-demand computing resources over the internet. Customers provision services such as EC2 (compute) and S3 (storage) through a console or API and pay for what they use.",
+      realWorldExample: "A company hosts its entire application on AWS, using EC2 for servers and S3 for file storage.",
+      technicalExample: "AWS components and services including compute, storage, database and networking offerings.",
+      advantages: ["Broad service range", "Global regions", "Mature ecosystem"],
+      limitations: ["Complex pricing", "Steep learning curve"],
+      keyTerms: ["AWS", "Amazon Web Services", "components", "services", "IaaS"],
+      examDefinition: "Understanding Amazon Web Services means learning AWS components and services.",
+      faqs: [
+        { q: "What does AWS stand for?", a: "Amazon Web Services." },
+        { q: "Is AWS an IaaS provider?", a: "Yes, AWS provides infrastructure as a service along with PaaS and SaaS offerings." }
+      ],
+      practice: {
+        twoMark: [{ q: "What is AWS?", a: "Amazon Web Services, a leading cloud computing platform offering IaaS, PaaS and SaaS services." }],
+        fourMark: [{ q: "Name two AWS service categories.", a: "Compute (e.g. EC2) and storage (e.g. S3)." }],
+        eightMark: [{ q: "Explain Amazon Web Services and its role as an IaaS provider.", a: "Amazon Web Services (AWS) is a comprehensive cloud computing platform from Amazon. As an IaaS provider, it offers virtualised infrastructure - servers, storage, networking and databases - over the internet.\n\nKey AWS components and services include compute (EC2), storage (S3, EBS), databases (RDS, SimpleDB), networking (VPC) and management tools. Customers provision resources on demand through the AWS console or APIs and pay only for what they use.\n\nBenefits: a vast range of services, global regions, a mature ecosystem and community. Drawbacks: complex pricing and a steep learning curve for new users.\n\nAWS is widely used by startups, enterprises and government organisations for hosting applications, storing data and running workloads." }],
+        mcq: [{ q: "Which AWS service provides virtual servers?", options: ["EC2", "S3", "RDS", "IAM"], answer: "EC2", explanation: "EC2 (Elastic Compute Cloud) provides virtual servers in AWS." }]
+      },
+      relatedSkills: ["cloud-fundamentals"],
+      relatedTopics: ["cc-m2-t3", "cc-m5-t2"]
+    }
+  },
+  "cc-m5-t2": {
+    subject: "cc",
+    moduleNumber: 5,
+    moduleTitle: "Exploring Infrastructure as a Service (IaaS)",
+    explanation: {
+      definition: "Amazon Elastic Compute Cloud (EC2) provides resizable virtual servers in the cloud. Working with EC2 involves Amazon Machine Images, pricing models, system images and software, and creating accounts and instances.",
+      whyNeeded: "EC2 lets customers rent virtual servers by the hour, scaling compute capacity up or down as needed without buying hardware.",
+      howItWorks: "Choose an Amazon Machine Image (AMI), select an instance type and pricing model, launch the instance, and connect to it. The instance behaves like a remote server you control.",
+      realWorldExample: "A developer launches an EC2 instance, installs a web server, and hosts a website accessible on the internet.",
+      technicalExample: "Amazon Machine Images, pricing models, system images and software, creating an account and instance on EC2.",
+      advantages: ["On-demand servers", "Choose instance types", "Pay per hour", "Full OS control"],
+      limitations: ["You manage the OS", "Costs can rise if left running"],
+      keyTerms: ["EC2", "Amazon Machine Image", "instance", "pricing models", "Elastic Compute Cloud"],
+      examDefinition: "Working with Elastic Compute Cloud (EC2) involves Amazon Machine Images, pricing models, system images and software, creating an account and instance on EC2.",
+      faqs: [
+        { q: "What is an AMI?", a: "An Amazon Machine Image is a template that contains the software configuration (operating system and applications) for an EC2 instance." },
+        { q: "Do you manage the EC2 operating system?", a: "Yes; with EC2 you control the guest OS, unlike PaaS where the provider manages it." }
+      ],
+      practice: {
+        twoMark: [{ q: "What is Amazon EC2?", a: "A web service that provides resizable, secure compute capacity in the cloud - virtual servers you can launch on demand." }],
+        fourMark: [{ q: "What is an Amazon Machine Image (AMI)?", a: "An AMI is a template containing the operating system and software configuration used to launch an EC2 instance." }],
+        eightMark: [{ q: "Explain Amazon EC2: AMIs, pricing models, system images and launching an instance.", a: "Amazon Elastic Compute Cloud (EC2) provides resizable virtual servers (instances) in the cloud:\n\n1. Amazon Machine Images (AMIs): templates containing the operating system, applications and settings used to launch an instance.\n2. Pricing models: options such as On-Demand, Reserved and Spot instances, affecting cost.\n3. System images and software: the OS and applications bundled into an AMI.\n4. Creating an account and instance: sign up for AWS, choose an AMI and instance type, configure networking and launch.\n\nOnce launched, you connect to the instance (e.g. over SSH for Linux) and manage it like any server - installing software, configuring security and running applications.\n\nBenefits: on-demand capacity, choice of instance types, pay-per-hour pricing, full operating-system control. Drawbacks: you manage the OS and patching, and instances left running continue to incur cost." }],
+        mcq: [{ q: "Which pricing model lets you bid for unused EC2 capacity?", options: ["On-Demand", "Reserved", "Spot", "Dedicated"], answer: "Spot", explanation: "Spot Instances let customers bid for unused EC2 capacity at lower prices." }]
+      },
+      relatedSkills: ["cloud-fundamentals", "aws"],
+      relatedTopics: ["cc-m5-t1", "cc-m5-t3"]
+    }
+  },
+  "cc-m5-t3": {
+    subject: "cc",
+    moduleNumber: 5,
+    moduleTitle: "Exploring Infrastructure as a Service (IaaS)",
+    explanation: {
+      definition: "Amazon Storage Systems provide durable, scalable storage in AWS. Working with them involves Amazon Simple Storage Service (S3), Amazon Elastic Block Store (EBS) and CloudFront.",
+      whyNeeded: "Applications need different storage types: object storage for files, block storage for virtual disks, and content delivery for fast global access.",
+      howItWorks: "S3 stores objects in buckets, EBS provides block volumes attached to EC2 instances, and CloudFront delivers content from edge locations close to users.",
+      realWorldExample: "A website stores images in S3, runs its database on an EBS volume, and uses CloudFront to deliver assets worldwide quickly.",
+      technicalExample: "Amazon Simple Storage System (S3), Amazon Elastic Block Store (EBS) and CloudFront.",
+      advantages: ["Durable object storage", "Fast block volumes", "Global content delivery"],
+      limitations: ["Different services for different needs", "Data-transfer costs"],
+      keyTerms: ["S3", "EBS", "CloudFront", "object storage", "block storage", "content delivery"],
+      examDefinition: "Working with Amazon Storage Systems involves Amazon Simple Storage System (S3), Amazon Elastic Block Store (EBS) and CloudFront.",
+      faqs: [
+        { q: "What is Amazon S3?", a: "Simple Storage Service, an object storage service for storing and retrieving any amount of data." },
+        { q: "What is CloudFront used for?", a: "Content delivery: distributing content to users with low latency through a global edge network." }
+      ],
+      practice: {
+        twoMark: [{ q: "What is Amazon S3?", a: "Object storage for storing and retrieving files (objects) in buckets." }],
+        fourMark: [{ q: "Distinguish S3 and EBS.", a: "S3 is object storage for files accessed over HTTP. EBS is block storage providing virtual disks attached to EC2 instances." }],
+        eightMark: [{ q: "Explain Amazon Storage Systems: S3, EBS and CloudFront, with uses and differences.", a: "Amazon Storage Systems offer different kinds of storage:\n\n1. Amazon Simple Storage Service (S3): object storage. Data is stored as objects in buckets, accessed over HTTP. Good for backups, media files and static website hosting.\n2. Amazon Elastic Block Store (EBS): block storage. Provides virtual disks that attach to EC2 instances, behaving like local hard drives. Good for databases and boot volumes.\n3. CloudFront: a content delivery network (CDN). Copies content to edge locations worldwide so users download it from a nearby location, reducing latency.\n\nUse S3 for files and backups, EBS for database and instance storage, and CloudFront to speed up content delivery globally." }],
+        mcq: [{ q: "Which AWS service is a content delivery network?", options: ["S3", "EBS", "CloudFront", "RDS"], answer: "CloudFront", explanation: "CloudFront is AWS's content delivery network." }]
+      },
+      relatedSkills: ["cloud-storage", "aws"],
+      relatedTopics: ["cc-m5-t1", "cc-m5-t2"]
+    }
+  },
+  "cc-m5-t4": {
+    subject: "cc",
+    moduleNumber: 5,
+    moduleTitle: "Exploring Infrastructure as a Service (IaaS)",
+    explanation: {
+      definition: "Amazon Database Services provide managed databases in AWS. Working with them involves Amazon SimpleDB and Amazon Relational Database Service (RDS), and choosing a database for AWS.",
+      whyNeeded: "Applications need databases but running them on EC2 means managing patches, backups and scaling; managed database services handle that automatically.",
+      howItWorks: "SimpleDB is a simple NoSQL key-value store. RDS provides managed relational databases (MySQL, PostgreSQL, Oracle, SQL Server) with automated backups, patching and scaling. Customers choose based on data model and workload.",
+      realWorldExample: "An application stores user profiles in SimpleDB and transaction records in an RDS MySQL database.",
+      technicalExample: "Amazon SimpleDB, Amazon Relational Database Service (RDS) and choosing a database for AWS.",
+      advantages: ["Managed backups", "Automated patching", "Choice of database engines"],
+      limitations: ["Less control than self-managed", "Monthly cost"],
+      keyTerms: ["SimpleDB", "RDS", "relational database", "NoSQL", "choosing a database"],
+      examDefinition: "Understanding Amazon Database Services involves Amazon SimpleDB, Amazon Relational Database Service (RDS) and choosing a database for AWS.",
+      faqs: [
+        { q: "What is Amazon RDS?", a: "A managed relational database service that handles backups, patching and scaling for engines such as MySQL and PostgreSQL." },
+        { q: "What is SimpleDB?", a: "A simple NoSQL key-value data store for less structured data." }
+      ],
+      practice: {
+        twoMark: [{ q: "What is Amazon RDS?", a: "Amazon Relational Database Service, a managed relational database in AWS." }],
+        fourMark: [{ q: "Distinguish SimpleDB and RDS.", a: "SimpleDB is a simple NoSQL key-value store. RDS is a managed relational database with SQL, automated backups and patching." }],
+        eightMark: [{ q: "Explain Amazon Database Services: SimpleDB, RDS and how to choose a database for AWS.", a: "Amazon offers managed database services so customers do not have to run database software on EC2:\n\n1. Amazon SimpleDB: a NoSQL key-value data store for less structured data, easy to set up but limited in querying power.\n2. Amazon RDS (Relational Database Service): managed relational databases supporting engines such as MySQL, PostgreSQL, Oracle and SQL Server. RDS handles automated backups, software patching, failover and scaling.\n\nChoosing a database for AWS depends on the data model (relational vs key-value), query complexity, consistency needs and workload size. SimpleDB fits simple, flexible data; RDS fits structured, transactional workloads.\n\nBenefits: managed backups, automated patching, high availability, choice of engines. Drawback: less control than installing a database on EC2, plus ongoing service cost." }],
+        mcq: [{ q: "Which AWS database service is managed and relational?", options: ["SimpleDB", "RDS", "S3", "EC2"], answer: "RDS", explanation: "RDS is Amazon's managed relational database service." }]
+      },
+      relatedSkills: ["cloud-storage", "aws"],
+      relatedTopics: ["cc-m5-t1", "cc-m5-t3"]
     }
   }
 };
