@@ -4428,14 +4428,12 @@
      LEARNING PLATFORM - PROJECTS OVERVIEW (top-level, no subject)
      --------------------------------------------------------------------- */
   function renderProjectsOverview() {
-    const ccProjects = window.ccProjects || [];
     const dsProjects = window.dsProjects || [];
 
     const renderSubjectProjectsCards = function (subject, projects) {
-      const title = subject === "cc" ? "Cloud Computing" : "Data Science";
-      const tone = subject === "cc" ? "cc" : "ds";
+      const title = subject === "ds" ? "Data Science" : "Data Science";
       return (
-        '<section class="card card--pad subject-section subject-section--' + esc(tone) + '">' +
+        '<section class="card card--pad subject-section subject-section--ds">' +
         '<h2 class="sec-title" style="margin:0 0 10px 0">' + esc(title) + ' Projects</h2>' +
         '<div class="project-grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px">' +
         projects.map(function (p) {
@@ -4454,20 +4452,24 @@
             '<div class="project-card__body">' +
             '<p class="project-card__desc">' + esc(p.objective) + '</p>' +
             '<div class="project-card__list">' +
+            (p.requiredSkills || []).slice(0, 3).map(function (sid) {
+              var sk = window.dsSkills.filter(function (x) { return x.id === sid; })[0];
+              return '<li><strong>Skill:</strong> ' + esc(sk ? sk.title : sid) + '</li>';
+            }).join("") +
             (p.technologies || []).slice(0, 3).map(function (t) { return '<li><strong>Tech:</strong> ' + esc(t) + '</li>'; }).join("") +
             '</div>' +
             '</div>' +
             '<div class="project-card__actions">' +
             '<button class="btn" type="button" onclick="window.toggleProjectStatus(\'' + esc(subject) + '\',\'' + esc(p.id) + '\')">' +
             (done ? ICON.check + " Mark Not Done" : ICON.arrowRight + " Mark Done") + '</button>' +
-            '<a class="btn btn--primary" href="#/' + subject + '/career" data-link>' + ICON.target + " Careers</a>" +
+            '<a class="btn btn--primary" href="#/ds/career" data-link>' + ICON.target + " Careers</a>" +
             '</div>' +
             '</article>'
           );
         }).join("") +
         '</div>' +
         '<div style="margin-top:12px;text-align:right">' +
-        '<a class="btn btn--ghost" href="#/' + subject + '/projects" data-link>View All ' + esc(title) + ' Projects' + ICON.arrowRight + '</a>' +
+        '<a class="btn btn--ghost" href="#/ds/projects" data-link>View All Data Science Projects' + ICON.arrowRight + '</a>' +
         '</div>' +
         '</section>'
       );
@@ -4478,10 +4480,9 @@
       crumb([{ label: "Home", href: "#/" }, { label: "Projects" }]) +
       '<section class="card card--pad">' +
       '<h1 class="preview-title"><span class="hl">Projects</span></h1>' +
-      '<p class="sec-sub">Project ideas with objectives, required skills, technologies and implementation steps for Cloud Computing and Data Science.</p>' +
+      '<p class="sec-sub">Data Science project ideas with objectives, required skills, technologies and implementation steps.</p>' +
       '</section>' +
       '<div class="exp-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px">' +
-      renderSubjectProjectsCards("cc", ccProjects) +
       renderSubjectProjectsCards("ds", dsProjects) +
       '</div>' +
       '</div>'
@@ -5088,7 +5089,7 @@
           view.innerHTML = renderSubjectTopics("cc");
           pageTitle = "Topics - Cloud Computing - " + laboratory.name;
         } else {
-          view.innerHTML = subjectOverview("cc");
+          view.innerHTML = renderCC();
           pageTitle = "Cloud Computing - " + laboratory.name;
         }
         break;
@@ -5135,7 +5136,8 @@
           view.innerHTML = renderSubjectTopics("ds");
           pageTitle = "Topics - Data Science - " + laboratory.name;
         } else {
-          view.innerHTML = subjectOverview("ds");
+          view.innerHTML = renderDS();
+          wireHome();
           pageTitle = "Data Science - " + laboratory.name;
         }
         break;
@@ -5655,6 +5657,367 @@ function paintNav() {
   render();
   syncTopbarHeight();
 
+  // Expose initAIChat for inline script call after chatbot HTML is parsed
+  window.initAIChat = initAIChat;
   // Expose render for external/test use
   window.__render = render;
+
+/* ==========================================================================
+   DIGITAL LAB AI TUTOR - CHATBOT LOGIC
+   ========================================================================== */
+
+  const AI_CHAT_KEY = "dslab.aichat.v1";
+  const AI_CHAT_MAX_HISTORY = 50;
+
+  function aiChatEls() {
+    return {
+      float: $("#aiChatFloat"),
+      overlay: $("#aiChatOverlay"),
+      window: $("#aiChat"),
+      messages: $("#aiChatMessages"),
+      input: $("#aiChatInput"),
+      send: $("#aiChatSend"),
+      suggestions: $("#aiChatSuggestions"),
+      newBtn: $(".ai-chat__btn--new"),
+      clearBtn: $(".ai-chat__btn--clear"),
+      minimizeBtn: $(".ai-chat__btn--minimize"),
+      closeBtn: $(".ai-chat__btn--close")
+    };
+  }
+
+  let aiChatState = {
+    open: false,
+    minimized: false,
+    history: [],
+    typing: false
+  };
+
+  function readAIChatHistory() {
+    try {
+      const raw = localStorage.getItem(AI_CHAT_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) { return []; }
+  }
+
+  function writeAIChatHistory(history) {
+    try { localStorage.setItem(AI_CHAT_KEY, JSON.stringify(history.slice(-AI_CHAT_MAX_HISTORY))); } catch (e) { /* ignore */ }
+  }
+
+  function aiChatEscape(text) {
+    return String(text == null ? "" : text)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function aiChatFormatCode(text) {
+    return text.replace(/`([^`]+)`/g, "<code>$1</code>")
+               .replace(/```([\s\S]*?)```/g, "<pre><code>$1</code></pre>");
+  }
+
+  function aiChatRenderMessage(role, text, meta) {
+    const bubbles = {
+      user: '<div class="ai-chat__msg ai-chat__msg--user"><div class="ai-chat__bubble">' + aiChatFormatCode(aiChatEscape(text)) + '</div></div>',
+      assistant: '<div class="ai-chat__msg ai-chat__msg--assistant"><div class="ai-chat__bubble">' + aiChatFormatCode(aiChatEscape(text)) + '</div>' + (meta ? '<div class="ai-chat__meta">' + aiChatEscape(meta) + '</div>' : '') + '</div>'
+    };
+    return bubbles[role] || bubbles.assistant;
+  }
+
+  function aiChatScrollToBottom() {
+    const el = aiChatEls().messages;
+    if (el) el.scrollTop = el.scrollHeight;
+  }
+
+  function aiChatAppendMessage(role, text, meta) {
+    const els = aiChatEls();
+    if (!els.messages) return;
+    const html = aiChatRenderMessage(role, text, meta);
+    els.messages.insertAdjacentHTML("beforeend", html);
+    aiChatScrollToBottom();
+  }
+
+  function aiChatShowTyping() {
+    const els = aiChatEls();
+    if (!els.messages || aiChatState.typing) return;
+    aiChatState.typing = true;
+    const typingHtml = '<div class="ai-chat__typing" id="aiChatTyping"><span></span><span></span><span></span></div>';
+    els.messages.insertAdjacentHTML("beforeend", typingHtml);
+    aiChatScrollToBottom();
+  }
+
+  function aiChatHideTyping() {
+    const typing = $("#aiChatTyping");
+    if (typing) typing.remove();
+    aiChatState.typing = false;
+  }
+
+  function aiChatClearSuggestions() {
+    const els = aiChatEls();
+    if (!els.suggestions) return;
+    els.suggestions.innerHTML = '';
+  }
+
+  function aiChatShowSuggestions() {
+    const els = aiChatEls();
+    if (!els.suggestions) return;
+    const suggestions = [
+      "What is Cloud Computing?",
+      "Explain Virtualization.",
+      "What are IaaS, PaaS and SaaS?",
+      "What is MapReduce?",
+      "What is NumPy?",
+      "Explain Pandas with examples.",
+      "What is Machine Learning?",
+      "Difference between Data Science and Data Analytics."
+    ];
+    els.suggestions.innerHTML = '<span class="ai-chat__sugg-label">Try asking:</span><div class="ai-chat__sugg-list">' +
+      suggestions.map(function(q) {
+        return '<button class="ai-chat__sugg" type="button" data-q="' + aiChatEscape(q) + '">' + aiChatEscape(q) + '</button>';
+      }).join("") +
+      '</div>';
+    els.suggestions.querySelectorAll(".ai-chat__sugg").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        const q = btn.getAttribute("data-q");
+        if (q) {
+          els.input.value = q;
+          aiChatSendMessage();
+        }
+      });
+    });
+  }
+
+  /* ---------- Knowledge base lookup ---------- */
+
+  function aiChatGetCCDetail(topicId) {
+    return window.ccTopicDetails && window.ccTopicDetails[topicId] ? window.ccTopicDetails[topicId].explanation : null;
+  }
+
+  function aiChatGetDSDetail(topicId) {
+    return window.dsResources && window.dsResources[topicId] ? window.dsResources[topicId].explanation : null;
+  }
+
+  function aiChatFindTopicByKeyword(subject, query) {
+    const q = query.toLowerCase();
+    const topics = subject === "cc" ? (window.ccTopics || []) : [];
+    const details = subject === "cc" ? window.ccTopicDetails : window.dsResources;
+
+    // Check topic titles first
+    let candidates = [];
+    if (subject === "cc") {
+      (window.ccTopics || []).forEach(function(t) {
+        if (t.title.toLowerCase().indexOf(q) >= 0 || q.indexOf(t.title.toLowerCase()) >= 0) candidates.push(t.id);
+      });
+      Object.keys(window.ccTopicDetails || {}).forEach(function(id) {
+        const d = window.ccTopicDetails[id];
+        const hay = (d.explanation.definition + " " + d.explanation.whyNeeded + " " + d.explanation.howItWorks + " " + d.explanation.realWorldExample + " " + (d.explanation.technicalExample || "")).toLowerCase();
+        if (hay.indexOf(q) >= 0) candidates.push(id);
+      });
+    } else {
+      (window.dsModules || []).forEach(function(m) {
+        (m.topics || []).forEach(function(t) {
+          if (t.title.toLowerCase().indexOf(q) >= 0 || q.indexOf(t.title.toLowerCase()) >= 0) candidates.push(t.id);
+        });
+      });
+      Object.keys(window.dsResources || {}).forEach(function(id) {
+        const d = window.dsResources[id];
+        const hay = (d.explanation.definition + " " + d.explanation.whyNeeded + " " + d.explanation.howItWorks + " " + d.explanation.realWorldExample + " " + (d.explanation.technicalExample || "")).toLowerCase();
+        if (hay.indexOf(q) >= 0) candidates.push(id);
+      });
+    }
+
+    // Return first unique match
+    const seen = {};
+    for (let i = 0; i < candidates.length; i++) {
+      if (!seen[candidates[i]]) {
+        seen[candidates[i]] = true;
+        return candidates[i];
+      }
+    }
+    return null;
+  }
+
+  function aiChatBuildStructuredAnswer(ex) {
+    const parts = [];
+    if (ex.definition) parts.push("<strong>Definition:</strong> " + ex.definition);
+    if (ex.whyNeeded) parts.push("<strong>Why it's needed:</strong> " + ex.whyNeeded);
+    if (ex.howItWorks) parts.push("<strong>How it works:</strong> " + ex.howItWorks);
+    if (ex.realWorldExample) parts.push("<strong>Real-world example:</strong> " + ex.realWorldExample);
+    if (ex.technicalExample) parts.push("<strong>Example:</strong> <code>" + ex.technicalExample + "</code>");
+    if (ex.advantages && ex.advantages.length) parts.push("<strong>Advantages:</strong> " + ex.advantages.join(", "));
+    if (ex.limitations && ex.limitations.length) parts.push("<strong>Limitations:</strong> " + ex.limitations.join(", "));
+    if (ex.examDefinition) parts.push("<strong>Exam definition:</strong> " + ex.examDefinition);
+    return parts.join(" ");
+  }
+
+  function aiChatGetOfflineReply(query, history) {
+    const q = query.toLowerCase().trim();
+
+    // Greetings
+    if (/^(hi|hello|hey|good (morning|afternoon|evening)|namaste)/.test(q)) {
+      return "Hello! I'm your Digital Lab AI Tutor. I can help with Cloud Computing and Data Science topics. What would you like to learn about?";
+    }
+
+    // Find matching topic
+    let subject = null;
+    let topicId = null;
+
+    // Check if query mentions CC or DS explicitly
+    const ccKeywords = ["cloud", "virtualization", "iaas", "paas", "saas", "aws", "azure", "ec2", "s3", "hypervisor", "architecture", "deployment", "scalability"];
+    const dsKeywords = ["python", "pandas", "numpy", "data science", "machine learning", "statistics", "probability", "data cleaning", "visualization", "regression", "classification", "scikit-learn", "eda"];
+
+    let ccScore = 0, dsScore = 0;
+    ccKeywords.forEach(k => { if (q.indexOf(k) >= 0) ccScore++; });
+    dsKeywords.forEach(k => { if (q.indexOf(k) >= 0) dsScore++; });
+
+    subject = ccScore >= dsScore && ccScore > 0 ? "cc" : (dsScore > ccScore && dsScore > 0 ? "ds" : null);
+
+    if (subject) {
+      topicId = aiChatFindTopicByKeyword(subject, q);
+    }
+
+    if (topicId) {
+      const ex = subject === "cc" ? aiChatGetCCDetail(topicId) : aiChatGetDSDetail(topicId);
+      if (ex) {
+        const structured = aiChatBuildStructuredAnswer(ex);
+        if (structured) return structured + "\n\n— Offline Knowledge Mode";
+        return ex.definition + "\n\n— Offline Knowledge Mode";
+      }
+    }
+
+    // Tanglish detection
+    const tanglishWords = ["enu", "evlo", "eppadi", "yaaru", "yaen", "what is", "explain", "tell me", "meaning"];
+    const isTanglish = /(enu|evlo|eppadi|yaaru|yaen|neenga|nunga|sonna|pannu|panna)/.test(q);
+
+    if (isTanglish && subject) {
+      return "I can explain in simple English. Could you rephrase your question in English? I'll help you with the Cloud Computing or Data Science topic you're asking about.\n\n— Offline Knowledge Mode";
+    }
+
+    return "I'm still learning! I can help you with Cloud Computing topics (virtualization, IaaS/PaaS/SaaS, AWS, Azure, cloud architecture) and Data Science topics (Python, NumPy, Pandas, data cleaning, visualization, statistics, machine learning). Try asking about a specific topic.\n\n— Offline Knowledge Mode";
+  }
+
+  function aiChatSendMessage() {
+    const els = aiChatEls();
+    const input = els.input;
+    if (!input) return;
+    const q = (input.value || "").trim();
+    if (!q) return;
+
+    input.value = "";
+    input.style.height = "auto";
+
+    const history = readAIChatHistory();
+    history.push({ role: "user", text: q, ts: Date.now() });
+    writeAIChatHistory(history);
+
+    aiChatAppendMessage("user", q);
+    aiChatClearSuggestions();
+    aiChatShowTyping();
+
+    setTimeout(function() {
+      aiChatHideTyping();
+      const reply = aiChatGetOfflineReply(q, history);
+      const history2 = readAIChatHistory();
+      history2.push({ role: "assistant", text: reply, ts: Date.now() });
+      writeAIChatHistory(history2);
+      aiChatAppendMessage("assistant", reply, "Offline Knowledge Mode");
+    }, 600);
+  }
+
+  function aiChatToggle(open) {
+    const els = aiChatEls();
+    if (!els.window || !els.overlay || !els.float) return;
+    aiChatState.open = open !== undefined ? open : !aiChatState.open;
+    els.window.classList.toggle("is-open", aiChatState.open);
+    els.overlay.classList.toggle("is-open", aiChatState.open);
+    els.float.setAttribute("aria-expanded", String(aiChatState.open));
+    if (aiChatState.open) {
+      els.window.hidden = false;
+      els.input.focus();
+      if (aiChatState.history.length === 0) aiChatShowSuggestions();
+      aiChatScrollToBottom();
+    }
+  }
+
+  function aiChatMinimize() {
+    const els = aiChatEls();
+    aiChatState.open = false;
+    els.window.classList.remove("is-open");
+    els.overlay.classList.remove("is-open");
+    els.float.setAttribute("aria-expanded", "false");
+  }
+
+  function aiChatInitHistory() {
+    const els = aiChatEls();
+    if (!els.messages) return;
+    const saved = readAIChatHistory();
+    if (saved.length) {
+      saved.forEach(function(m) {
+        aiChatAppendMessage(m.role, m.text, m.role === "assistant" ? "Offline Knowledge Mode" : null);
+      });
+      aiChatClearSuggestions();
+    } else {
+      aiChatShowSuggestions();
+    }
+  }
+
+  function initAIChat() {
+    const els = aiChatEls();
+    if (!els.float) return;
+
+    // Restore history if any
+    const saved = readAIChatHistory();
+    if (saved.length) {
+      aiChatState.history = saved;
+    }
+
+    els.float.addEventListener("click", function() { aiChatToggle(); });
+    els.closeBtn.addEventListener("click", function() { aiChatMinimize(); });
+    els.minimizeBtn.addEventListener("click", function() { aiChatMinimize(); });
+    els.newBtn.addEventListener("click", function() {
+      aiChatClearHistory();
+      aiChatEls().messages.innerHTML = "";
+      aiChatShowSuggestions();
+    });
+    els.clearBtn.addEventListener("click", function() {
+      aiChatClearHistory();
+      aiChatEls().messages.innerHTML = "";
+      aiChatAppendMessage("assistant", "Chat cleared. How can I help you today?", "Offline Knowledge Mode");
+      aiChatShowSuggestions();
+    });
+    els.overlay.addEventListener("click", function() { aiChatMinimize(); });
+
+    els.input.addEventListener("input", function() {
+      const el = els.input;
+      el.style.height = "auto";
+      el.style.height = Math.min(el.scrollHeight, 120) + "px";
+    });
+
+    els.input.addEventListener("keydown", function(e) {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        aiChatSendMessage();
+      }
+    });
+
+    els.send.addEventListener("click", aiChatSendMessage);
+
+    // Close on Escape
+    document.addEventListener("keydown", function(e) {
+      if (e.key === "Escape" && aiChatState.open) aiChatMinimize();
+    });
+  }
+
+  function aiChatClearHistory() {
+    try { localStorage.removeItem(AI_CHAT_KEY); } catch (e) { /* ignore */ }
+    aiChatState.history = [];
+  }
+
+  // Expose for testing
+  window.__aiChat = {
+    toggle: function() { aiChatToggle(); },
+    send: function(q) { if (q) { aiChatEls().input.value = q; aiChatSendMessage(); } },
+    getOfflineReply: aiChatGetOfflineReply
+  };
 })();

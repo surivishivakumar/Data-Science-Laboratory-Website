@@ -123,5 +123,74 @@
 <script src="assets/js/codelab-py.js"></script>
 <script src="assets/js/codelab.js"></script>
 <script src="assets/js/app.js"></script>
+
+<!-- Floating Digital Lab AI Tutor - persists across all SPA routes -->
+<div class="ai-chat-overlay" id="aiChatOverlay" aria-hidden="true"></div>
+
+<div class="ai-chat" id="aiChat" role="dialog" aria-modal="true" aria-label="Digital Lab AI Tutor" hidden>
+  <div class="ai-chat__header">
+    <div class="ai-chat__brand">
+      <span class="ai-chat__icon" aria-hidden="true">SK</span>
+      <div class="ai-chat__title">
+        <strong>Digital Lab AI Tutor</strong>
+        <span class="ai-chat__subtitle">Your CC &amp; DS Learning Assistant</span>
+      </div>
+    </div>
+    <div class="ai-chat__actions">
+      <button class="ai-chat__btn ai-chat__btn--new" type="button" title="New chat" aria-label="Start new chat">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M2 12h20"/></svg>
+      </button>
+      <button class="ai-chat__btn ai-chat__btn--clear" type="button" title="Clear chat" aria-label="Clear chat">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 16h18"/><circle cx="10" cy="8" r="2"/><circle cx="14" cy="14" r="2"/></svg>
+      </button>
+      <button class="ai-chat__btn ai-chat__btn--minimize" type="button" title="Minimize" aria-label="Minimize chat">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12h8"/></svg>
+      </button>
+      <button class="ai-chat__btn ai-chat__btn--close" type="button" title="Close" aria-label="Close chat">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="ai-chat__mode">
+    <span class="ai-chat__mode-dot" aria-hidden="true"></span>
+    <span class="ai-chat__mode-text">Offline Knowledge Mode &middot; No AI backend configured</span>
+  </div>
+
+  <div class="ai-chat__messages" id="aiChatMessages">
+    <div class="ai-chat__msg ai-chat__msg--assistant">
+      <div class="ai-chat__bubble">
+        <p>Hello! I'm your Digital Lab AI Tutor. I can help you with Cloud Computing and Data Science topics. Try asking me about virtualization, IaaS/PaaS/SaaS, NumPy, Pandas, machine learning, or any topic from your syllabus.</p>
+        <div class="ai-chat__meta">Offline Knowledge Mode</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ai-chat__suggestions" id="aiChatSuggestions">
+    <span class="ai-chat__sugg-label">Try asking:</span>
+    <button class="ai-chat__sugg" type="button" data-q="What is Cloud Computing?">What is Cloud Computing?</button>
+    <button class="ai-chat__sugg" type="button" data-q="Explain Virtualization.">Explain Virtualization.</button>
+    <button class="ai-chat__sugg" type="button" data-q="What are IaaS, PaaS and SaaS?">What are IaaS, PaaS and SaaS?</button>
+    <button class="ai-chat__sugg" type="button" data-q="What is MapReduce?">What is MapReduce?</button>
+    <button class="ai-chat__sugg" type="button" data-q="What is NumPy?">What is NumPy?</button>
+    <button class="ai-chat__sugg" type="button" data-q="Explain Pandas with examples.">Explain Pandas with examples.</button>
+    <button class="ai-chat__sugg" type="button" data-q="What is Machine Learning?">What is Machine Learning?</button>
+    <button class="ai-chat__sugg" type="button" data-q="Difference between Data Science and Data Analytics.">Data Science vs Data Analytics</button>
+  </div>
+
+  <div class="ai-chat__input-wrap">
+    <textarea class="ai-chat__input" id="aiChatInput" rows="1" placeholder="Ask a question about CC or DS..."></textarea>
+    <button class="ai-chat__send" id="aiChatSend" type="button" title="Send">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-4.5 4.5L11 13l-4.5-4.5L2 11"/></svg>
+    </button>
+  </div>
+</div>
+
+<button class="ai-chat__float" id="aiChatFloat" type="button" aria-label="Open AI Tutor" aria-expanded="false" aria-controls="aiChat">
+  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Z"/><path d="M12 12m-3 0l3 3 3-3"/></svg>
+  <span class="ai-chat__float-label">AI Tutor</span>
+</button>
+
+<script>initAIChat();</script>
 </body>
 </html>
