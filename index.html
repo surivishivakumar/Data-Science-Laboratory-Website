@@ -28,7 +28,6 @@
 
   <nav class="topnav" aria-label="Main navigation">
     <a class="topnav__link" href="#/" data-link data-nav="home"><span class="topnav__t--full">Home</span><span class="topnav__t--short">Home</span></a>
-    <a class="topnav__link" href="#/cc" data-link data-nav="cc"><span class="topnav__t--full">CloudComputing</span><span class="topnav__t--short">CloudComputing</span></a>
 
     <div class="topnav__item" data-drop>
       <button class="topnav__link topnav__drop-btn" type="button" data-nav="subjects" aria-haspopup="true" aria-expanded="false">
@@ -36,31 +35,12 @@
         <svg class="topnav__chev" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </button>
       <div class="topnav__menu" role="menu" aria-label="Subjects">
-        <div class="topnav__menu-label">Cloud Computing</div>
-        <a class="topnav__menu-link topnav__menu-link--sub" role="menuitem" href="#/cc" data-link>Overview</a>
-        <a class="topnav__menu-link topnav__menu-link--sub" role="menuitem" href="#/cc/modules" data-link>Modules</a>
-        <a class="topnav__menu-link topnav__menu-link--sub" role="menuitem" href="#/cc/topics" data-link>Topics</a>
-        <a class="topnav__menu-link topnav__menu-link--sub" role="menuitem" href="#/cc/faqs" data-link>FAQs</a>
-        <a class="topnav__menu-link topnav__menu-link--sub" role="menuitem" href="#/cc/tutor" data-link>AI Tutor</a>
-        <a class="topnav__menu-link topnav__menu-link--sub" role="menuitem" href="#/cc/practice" data-link>Practice</a>
-        <a class="topnav__menu-link topnav__menu-link--sub" role="menuitem" href="#/cc/skills" data-link>Skills</a>
-        <a class="topnav__menu-link topnav__menu-link--sub" role="menuitem" href="#/cc/path" data-link>Learning Path</a>
-        <a class="topnav__menu-link topnav__menu-link--sub" role="menuitem" href="#/cc/projects" data-link>Projects</a>
-        <a class="topnav__menu-link topnav__menu-link--sub" role="menuitem" href="#/cc/career" data-link>Careers</a>
-        <a class="topnav__menu-link topnav__menu-link--sub" role="menuitem" href="#/cc/interview" data-link>Interview Preparation</a>
-
-        <div class="topnav__menu-label">Data Science</div>
-        <a class="topnav__menu-link topnav__menu-link--sub" role="menuitem" href="#/ds" data-link>Overview</a>
-        <a class="topnav__menu-link topnav__menu-link--sub" role="menuitem" href="#/ds/modules" data-link>Modules</a>
-        <a class="topnav__menu-link topnav__menu-link--sub" role="menuitem" href="#/ds/topics" data-link>Topics</a>
-        <a class="topnav__menu-link topnav__menu-link--sub" role="menuitem" href="#/ds/faqs" data-link>FAQs</a>
-        <a class="topnav__menu-link topnav__menu-link--sub" role="menuitem" href="#/ds/tutor" data-link>AI Tutor</a>
-        <a class="topnav__menu-link topnav__menu-link--sub" role="menuitem" href="#/ds/practice" data-link>Practice</a>
-        <a class="topnav__menu-link topnav__menu-link--sub" role="menuitem" href="#/ds/skills" data-link>Skills</a>
-        <a class="topnav__menu-link topnav__menu-link--sub" role="menuitem" href="#/ds/path" data-link>Learning Path</a>
-        <a class="topnav__menu-link topnav__menu-link--sub" role="menuitem" href="#/ds/projects" data-link>Projects</a>
-        <a class="topnav__menu-link topnav__menu-link--sub" role="menuitem" href="#/ds/career" data-link>Careers</a>
-        <a class="topnav__menu-link topnav__menu-link--sub" role="menuitem" href="#/ds/interview" data-link>Interview Preparation</a>
+        <a class="topnav__menu-link" role="menuitem" href="#/cc" data-link>
+          <strong>Cloud Computing</strong><span>CC</span>
+        </a>
+        <a class="topnav__menu-link" role="menuitem" href="#/ds" data-link>
+          <strong>Data Science</strong><span>DS</span>
+        </a>
       </div>
     </div>
 
@@ -154,7 +134,7 @@
 
   <div class="ai-chat__mode">
     <span class="ai-chat__mode-dot" aria-hidden="true"></span>
-    <span class="ai-chat__mode-text">Offline Knowledge Mode &middot; No AI backend configured</span>
+    <span class="ai-chat__mode-text">AI Tutor &middot; Knowledge base + AI backend on demand</span>
   </div>
 
   <div class="ai-chat__messages" id="aiChatMessages">

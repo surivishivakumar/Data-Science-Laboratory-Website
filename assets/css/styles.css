@@ -1772,7 +1772,7 @@ body.cm-open { overflow: hidden; }
     z-index: 80;
     order: 0;
     display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 0;
     padding: 6px max(8px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
     border: 1px solid var(--border);
@@ -4989,6 +4989,14 @@ body.lab2-fs-open {
 }
 .ai-chat[hidden] {
   display: none !important;
+}
+
+@media (max-width: 780px) {
+  /* Lift the floating tutor above the fixed bottom tab bar on phones. */
+  .ai-chat__float { bottom: 96px; right: 16px; width: 50px; height: 50px; }
+  .ai-chat__float-label { bottom: 128px; right: 0; }
+  .ai-chat { bottom: 106px; right: 12px; left: 12px; width: auto; max-width: none; max-height: 70vh; }
+  .ai-chat__header { padding: 12px 14px; }
 }
 
 .ai-chat__header {

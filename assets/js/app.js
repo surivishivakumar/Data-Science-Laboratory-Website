@@ -2371,6 +2371,11 @@
             '<span><strong>Resources</strong><small>Notes and materials.</small></span>' +
             '<span class="home-category__arrow">' + ICON.arrowRight + "</span>" +
           "</a>" +
+          '<a class="home-category card" href="#/ds/compiler" data-link>' +
+            '<span class="home-category__icon">' + ICON.code + "</span>" +
+            '<span><strong>DS Compiler</strong><small>Write, run and debug code.</small></span>' +
+            '<span class="home-category__arrow">' + ICON.arrowRight + "</span>" +
+          "</a>" +
         "</section>" +
 
       "</div>"
@@ -3199,6 +3204,7 @@
             '<span class="chip">' + plural(tools.length, "tool") + "</span>" +
             '<span class="chip">' + plural(experiments.length, "experiment") + "</span>" +
             '<a class="chip chip--accent" href="#/codelab" data-link>Try them in Code Run</a>' +
+            '<a class="chip" href="#/compiler" data-link>Open Compiler</a>' +
           "</div>" +
         "</section>" +
 
@@ -4956,68 +4962,8 @@
       "</section>" +
 
       '<section class="home-grid" aria-label="Subjects and pages">' +
-      '<div class="home-card card home-card--cc subject-card" style="position:relative">' +
-      '<span class="home-card__icon">' + ICON.cloud + "</span>" +
-      '<span class="home-card__body">' +
-      '<span class="home-card__label">Subject</span>' +
-      '<span class="home-card__title">CC &mdash; Cloud Computing</span>' +
-      '<span class="home-card__desc">Course handout, modules, topics, AI tutor, practice, skills, career.</span>' +
-      "</span>" +
-      '<span class="home-card__arrow">' + ICON.arrowRight + "</span>" +
-      '<div class="subject-dropdown" id="dd-cc">' +
-      '<div class="subject-dropdown__head">' +
-      '<div class="subject-dropdown__icon">' + ICON.cloud + '</div>' +
-      '<div class="subject-dropdown__title">' +
-      '<strong>Cloud Computing</strong>' +
-      '<small>Learning platform</small>' +
-      '</div>' +
-      '</div>' +
-      '<div class="subject-dropdown__list">' +
-      '<a class="subject-dropdown__item kind--overview" href="#/cc" data-link>' + ICON.book + "<span>Overview</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
-      '<a class="subject-dropdown__item kind--tutor" href="#/cc/topics" data-link>' + ICON.search + "<span>All Topics</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
-      '<a class="subject-dropdown__item kind--tutor" href="#/cc/tutor" data-link>' + ICON.sound + "<span>AI Tutor</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
-      '<a class="subject-dropdown__item kind--practice" href="#/cc/practice" data-link>' + ICON.play + "<span>Practice</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
-      '<a class="subject-dropdown__item kind--skill" href="#/cc/skills" data-link>' + ICON.checkCircle + "<span>Skills</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
-      '<a class="subject-dropdown__item kind--path" href="#/cc/path" data-link>' + ICON.clock + "<span>Learning Path</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
-      '<a class="subject-dropdown__item kind--career" href="#/cc/career" data-link>' + ICON.target + "<span>Careers</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
-      '<a class="subject-dropdown__item kind--project" href="#/cc/projects" data-link>' + ICON.layers + "<span>Projects</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
-      '<a class="subject-dropdown__item kind--interview" href="#/cc/interview" data-link>' + ICON.info + "<span>Interviews</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
-      '<a class="subject-dropdown__item kind--overview" href="#/cc/faqs" data-link>' + ICON.search + "<span>FAQs</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
-      '</div>' +
-      '</div>' +
-      '</div>' +
-
-      '<div class="home-card card home-card--ds subject-card" style="position:relative">' +
-      '<span class="home-card__icon">' + ICON.flask + "</span>" +
-      '<span class="home-card__body">' +
-      '<span class="home-card__label">Subject</span>' +
-      '<span class="home-card__title">DS &mdash; Data Science</span>' +
-      '<span class="home-card__desc">Experiments, topics, AI tutor, practice, skills, career.</span>' +
-      "</span>" +
-      '<span class="home-card__arrow">' + ICON.arrowRight + "</span>" +
-      '<div class="subject-dropdown" id="dd-ds">' +
-      '<div class="subject-dropdown__head">' +
-      '<div class="subject-dropdown__icon">' + ICON.flask + '</div>' +
-      '<div class="subject-dropdown__title">' +
-      '<strong>Data Science</strong>' +
-      '<small>Learning platform</small>' +
-      '</div>' +
-      '</div>' +
-      '<div class="subject-dropdown__list">' +
-      '<a class="subject-dropdown__item kind--overview" href="#/ds" data-link>' + ICON.book + "<span>Overview</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
-      '<a class="subject-dropdown__item kind--tutor" href="#/ds/topics" data-link>' + ICON.search + "<span>All Topics</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
-      '<a class="subject-dropdown__item kind--tutor" href="#/ds/tutor" data-link>' + ICON.sound + "<span>AI Tutor</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
-      '<a class="subject-dropdown__item kind--practice" href="#/ds/practice" data-link>' + ICON.play + "<span>Practice</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
-      '<a class="subject-dropdown__item kind--skill" href="#/ds/skills" data-link>' + ICON.checkCircle + "<span>Skills</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
-      '<a class="subject-dropdown__item kind--path" href="#/ds/path" data-link>' + ICON.clock + "<span>Learning Path</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
-      '<a class="subject-dropdown__item kind--career" href="#/ds/career" data-link>' + ICON.target + "<span>Careers</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
-      '<a class="subject-dropdown__item kind--project" href="#/ds/projects" data-link>' + ICON.layers + "<span>Projects</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
-      '<a class="subject-dropdown__item kind--interview" href="#/ds/interview" data-link>' + ICON.info + "<span>Interviews</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
-      '<a class="subject-dropdown__item kind--overview" href="#/ds/faqs" data-link>' + ICON.search + "<span>FAQs</span><span class=\"subject-dropdown__arrow\">" + ICON.arrowRight + "</span></a>" +
-      '</div>' +
-      '</div>' +
-      '</div>' +
-
+      homeCardHtml("#/cc", "Subject", "CC \u2014 Cloud Computing", "Course handout, modules and class material.", ICON.cloud, "cc") +
+      homeCardHtml("#/ds", "Subject", "DS \u2014 Data Science Lab", "Experiments, practicals and saved outputs.", ICON.flask, "ds") +
       homeCardHtml("#/hackathon", "Page", "Hackathon", "Hackathons and participation.", ICON.trophy, "hackathon") +
       homeCardHtml("#/projects", "Page", "Projects", "My technical projects and implementations.", ICON.layers, "projects") +
       homeCardHtml("#/skills", "Page", "SkillLearn", "Technical skills and learning progress.", ICON.checkCircle, "skills") +
@@ -5135,6 +5081,10 @@
         } else if (sub === "topics") {
           view.innerHTML = renderSubjectTopics("ds");
           pageTitle = "Topics - Data Science - " + laboratory.name;
+        } else if (sub === "compiler") {
+          view.innerHTML = renderCompilerPage("code");
+          mountCompilerPage(document.getElementById("compilerHost"), "");
+          pageTitle = "DS Compiler - " + laboratory.name;
         } else {
           view.innerHTML = renderDS();
           wireHome();
@@ -5309,8 +5259,7 @@
 function paintNav() {
     const route = parseRoute();
     let active = "home";
-    if (route.name === "cc") active = "cc";
-    else if (route.name === "ds" || route.name === "catalogue" || route.name === "experiment" ||
+    if (route.name === "cc" || route.name === "ds" || route.name === "catalogue" || route.name === "experiment" ||
              route.name === "overview" || route.name === "section" || route.name === "modules" ||
              route.name === "tools") active = "subjects";
     else if (route.name === "hackathon") active = "hackathon";
@@ -5669,6 +5618,14 @@ function paintNav() {
   const AI_CHAT_KEY = "dslab.aichat.v1";
   const AI_CHAT_MAX_HISTORY = 50;
 
+  /* Genuine AI backend endpoint. Set AI_CHAT_ENDPOINT to your deployed
+     /chat API (e.g. a Netlify function at /.netlify/functions/chat). The
+     API key must live ONLY in the backend environment - never here. */
+  const AI_CHAT_ENDPOINT = "/chat";
+  const AI_CHAT_REQUEST_TIMEOUT = 25000;
+  const AI_CHAT_MIN_INTERVAL_MS = 2000;   // client-side rate limiting
+  let aiChatLastCallTime = 0;
+
   function aiChatEls() {
     return {
       float: $("#aiChatFloat"),
@@ -5897,6 +5854,48 @@ function paintNav() {
     return "I'm still learning! I can help you with Cloud Computing topics (virtualization, IaaS/PaaS/SaaS, AWS, Azure, cloud architecture) and Data Science topics (Python, NumPy, Pandas, data cleaning, visualization, statistics, machine learning). Try asking about a specific topic.\n\n— Offline Knowledge Mode";
   }
 
+  /* ---------- Genuine AI backend ---------- */
+
+  function aiChatRateLimited() {
+    const now = Date.now();
+    if (now - aiChatLastCallTime < AI_CHAT_MIN_INTERVAL_MS) return true;
+    aiChatLastCallTime = now;
+    return false;
+  }
+
+  function aiChatFetchAIReply(query, history) {
+    return new Promise(function (resolve) {
+      if (aiChatRateLimited()) {
+        resolve(null);
+        return;
+      }
+      const controller = new AbortController();
+      const timer = setTimeout(function () { controller.abort(); }, AI_CHAT_REQUEST_TIMEOUT);
+      fetch(AI_CHAT_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: String(query || "").trim(),
+          history: Array.isArray(history) ? history.slice(-10) : []
+        }),
+        signal: controller.signal
+      })
+        .then(function (res) {
+          clearTimeout(timer);
+          if (!res.ok) throw new Error("AI backend returned HTTP " + res.status);
+          return res.json();
+        })
+        .then(function (data) {
+          const text = data && typeof data.reply === "string" ? data.reply : null;
+          resolve(text ? { reply: text, meta: data.meta || "AI Tutor" } : null);
+        })
+        .catch(function (err) {
+          clearTimeout(timer);
+          resolve(null);
+        });
+    });
+  }
+
   function aiChatSendMessage() {
     const els = aiChatEls();
     const input = els.input;
@@ -5915,14 +5914,21 @@ function paintNav() {
     aiChatClearSuggestions();
     aiChatShowTyping();
 
-    setTimeout(function() {
+    aiChatFetchAIReply(q, history).then(function (result) {
       aiChatHideTyping();
-      const reply = aiChatGetOfflineReply(q, history);
-      const history2 = readAIChatHistory();
-      history2.push({ role: "assistant", text: reply, ts: Date.now() });
-      writeAIChatHistory(history2);
-      aiChatAppendMessage("assistant", reply, "Offline Knowledge Mode");
-    }, 600);
+      if (result) {
+        const history2 = readAIChatHistory();
+        history2.push({ role: "assistant", text: result.reply, ts: Date.now() });
+        writeAIChatHistory(history2);
+        aiChatAppendMessage("assistant", result.reply, result.meta || "AI Tutor");
+      } else {
+        const reply = aiChatGetOfflineReply(q, history);
+        const history2 = readAIChatHistory();
+        history2.push({ role: "assistant", text: reply, ts: Date.now() });
+        writeAIChatHistory(history2);
+        aiChatAppendMessage("assistant", reply, "Offline Knowledge Mode");
+      }
+    });
   }
 
   function aiChatToggle(open) {
