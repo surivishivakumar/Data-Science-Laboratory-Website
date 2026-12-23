@@ -5619,9 +5619,10 @@ function paintNav() {
   const AI_CHAT_MAX_HISTORY = 50;
 
   /* Genuine AI backend endpoint. Set AI_CHAT_ENDPOINT to your deployed
-     /chat API (e.g. a Netlify function at /.netlify/functions/chat). The
-     API key must live ONLY in the backend environment - never here. */
-  const AI_CHAT_ENDPOINT = "/chat";
+     /api/chat API (e.g. a Netlify function at /.netlify/functions/chat,
+     routed to /api/chat via netlify.toml). The API key must live ONLY in
+     the backend environment - never here. */
+  const AI_CHAT_ENDPOINT = "/api/chat";
   const AI_CHAT_REQUEST_TIMEOUT = 25000;
   const AI_CHAT_MIN_INTERVAL_MS = 2000;   // client-side rate limiting
   let aiChatLastCallTime = 0;
@@ -5638,16 +5639,44 @@ function paintNav() {
       newBtn: $(".ai-chat__btn--new"),
       clearBtn: $(".ai-chat__btn--clear"),
       minimizeBtn: $(".ai-chat__btn--minimize"),
-      closeBtn: $(".ai-chat__btn--close")
+      expandBtn: $(".ai-chat__btn--expand"),
+      closeBtn: $(".ai-chat__btn--close"),
+      modeText: $("#aiChatModeText"),
+      modeBadge: $("#aiChatModeBadge"),
+      modeDot: $(".ai-chat__mode-dot")
     };
   }
 
   let aiChatState = {
     open: false,
     minimized: false,
+    expanded: false,
     history: [],
-    typing: false
+    typing: false,
+    aiConnected: null   // null = unknown, true = connected, false = offline/error
   };
+
+  function aiChatSetAIStatus(connected) {
+    const els = aiChatEls();
+    aiChatState.aiConnected = connected;
+    if (!els.modeText || !els.modeBadge || !els.modeDot) return;
+    if (connected === true) {
+      els.modeText.textContent = "AI Connected";
+      els.modeBadge.textContent = "Live AI";
+      els.modeBadge.className = "ai-chat__mode-badge ai-chat__mode-badge--connected";
+      els.modeDot.className = "ai-chat__mode-dot ai-chat__dot--connected";
+    } else if (connected === false) {
+      els.modeText.textContent = "Offline Knowledge Mode";
+      els.modeBadge.textContent = "AI unavailable";
+      els.modeBadge.className = "ai-chat__mode-badge ai-chat__mode-badge--offline";
+      els.modeDot.className = "ai-chat__mode-dot ai-chat__dot--offline";
+    } else {
+      els.modeText.textContent = "AI Connection Error";
+      els.modeBadge.textContent = "Backend unreachable";
+      els.modeBadge.className = "ai-chat__mode-badge ai-chat__mode-badge--error";
+      els.modeDot.className = "ai-chat__mode-dot ai-chat__dot--error";
+    }
+  }
 
   function readAIChatHistory() {
     try {
@@ -5887,10 +5916,12 @@ function paintNav() {
         })
         .then(function (data) {
           const text = data && typeof data.reply === "string" ? data.reply : null;
+          aiChatSetAIStatus(true);
           resolve(text ? { reply: text, meta: data.meta || "AI Tutor" } : null);
         })
         .catch(function (err) {
           clearTimeout(timer);
+          aiChatSetAIStatus(false);
           resolve(null);
         });
     });
@@ -5921,12 +5952,41 @@ function paintNav() {
         history2.push({ role: "assistant", text: result.reply, ts: Date.now() });
         writeAIChatHistory(history2);
         aiChatAppendMessage("assistant", result.reply, result.meta || "AI Tutor");
+        aiChatWireCopyButtons();
       } else {
+        aiChatSetAIStatus(false);
         const reply = aiChatGetOfflineReply(q, history);
         const history2 = readAIChatHistory();
         history2.push({ role: "assistant", text: reply, ts: Date.now() });
         writeAIChatHistory(history2);
         aiChatAppendMessage("assistant", reply, "Offline Knowledge Mode");
+        aiChatWireCopyButtons();
+        // Offer retry when backend unreachable
+        if (aiChatState.aiConnected !== true) {
+          const errHtml = '<div class="ai-chat__error">The AI backend is not configured, so replies use the offline knowledge base. Set up the /api/chat backend for genuine AI responses.</div>' +
+            '<button class="ai-chat__retry" type="button" title="Retry AI backend">Retry AI backend</button>';
+          els.messages.insertAdjacentHTML("beforeend", errHtml);
+          aiChatScrollToBottom();
+          els.messages.querySelector(".ai-chat__retry").addEventListener("click", function() {
+            els.messages.querySelector(".ai-chat__error").remove();
+            els.messages.querySelector(".ai-chat__retry").remove();
+            aiChatSetAIStatus(null);
+            aiChatShowTyping();
+            aiChatFetchAIReply(q, history).then(function (r2) {
+              aiChatHideTyping();
+              if (r2) {
+                const h3 = readAIChatHistory();
+                h3.push({ role: "assistant", text: r2.reply, ts: Date.now() });
+                writeAIChatHistory(h3);
+                aiChatAppendMessage("assistant", r2.reply, r2.meta || "AI Tutor");
+              } else {
+                aiChatSetAIStatus(false);
+                aiChatAppendMessage("assistant", "AI backend is still unreachable. Using offline knowledge mode.", "Offline Knowledge Mode");
+              }
+              aiChatWireCopyButtons();
+            });
+          });
+        }
       }
     });
   }
@@ -5968,9 +6028,49 @@ function paintNav() {
     }
   }
 
+  function aiChatWireCopyButtons() {
+    const els = aiChatEls();
+    if (!els.messages) return;
+    els.messages.querySelectorAll(".ai-chat__btn--copy").forEach(function(btn) {
+      btn.removeEventListener("click", aiChatCopyCode);
+      btn.addEventListener("click", aiChatCopyCode);
+    });
+  }
+
+  function aiChatCopyCode(event) {
+    const btn = event.currentTarget;
+    const pre = btn.closest("pre");
+    if (!pre) return;
+    const code = pre.querySelector("code");
+    if (!code) return;
+    const text = code.textContent || code.innerText || "";
+    navigator.clipboard.writeText(text).then(function() {
+      const old = btn.innerHTML;
+      btn.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+      btn.title = "Copied!";
+      setTimeout(function() { btn.innerHTML = old; btn.title = "Copy code"; }, 1200);
+    });
+  }
+
+  function aiChatToggleExpand() {
+    const els = aiChatEls();
+    if (!els.window) return;
+    aiChatState.expanded = !aiChatState.expanded;
+    els.expandBtn.style.display = aiChatState.expanded ? "none" : "inline-flex";
+    els.window.style.maxHeight = aiChatState.expanded ? "88vh" : "72vh";
+    els.window.style.width = aiChatState.expanded ? "460px" : "380px";
+    els.expandBtn.setAttribute("aria-pressed", String(aiChatState.expanded));
+    els.expandBtn.title = aiChatState.expanded ? "Collapse" : "Expand";
+    aiChatScrollToBottom();
+  }
+
   function initAIChat() {
     const els = aiChatEls();
     if (!els.float) return;
+
+    // Start offline until a real backend request succeeds
+    aiChatSetAIStatus(false);
+    if (els.expandBtn) els.expandBtn.style.display = "inline-flex";
 
     // Restore history if any
     const saved = readAIChatHistory();
@@ -5981,6 +6081,7 @@ function paintNav() {
     els.float.addEventListener("click", function() { aiChatToggle(); });
     els.closeBtn.addEventListener("click", function() { aiChatMinimize(); });
     els.minimizeBtn.addEventListener("click", function() { aiChatMinimize(); });
+    els.expandBtn.addEventListener("click", function() { aiChatToggleExpand(); });
     els.newBtn.addEventListener("click", function() {
       aiChatClearHistory();
       aiChatEls().messages.innerHTML = "";

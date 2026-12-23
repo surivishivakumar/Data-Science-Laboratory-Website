@@ -35,3 +35,11 @@
   for = "/assets/js/*"
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
+
+# Route /api/chat to the secure serverless function so the frontend can call
+# a stable path. API credentials live only in Netlify environment variables.
+[[redirects]]
+  from = "/api/chat"
+  to = "/.netlify/functions/chat"
+  status = 200
+  force = true
